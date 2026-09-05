@@ -78,9 +78,9 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
 <div class="code-block"><pre><code class="language-text">checkpoint/lab-03</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Run the baseline checks, then clear only prior Lab 04 learner output:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
-.\scripts\test-frontend.ps1
-.\scripts\reset-lab-04-context-experiment.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
+node scripts/workshop.mjs test-frontend
+node scripts/workshop.mjs reset-lab-04</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Confirm these inputs exist:</p>
 <div class="code-block"><pre><code class="language-text">AGENTS.md
 docs/DOMAIN_MAP.md
@@ -229,7 +229,7 @@ Do not edit application code. Separate confirmed facts, inferences, and open dec
 </tbody></table>
 <h2 id="recovery-path">Recovery Path</h2>
 <p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\reset-lab-04-context-experiment.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs reset-lab-04</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>This removes only <code>docs/learner/lab-04/</code>. If the durable context pack drifted, restore <code>docs/context-packs/FULL_STACK_CHANGE.md</code> from <code>checkpoint/lab-04</code> only after recording why recovery is required.</p>
 <p>If application source changed, inspect ownership first. Preserve unrelated work, then move the Lab 04 experiment to a fresh copy of <code>checkpoint/lab-03</code>.</p>
 <h2 id="done-when">Done When</h2>

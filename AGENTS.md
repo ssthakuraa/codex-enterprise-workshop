@@ -20,6 +20,7 @@ Context -> Contract -> Worklist -> Change -> Evidence -> Review -> Reuse
 - Add verification evidence with meaningful implementation changes.
 - Avoid global machine assumptions; prefer repo-owned commands and pinned versions.
 - Do not switch to a recovery checkpoint during a learner exercise unless the learner explicitly requests recovery.
+- When asking a learner to open a repository file, run `node scripts/workshop.mjs workspace-path --relative <path>` and provide the resulting absolute path.
 
 ## Sample App Direction
 

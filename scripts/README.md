@@ -6,13 +6,14 @@ report the required installed runtime clearly.
 
 ## Start And Verify
 
-```powershell
-.\scripts\preflight.ps1
-.\scripts\test-backend.ps1
-.\scripts\test-frontend.ps1
-.\scripts\run-backend.ps1
-.\scripts\run-frontend.ps1
-.\scripts\smoke-test.ps1
+```text
+node scripts/workshop.mjs initialize
+node scripts/workshop.mjs preflight
+node scripts/workshop.mjs test-backend
+node scripts/workshop.mjs test-frontend
+node scripts/workshop.mjs start-backend
+node scripts/workshop.mjs start-frontend
+node scripts/workshop.mjs smoke-test
 ```
 
 Run the backend and frontend launchers in separate terminals. Stop a running
@@ -20,9 +21,10 @@ process with `Ctrl+C` in the terminal that started it.
 
 ## Lab Utilities
 
-The numbered guides tell you when to use fixture, reset, browser, hook, smoke,
-skill, plugin, and SQLite-inspector commands. Do not run a future lab's utility to
-discover its implementation early.
+Run `node scripts/workshop.mjs help` to see the complete cross-platform command
+surface. The numbered guides tell you when to use fixture, reset, browser, hook,
+smoke, skill, plugin, and SQLite-inspector commands. Do not run a future lab's
+utility to discover its implementation early.
 
 Reset commands remove only their named lab's generated fixture or learner state.
 They are not broad workspace rollback commands. Review uncertain source changes

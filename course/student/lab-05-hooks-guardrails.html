@@ -82,10 +82,9 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 .training/hooks/lab-05/hooks.quiet.json
 scripts/hooks/protect-course-solutions.mjs
 scripts/hooks/record-event.mjs
-scripts/set-lab-05-hooks.ps1
-scripts/test-hooks.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+scripts/workshop.mjs</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Then ask Codex to run the baseline frontend check:</p>
-<div class="code-block"><pre><code class="language-text">Run .\scripts\test-frontend.ps1. Do not edit files. Report the observed result and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-text">Run `node scripts/workshop.mjs test-frontend`. Do not edit files. Report the observed result and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Hook discovery occurs when Codex starts a run. After changing <code>.codex/hooks.json</code>, exit and restart Codex before evaluating live behavior.</p>
 <h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
 <p>The student repository contains generated HTML course guides. Learners need to read those guides, but changes belong in the course authoring source rather than in generated output. The team also wants a local event record for troubleshooting, but it must not retain raw tool inputs that may contain source, prompts, or secrets.</p>
@@ -121,7 +120,7 @@ scripts/test-hooks.ps1</code></pre><button class="copy-code" type="button" aria-
 <ol>
 <li>Ask Codex to disable the repository hook profile:</li>
 </ol>
-<p>``<code>text Run .\scripts\set-lab-05-hooks.ps1 -Profile Disabled. Do not make any other change. Report the result and remind me whether a restart is required. </code>``</p>
+<p>``<code>text Run </code>node scripts/workshop.mjs set-hooks --profile disabled<code>. Do not make any other change. Report the result and remind me whether a restart is required. </code>``</p>
 <ol>
 <li><strong>Manual step:</strong> Exit Codex and start a fresh task from the repository root.</li>
 <li>Ask Codex:</li>
@@ -136,7 +135,7 @@ scripts/test-hooks.ps1</code></pre><button class="copy-code" type="button" aria-
 <ol>
 <li>Ask Codex to enable the noisy profile:</li>
 </ol>
-<p>``<code>text Run .\scripts\set-lab-05-hooks.ps1 -Profile Noisy. Do not edit any other file. Report the result and stop. </code>``</p>
+<p>``<code>text Run </code>node scripts/workshop.mjs set-hooks --profile noisy<code>. Do not edit any other file. Report the result and stop. </code>``</p>
 <ol>
 <li><strong>Manual step:</strong> Exit Codex and start a fresh task from the repository root.</li>
 <li>Ask Codex to perform three safe actions: read <code>AGENTS.md</code>, inspect the headings in Lab 05, and report repository status.</li>
@@ -149,7 +148,7 @@ scripts/test-hooks.ps1</code></pre><button class="copy-code" type="button" aria-
 <ol>
 <li>Ask Codex:</li>
 </ol>
-<p>```text Run .\scripts\set-lab-05-hooks.ps1 -Profile Quiet. Then run .\scripts\test-hooks.ps1.</p>
+<p>``<code>text Run </code>node scripts/workshop.mjs set-hooks --profile quiet<code>, followed by </code>node scripts/workshop.mjs test-hooks`.</p>
 <p>Do not edit product code. Report whether the fixture proved: a generated-guide read is allowed, a generated-guide write is denied, and quiet event recording omits the sentinel tool-input value. Stop after the observed results. ```</p>
 <ol>
 <li><strong>Manual step:</strong> Exit Codex and start a fresh task from the repository root.</li>
@@ -163,7 +162,9 @@ scripts/test-hooks.ps1</code></pre><button class="copy-code" type="button" aria-
 <p><strong>Goal:</strong> Find ways the guardrail could leak data, interrupt valid work, or create false confidence.</p>
 <p><strong>Instructions:</strong></p>
 <p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Review .codex/hooks.json, scripts/hooks/protect-course-guides.mjs, scripts/hooks/record-event.mjs, and scripts/test-hooks.ps1 as a repository-local guardrail.
+<div class="code-block"><pre><code class="language-text">Review .codex/hooks.json, scripts/hooks/protect-course-guides.mjs,
+scripts/hooks/record-event.mjs, and the `set-hooks` and `test-hooks` commands in
+scripts/workshop.mjs as a repository-local guardrail.
 
 Find broad matchers, raw-input retention, ambiguous path handling, platform assumptions, timeout or failure behavior, and supported tool paths that may bypass the hook. Write findings first to docs/learner/lab-05/hook-review.md. Do not edit the implementation.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p><strong>Manual step:</strong> Open <code>docs/learner/lab-05/hook-review.md</code> in the editor of your choice. Select any finding that warrants correction. Ask Codex to implement only that correction with a failing policy test first. If no finding warrants a change, record that decision instead.</p>
@@ -189,7 +190,7 @@ Find broad matchers, raw-input retention, ambiguous path handling, platform assu
 <ul>
 <li>policy predictions</li>
 <li>disabled, noisy, and quiet profile observations</li>
-<li><code>scripts/test-hooks.ps1</code> output</li>
+<li><code>node scripts/workshop.mjs test-hooks</code> output</li>
 <li>sanitized event-record inspection</li>
 <li>hook review findings</li>
 <li>control-boundary matrix</li>
@@ -216,7 +217,7 @@ Find broad matchers, raw-input retention, ambiguous path handling, platform assu
 </tbody></table>
 <h2 id="recovery-path">Recovery Path</h2>
 <p>Ask Codex to disable the Lab 05 profile:</p>
-<div class="code-block"><pre><code class="language-text">Run .\scripts\set-lab-05-hooks.ps1 -Profile Disabled. Do not make any other change. Report the result and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-text">Run `node scripts/workshop.mjs set-hooks --profile disabled`. Do not make any other change. Report the result and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p><strong>Manual step:</strong> Exit Codex and start a fresh task from the repository root.</p>
 <p>If a live hook blocks legitimate work, preserve the exact event and command, disable the profile, and repair the policy through a failing fixture test. If the Lab 05 files drifted beyond a scoped repair, preserve learner evidence and create a separate recovery workspace from <code>checkpoint/lab-05</code>; do not replace the entire active workspace.</p>
 <h2 id="done-when">Done When</h2>

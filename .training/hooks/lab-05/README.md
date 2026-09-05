@@ -15,4 +15,5 @@ Current course assumptions are aligned with the official hooks documentation at 
 - `hooks.quiet.json`: concise startup context, sanitized event recording, and a deny rule for writes to generated course guides
 - `hooks.noisy.json`: intentionally broad and chatty profile for comparison
 
-Use `scripts/set-lab-05-hooks.ps1` to copy a profile into `.codex/hooks.json`.
+Use `node scripts/workshop.mjs set-hooks --profile quiet` to copy a profile into
+`.codex/hooks.json`.

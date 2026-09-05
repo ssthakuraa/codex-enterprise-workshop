@@ -71,7 +71,7 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <p>Confirm the required skill exists:</p>
 <div class="code-block"><pre><code class="language-text">.agents/skills/ui-builder/SKILL.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Do not inspect <code>checkpoint/lab-11</code> until you have completed the lab or chosen the recovery path.</p>
 <h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
 <p>Build the customer maintenance page on top of the Lab 10 backend.</p>
@@ -91,7 +91,7 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 sample-app/frontend/src/components/ui/*
 sample-app/frontend/src/api/*
 sample-app/frontend/src/App.test.tsx
-scripts/smoke-customer-ui.ps1
+node scripts/workshop.mjs smoke-customer-ui
 docs/learner/lab-11/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Backend changes are allowed only for small response-shape defects discovered during integration. Stop before broadening backend scope.</p>
 <h2 id="exercises">Exercises</h2>
@@ -123,7 +123,7 @@ Allowed scope:
 - sample-app/frontend/src/components/ui/*
 - sample-app/frontend/src/api/*
 - sample-app/frontend/src/App.test.tsx
-- scripts/smoke-customer-ui.ps1
+- node scripts/workshop.mjs smoke-customer-ui
 
 Run frontend tests and the customer UI smoke check. Stop with changed files, visible behavior proved, and residual UI risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <h3 id="exercise-3-review-the-page-like-a-product-engineer">Exercise 3: Review The Page Like A Product Engineer</h3>

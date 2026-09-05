@@ -72,8 +72,8 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 docs/plans/submit-order-release-execplan.md
 plugins/enterprise-delivery-workflow/</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
-.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
+node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Use <code>checkpoint/lab-22</code> only after you have completed the capstone or chosen the recovery path.</p>
 <h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
 <p>Implement submit order creation.</p>
@@ -94,7 +94,7 @@ sample-app/backend/src/main/resources/**
 sample-app/frontend/src/pages/OrdersPage.tsx
 sample-app/frontend/src/App.tsx
 sample-app/frontend/src/App.test.tsx
-scripts/smoke-submit-order.ps1
+node scripts/workshop.mjs smoke-submit-order
 docs/releases/submit-order.md
 docs/learner/lab-22/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Keep out of scope:</p>
@@ -128,9 +128,9 @@ Write the result to docs/learner/lab-22/phase-0-readiness.md. If the plan is not
 
 Follow docs/specs/submit-order.md. Implement only submit order creation: order header, lines, atomic persistence, server-owned pricing, validation, idempotency by client request id, safe logging and audit fields, SQLite persistence, and focused tests. Do not edit frontend files.
 
-Run the focused tests and scripts/test-backend.ps1. Write changed files, requirement-to-test mapping, command results, and residual risk to docs/learner/lab-22/backend-evidence.md, then stop for review.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+Run the focused tests and node scripts/workshop.mjs test-backend. Write changed files, requirement-to-test mapping, command results, and residual risk to docs/learner/lab-22/backend-evidence.md, then stop for review.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Expected proof:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p><strong>Manual step:</strong> Review the backend diff and evidence in the review interface of your choice. Confirm that price and totals are calculated from trusted server data and that a failed line cannot leave a partial order.</p>
 <h3 id="exercise-3-implement-ui-with-ui-builder">Exercise 3: Implement UI With UI Builder</h3>
 <p><strong>Goal:</strong> Implement the user workflow without duplicating server-owned business decisions in the browser.</p>
@@ -140,15 +140,15 @@ Run the focused tests and scripts/test-backend.ps1. Write changed files, require
 
 Build an enterprise maintenance-style Orders page with search, filters, table context, a submit-order modal, customer and item selection, line quantities, server-calculated pricing display, loading/error/empty states, and accessible controls. Keep course links out of the business page and do not calculate authoritative price or totals in the UI. Do not edit backend files.
 
-Run the focused tests and scripts/test-frontend.ps1. Write changed files, acceptance-criterion mapping, command results, and residual risk to docs/learner/lab-22/frontend-evidence.md, then stop for review.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+Run the focused tests and node scripts/workshop.mjs test-frontend. Write changed files, acceptance-criterion mapping, command results, and residual risk to docs/learner/lab-22/frontend-evidence.md, then stop for review.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Expected proof:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p><strong>Manual step:</strong> Review the frontend diff and evidence in the review interface of your choice. Confirm that loading, validation, retry, success, and recoverable server-error states are usable.</p>
 <h3 id="exercise-4-run-end-to-end-evidence-gates">Exercise 4: Run End-To-End Evidence Gates</h3>
 <p><strong>Goal:</strong> Prove the integrated workflow through automated checks, visible behavior, network evidence, runtime evidence, logs, and stored data.</p>
 <p><strong>Instructions:</strong> Ask Codex to run automated checks and start the services. Perform visible browser capture steps yourself, then use the supplied skills for analysis.</p>
 <p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Run scripts/smoke-submit-order.ps1, scripts/test-backend.ps1, and scripts/test-frontend.ps1. Start the backend with `./scripts/run-backend.ps1 -JfrPath docs/learner/lab-22/submit-order.jfr`, start the frontend, report its URL, and keep both services running for visible browser and HAR capture.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-text">Run `node scripts/workshop.mjs smoke-submit-order`, `node scripts/workshop.mjs test-backend`, and `node scripts/workshop.mjs test-frontend`. Start the backend with `node scripts/workshop.mjs start-backend --jfr docs/learner/lab-22/submit-order.jfr`, start the frontend, report its URL, and keep both services running for visible browser and HAR capture.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p><strong>Manual step:</strong> Open the reported URL in a visible browser. Execute the Manual QA Tester checklist, including valid submit, validation failure, unavailable price, and idempotent retry. Capture and sanitize <code>docs/learner/lab-22/submit-order.har</code> using the process from Lab 14. Stop the backend with Ctrl+C in its terminal so the recording is finalized, stop the frontend, and confirm that <code>submit-order.jfr</code> is nonempty.</p>
 <p>Then ask Codex:</p>
 <div class="code-block"><pre><code class="language-text">Use the Manual QA Tester skill to turn my recorded observations into docs/learner/lab-22/manual-qa.md without claiming unobserved results.

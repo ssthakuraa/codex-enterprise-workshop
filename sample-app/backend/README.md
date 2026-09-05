@@ -37,16 +37,18 @@ The default runtime database file is `workshop.db` in the backend working direct
 
 ## Run
 
-When the local runtime bundle is available:
+From the repository root:
 
-```powershell
-../../scripts/run-backend.ps1
+```text
+node scripts/workshop.mjs start-backend
 ```
 
-For the offline classroom bundle, the course scripts will call repo-local Java and Maven paths instead of assuming global installs.
+The command prefers repository-local Java, Maven, and dependency caches when an
+offline classroom bundle is present. A development clone may use compatible
+machine runtimes and download dependencies on its first run.
 
 ## Test
 
-```powershell
-../../scripts/test-backend.ps1
+```text
+node scripts/workshop.mjs test-backend
 ```

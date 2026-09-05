@@ -67,18 +67,18 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
 <div class="code-block"><pre><code class="language-text">checkpoint/lab-11</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
-.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
+node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Do not inspect <code>checkpoint/lab-12</code> until you have completed the lab or chosen the recovery path.</p>
 <h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
 <p>Customer onboarding now writes data. Codex needs a way to verify rows without editing the database or requiring every learner to install a database client.</p>
 <p>Create or verify:</p>
 <div class="code-block"><pre><code class="language-text">tools/sqlite-inspector-mcp
-scripts/test-sqlite-inspector.ps1
+node scripts/workshop.mjs test-sqlite-inspector
 docs/learner/lab-12/tool-contract-review.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Allowed scope:</p>
 <div class="code-block"><pre><code class="language-text">tools/sqlite-inspector-mcp/*
-scripts/test-sqlite-inspector.ps1
+node scripts/workshop.mjs test-sqlite-inspector
 docs/learner/lab-12/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Do not change customer business behavior in this lab.</p>
 <h2 id="exercises">Exercises</h2>
@@ -125,7 +125,7 @@ It must:
 - include policy tests for allowed and denied behavior
 - document how Codex should use it for verification
 
-Do not change business application code. Run scripts/test-sqlite-inspector.ps1. Write the test result and residual risks to docs/learner/lab-12/tool-test-result.md, then stop for review.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+Do not change business application code. Run `node scripts/workshop.mjs test-sqlite-inspector`. Write the test result and residual risks to `docs/learner/lab-12/tool-test-result.md`, then stop for review.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p><strong>Manual step:</strong> Review the tool and policy-test diff in the editor of your choice. Reject any path that accepts arbitrary SQL, writes data, selects an unapproved database, or reads outside the repository.</p>
 <h3 id="exercise-4-use-the-tool-for-a-verification-question">Exercise 4: Use The Tool For A Verification Question</h3>
 <p><strong>Goal:</strong> Demonstrate that a narrow tool can produce useful delivery evidence.</p>

@@ -75,7 +75,7 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <p>Confirm the required skill exists:</p>
 <div class="code-block"><pre><code class="language-text">.agents/skills/rest-service-builder/SKILL.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Do not inspect <code>checkpoint/lab-10</code> until you have completed the lab or chosen the recovery path.</p>
 <h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
 <p>Implement customer onboarding for a future customer maintenance UI.</p>
@@ -94,7 +94,7 @@ sample-app/backend/src/main/java/com/codexenterprise/workshop/common/*
 sample-app/backend/src/main/resources/schema.sql
 sample-app/backend/src/main/resources/data.sql
 sample-app/backend/src/test/java/com/codexenterprise/workshop/customer/*
-scripts/smoke-customer-onboarding.ps1
+node scripts/workshop.mjs smoke-customer-onboarding
 docs/learner/lab-10/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Do not edit frontend pages in this lab.</p>
 <h2 id="exercises">Exercises</h2>
@@ -125,9 +125,9 @@ Allowed scope:
 - sample-app/backend/src/main/resources/schema.sql
 - sample-app/backend/src/main/resources/data.sql
 - sample-app/backend/src/test/java/com/codexenterprise/workshop/customer/*
-- scripts/smoke-customer-onboarding.ps1
+- node scripts/workshop.mjs smoke-customer-onboarding
 
-Do not edit frontend files. Run the focused customer tests, then scripts/test-backend.ps1. Stop with changed files, behavior proved, log behavior, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+Do not edit frontend files. Run the focused customer tests, then node scripts/workshop.mjs test-backend. Stop with changed files, behavior proved, log behavior, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <h3 id="exercise-3-inspect-the-service-boundary">Exercise 3: Inspect The Service Boundary</h3>
 <p><strong>Goal:</strong> Verify that the implementation preserves layer ownership and operational standards.</p>
 <p><strong>Instructions:</strong></p>
@@ -146,8 +146,8 @@ Do not edit frontend files. Run the focused customer tests, then scripts/test-ba
 <p><strong>Goal:</strong> Prove happy-path, validation, duplicate, and replay behavior through executable checks.</p>
 <p><strong>Instructions:</strong></p>
 <p>Ask Codex to run:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\smoke-customer-onboarding.ps1
-.\scripts\test-backend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs smoke-customer-onboarding
+node scripts/workshop.mjs test-backend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Ask Codex:</p>
 <div class="code-block"><pre><code class="language-text">Do not edit files. Map the smoke test and backend test results to the required customer onboarding behaviors. Identify any behavior still inferred rather than proved. Write the result to docs/learner/lab-10/backend-verification.md and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <h3 id="exercise-5-decide-whether-the-skill-helped">Exercise 5: Decide Whether The Skill Helped</h3>

@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 2
       - name: Run deterministic checks
         run: |
-          ./scripts/preflight.ps1
+          node scripts/workshop.mjs preflight --json
       - name: Produce review artifact
         run: |
           mkdir -p .training/ci/output

@@ -67,8 +67,8 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
 <div class="code-block"><pre><code class="language-text">checkpoint/lab-17</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
-.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
+node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Do not inspect <code>checkpoint/lab-18</code> until you have completed the lab or chosen the recovery path.</p>
 <h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
 <p>Split two small improvements:</p>
@@ -137,7 +137,7 @@ Also record conflicts, duplicated work, missing evidence, integration edits requ
 <p><strong>Goal:</strong> Integrate only approved work and verify the combined state.</p>
 <p><strong>Instructions:</strong> Ask Codex to integrate the selected commits, resolve only reviewed conflicts, and run the complete checks.</p>
 <p>Ask:</p>
-<div class="code-block"><pre><code class="language-text">Integrate only the worktree results approved in docs/learner/lab-18/integration-record.md. Resolve conflicts only when the reviewed record explains the intended result. Run scripts/test-backend.ps1 and scripts/test-frontend.ps1.
+<div class="code-block"><pre><code class="language-text">Integrate only the worktree results approved in `docs/learner/lab-18/integration-record.md`. Resolve conflicts only when the reviewed record explains the intended result. Run `node scripts/workshop.mjs test-backend` and `node scripts/workshop.mjs test-frontend`.
 
 Then review the integrated diff against the parallel plan and both task contracts. Append the commands, results, rejected work, and residual integration risk to docs/learner/lab-18/integration-record.md.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <h2 id="expected-result">Expected Result</h2>

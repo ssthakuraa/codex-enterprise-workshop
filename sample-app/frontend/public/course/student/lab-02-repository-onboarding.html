@@ -73,8 +73,8 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
 <div class="code-block"><pre><code class="language-text">checkpoint/lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
-.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
+node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Do not inspect <code>checkpoint/lab-02</code> until you have completed the lab or chosen the recovery path.</p>
 <h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
 <p>You are preparing Codex for upcoming catalog, customer, and order labs. The next tasks should not rediscover the same project structure every time.</p>
@@ -131,7 +131,7 @@ Do not edit application code. Stop after the map and notes.</code></pre><button 
 <div class="code-block"><pre><code class="language-text">docs/learner/lab-02/artifact-boundaries.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p><strong>Manual step:</strong> Open the file in the editor of your choice and complete the table:</p>
 <table><thead><tr><th>Information</th><th>Best home</th><th>Why</th></tr></thead><tbody>
-<tr><td>&quot;Run backend tests with scripts/test-backend.ps1&quot;</td><td></td><td></td></tr>
+<tr><td>&quot;Run backend tests with node scripts/workshop.mjs test-backend&quot;</td><td></td><td></td></tr>
 <tr><td>&quot;Customer email must be unique&quot;</td><td></td><td></td></tr>
 <tr><td>&quot;Do not switch to a recovery checkpoint during a normal lab attempt&quot;</td><td></td><td></td></tr>
 <tr><td>&quot;For this task, only inspect customer files&quot;</td><td></td><td></td></tr>

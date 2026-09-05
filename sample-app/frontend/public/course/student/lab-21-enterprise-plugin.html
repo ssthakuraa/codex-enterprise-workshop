@@ -80,7 +80,7 @@ docs/learner/lab-21/plugin-review.md</code></pre><button class="copy-code" type=
 <p>Allowed scope:</p>
 <div class="code-block"><pre><code class="language-text">plugins/enterprise-delivery-workflow/**
 docs/learner/lab-21/*
-scripts/validate-plugin.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+node scripts/workshop.mjs validate-plugin</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Do not install the plugin during this lab.</p>
 <h2 id="exercises">Exercises</h2>
 <h3 id="exercise-1-inventory-reusable-assets">Exercise 1: Inventory Reusable Assets</h3>
@@ -136,7 +136,7 @@ Include named organizational roles rather than invented people. Define the evide
 <p><strong>Goal:</strong> Prove that the package is structurally valid and free of course-answer leakage.</p>
 <p><strong>Instructions:</strong> Ask Codex to update the repository validator for this plugin, run it, and preserve the exact result.</p>
 <p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Update scripts/validate-plugin.ps1 so its default target is plugins/enterprise-delivery-workflow and it validates the current plugin manifest contract.
+<div class="code-block"><pre><code class="language-text">Update node scripts/workshop.mjs validate-plugin so its default target is plugins/enterprise-delivery-workflow and it validates the current plugin manifest contract.
 
 The validation must check:
 
@@ -147,7 +147,7 @@ The validation must check:
 - governance notes exist
 - no `docs/learner` lab answer files are packaged
 
-Run scripts/validate-plugin.ps1 and write the command, exit status, and complete validation summary to docs/learner/lab-21/plugin-validation.md. Do not install the plugin.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+Run `node scripts/workshop.mjs validate-plugin` and write the command, exit status, and complete validation summary to `docs/learner/lab-21/plugin-validation.md`. Do not install the plugin.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <h3 id="exercise-5-review-for-enterprise-rollout">Exercise 5: Review For Enterprise Rollout</h3>
 <p><strong>Goal:</strong> Review the plugin as a governed organizational dependency, not merely a collection of prompts.</p>
 <p><strong>Instructions:</strong> Use a fresh Codex run for a findings-first review, then apply only accepted packaging corrections.</p>

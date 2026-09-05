@@ -44,12 +44,13 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <h1 id="setup-reliable-workspace-and-first-run">Setup: Reliable Workspace and First Run</h1>
 <p><strong>Module:</strong> Prepare and Understand</p>
 <p><strong>Builds on:</strong> A fresh clone or offline classroom bundle</p>
-<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<p><strong>Validation status:</strong> Windows execution validated; native macOS and Linux execution pending</p>
 <h2 id="outcome">Outcome</h2>
-<p>You will prove that the workshop is runnable from repository-owned commands, start the Spring Boot and React application, inspect real browser and API behavior, and create a machine-readable readiness receipt. When setup is complete, every later failure can be treated as an engineering signal instead of an unknown environment problem.</p>
+<p>You will create one recorded learner workspace, prove that Codex and the cross-platform repository commands are ready, start the Spring Boot and React application, inspect real browser and API behavior, and create a machine-readable readiness receipt. When setup is complete, every later failure can be treated as an engineering signal instead of an unknown environment problem.</p>
 <h2 id="learning-objectives">Learning Objectives</h2>
 <p>By the end of Setup, you will be able to:</p>
 <ol>
+<li>Create and record one disposable workspace under your home training directory.</li>
 <li>Explain why a training repository should own runtime versions and commands.</li>
 <li>Distinguish source dependencies from an offline classroom bundle.</li>
 <li>Ask Codex to diagnose setup without permitting product-code changes.</li>
@@ -69,8 +70,28 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <div class="code-block"><pre><code class="language-text">inspect -&gt; verify prerequisites -&gt; resolve repository runtime
 -&gt; test -&gt; start -&gt; smoke test -&gt; record readiness</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Setup evidence must describe what ran. A plan, a clean terminal, or a process that remains open is not by itself proof that the application works.</p>
+<h2 id="create-the-learner-workspace">Create The Learner Workspace</h2>
+<p>Use one workspace for the entire course. On Windows PowerShell:</p>
+<div class="code-block"><pre><code class="language-powershell">$TrainingRoot = Join-Path $HOME &quot;training&quot;
+New-Item -ItemType Directory -Force -Path $TrainingRoot | Out-Null
+Set-Location $TrainingRoot
+git clone https://github.com/ssthakuraa/codex-enterprise-workshop.git
+Set-Location .\codex-enterprise-workshop
+node scripts/workshop.mjs initialize</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>On macOS or Linux:</p>
+<div class="code-block"><pre><code class="language-bash">mkdir -p &quot;$HOME/training&quot;
+cd &quot;$HOME/training&quot;
+git clone https://github.com/ssthakuraa/codex-enterprise-workshop.git
+cd codex-enterprise-workshop
+node scripts/workshop.mjs initialize</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>The repository is private during course development. Complete GitHub authentication through the platform credential manager if prompted; never put a personal access token in a command, prompt, screenshot, or repository file.</p>
+<p>The initializer creates ignored <code>.workshop/workspace.json</code>. That record is the persistent absolute workspace location. <code>CODEX_WORKSHOP_HOME</code> may exist for a single process, but later labs must not depend on a session-only environment variable.</p>
+<p>Open <code>$HOME/training/codex-enterprise-workshop</code> in the Codex app or start Codex CLI from that directory. Confirm Codex is authenticated by asking:</p>
+<div class="code-block"><pre><code class="language-text">Confirm that you can work in this repository. Read .workshop/workspace.json and
+report the absolute workspace root, but do not edit files or run tests.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>If Codex is not installed, authenticated, or attached to this repository, stop and resolve that prerequisite before continuing.</p>
 <h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>Open the repository root in Codex. Confirm these paths exist:</p>
+<p>From the recorded repository root, confirm these paths exist:</p>
 <div class="code-block"><pre><code class="language-text">AGENTS.md
 course/course-manifest.json
 docs/RUNTIME_STRATEGY.md
@@ -79,11 +100,13 @@ sample-app/frontend/
 scripts/</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>If you received an offline bundle, also expect a <code>tools/</code> directory. Its absence in a development clone is normal.</p>
 <p>Do not install global packages or edit application code during Setup.</p>
+<p>To resolve an exact learner file location at any point, run:</p>
+<div class="code-block"><pre><code class="language-text">node scripts/workshop.mjs workspace-path --relative &lt;repository-relative-path&gt;</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <h2 id="setup-contract">Setup Contract</h2>
 <p>The ready workspace must provide:</p>
 <ul>
-<li>backend tests through <code>scripts/test-backend.ps1</code></li>
-<li>frontend tests and production build through <code>scripts/test-frontend.ps1</code></li>
+<li>backend tests through <code>node scripts/workshop.mjs test-backend</code></li>
+<li>frontend tests and production build through <code>node scripts/workshop.mjs test-frontend</code></li>
 <li>Spring Boot on <code>http://localhost:8080</code></li>
 <li>React on <code>http://localhost:5173</code></li>
 <li>health response from <code>GET /api/health</code></li>
@@ -108,7 +131,7 @@ Create docs/learner/setup/runtime-inventory.md with a setup decision table conta
 - proof of readiness
 
 Record whether this is a development clone or an offline bundle and which tools resolve from the repository or the machine. Do not install or execute anything. Identify every assumption that still requires inspection. Stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open <code>docs/learner/setup/runtime-inventory.md</code> in the editor of your choice. Review the table against the scripts themselves. When documentation and implementation disagree, ask Codex to inspect the relevant script; executable behavior wins, and the documentation discrepancy becomes a finding.</p>
+<p><strong>Manual step:</strong> Ask Codex to run <code>node scripts/workshop.mjs workspace-path --relative docs/learner/setup/runtime-inventory.md</code> and give you the resulting absolute path. Open that file in the editor of your choice. Review the table against the adapter itself. When documentation and implementation disagree, ask Codex to inspect the relevant command; executable behavior wins, and the documentation discrepancy becomes a finding.</p>
 <h2 id="exercise-2-run-preflight-without-repairing-product-code">Exercise 2: Run Preflight Without Repairing Product Code</h2>
 <p><strong>Goal:</strong> Classify environment readiness without masking an environment defect as a product-code change.</p>
 <p><strong>Instructions:</strong></p>
@@ -124,7 +147,7 @@ For each check, report PASS, WARN, or BLOCKED with the observed version or path.
 
 Stop before any corrective action that changes the machine or broadens beyond the repository.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>The repository command Codex should run is:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\preflight.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs preflight</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p><strong>Manual step:</strong> Review Codex's PASS, WARN, and BLOCKED classifications. Approve a corrective action only when the evidence supports the classification and the proposed change stays inside the repository.</p>
 <p>On a development clone, missing package-cache entries may mean the first test run needs network access. In an offline bundle, such a miss is a bundle defect and must not be hidden by downloading silently.</p>
 <h2 id="exercise-3-verify-backend-and-frontend">Exercise 3: Verify Backend and Frontend</h2>
@@ -135,8 +158,8 @@ Stop before any corrective action that changes the machine or broadens beyond th
 
 Report the exact commands, observed test totals, production-build result, warnings, and any evidence that remains uncollected. If either command fails, classify the failure before proposing a correction. Stop after the verification summary.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Codex should run:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
-.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
+node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>The frontend command must run both tests and a production build. The backend command must execute the Spring test suite against a disposable SQLite database.</p>
 <p>If a command fails, use this diagnostic prompt:</p>
 <div class="code-block"><pre><code class="language-text">Diagnose the failed repository check from observed output.
@@ -147,10 +170,10 @@ Do not edit product code. Classify the failure as runtime resolution, dependency
 <p><strong>Goal:</strong> Prove that the tested application also works as a running API and browser experience.</p>
 <p><strong>Instructions:</strong></p>
 <p>Ask Codex to start the backend and frontend with the repository scripts and keep both processes available for verification:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\run-backend.ps1
-.\scripts\run-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs start-backend
+node scripts/workshop.mjs start-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Ask Codex to run the smoke test after both services report ready:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\smoke-test.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs smoke-test</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p><strong>Manual step:</strong> Open <code>http://localhost:5173/</code> in a visible browser and verify:</p>
 <ul>
 <li>the dashboard shell renders without a permanent loading indicator</li>
@@ -208,6 +231,7 @@ Use null for evidence not collected. Do not invent versions or report planned ch
 <h2 id="evidence-to-keep">Evidence To Keep</h2>
 <ul>
 <li>runtime inventory</li>
+<li><code>.workshop/workspace.json</code> path and Codex authentication result</li>
 <li>preflight receipt</li>
 <li>backend test summary</li>
 <li>frontend test and build summary</li>
@@ -248,6 +272,9 @@ Use null for evidence not collected. Do not invent versions or report planned ch
 <h2 id="done-when">Done When</h2>
 <ul>
 <li><input type="checkbox" disabled> runtime ownership and fallback behavior are understood</li>
+<li><input type="checkbox" disabled> the repository is under the learner's home <code>training</code> directory</li>
+<li><input type="checkbox" disabled> <code>.workshop/workspace.json</code> records the exact current repository root</li>
+<li><input type="checkbox" disabled> Codex is authenticated and attached to that recorded workspace</li>
 <li><input type="checkbox" disabled> preflight records actual paths, versions, ports, and cache state</li>
 <li><input type="checkbox" disabled> backend tests pass</li>
 <li><input type="checkbox" disabled> frontend tests and production build pass</li>

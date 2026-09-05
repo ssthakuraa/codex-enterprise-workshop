@@ -1,0 +1,573 @@
+#!/usr/bin/env node
+
+import { randomUUID } from "node:crypto";
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from "node:fs";
+import { homedir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(scriptDir, "..");
+const frontendDir = path.join(repoRoot, "sample-app", "frontend");
+const backendDir = path.join(repoRoot, "sample-app", "backend");
+const toolsDir = path.join(repoRoot, "tools");
+const isWindows = process.platform === "win32";
+
+function fail(message) {
+  console.error(message);
+  process.exitCode = 1;
+}
+
+function option(name, fallback) {
+  const index = process.argv.indexOf(`--${name}`);
+  return index >= 0 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
+}
+
+function hasFlag(name) {
+  return process.argv.includes(`--${name}`);
+}
+
+function commandAvailable(command, args = ["--version"]) {
+  const result = spawnSync(command, args, { stdio: "ignore", shell: false });
+  return !result.error && result.status === 0;
+}
+
+function commandOnPath(command) {
+  const locator = isWindows ? "where.exe" : "which";
+  const result = spawnSync(locator, [command], { encoding: "utf8", shell: false });
+  if (result.error || result.status !== 0) return null;
+  return String(result.stdout).split(/\r?\n/).map((line) => line.trim()).find(Boolean) ?? null;
+}
+
+function firstExisting(paths) {
+  return paths.find((candidate) => existsSync(candidate));
+}
+
+function ensureInsideWorkspace(candidate, label = "Path") {
+  const resolved = path.resolve(candidate);
+  const relative = path.relative(repoRoot, resolved);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+    throw new Error(`${label} must stay inside the workshop workspace: ${resolved}`);
+  }
+  return resolved;
+}
+
+function run(command, args, options = {}) {
+  const result = spawnSync(command, args, {
+    cwd: options.cwd ?? repoRoot,
+    env: options.env ?? process.env,
+    stdio: options.capture ? "pipe" : "inherit",
+    encoding: options.capture ? "utf8" : undefined,
+    shell: false
+  });
+  if (result.error) {
+    throw new Error(`Unable to run ${command}: ${result.error.message}`);
+  }
+  if (result.status !== 0) {
+    throw new Error(`${options.label ?? command} exited with code ${result.status}.`);
+  }
+  return options.capture ? String(result.stdout).trim() : "";
+}
+
+function resolveJava() {
+  const bundled = firstExisting([
+    path.join(toolsDir, "jdk", "bin", isWindows ? "java.exe" : "java")
+  ]);
+  if (bundled) return { command: bundled, source: "repository" };
+  return commandAvailable("java") ? { command: "java", source: "PATH" } : null;
+}
+
+function resolveNpm() {
+  const npmCli = firstExisting([
+    path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js"),
+    path.join(toolsDir, "node", "node_modules", "npm", "bin", "npm-cli.js"),
+    path.join(toolsDir, "node", "lib", "node_modules", "npm", "bin", "npm-cli.js")
+  ]);
+  if (npmCli) return { command: process.execPath, prefix: [npmCli], source: existsSync(path.join(toolsDir, "node")) && process.execPath.startsWith(path.join(toolsDir, "node")) ? "repository" : "PATH" };
+
+  const bundled = firstExisting([
+    path.join(toolsDir, "node", "bin", "npm")
+  ]);
+  if (bundled) return { command: bundled, prefix: [], source: "repository" };
+  return commandAvailable("npm") ? { command: "npm", prefix: [], source: "PATH" } : null;
+}
+
+function resolveMaven() {
+  const mavenHome = path.join(toolsDir, "maven");
+  const bootDir = path.join(mavenHome, "boot");
+  const launcher = existsSync(bootDir)
+    ? readdirSync(bootDir).find((name) => /^plexus-classworlds-.+\.jar$/.test(name))
+    : null;
+  const java = resolveJava();
+  if (launcher && java) {
+    return {
+      command: java.command,
+      source: "repository",
+      detail: mavenHome,
+      prefix: [
+        "-Xshare:off",
+        "-classpath",
+        path.join(bootDir, launcher),
+        `-Dclassworlds.conf=${path.join(mavenHome, "bin", "m2.conf")}`,
+        `-Dmaven.home=${mavenHome}`,
+        `-Dmaven.multiModuleProjectDirectory=${backendDir}`,
+        "org.codehaus.plexus.classworlds.launcher.Launcher"
+      ]
+    };
+  }
+
+  const bundled = firstExisting([
+    path.join(mavenHome, "bin", isWindows ? "mvn.cmd" : "mvn")
+  ]);
+  if (bundled) return { command: bundled, source: "repository", prefix: [] };
+
+  const wrapper = !isWindows ? firstExisting([path.join(backendDir, "mvnw")]) : null;
+  if (wrapper) return { command: wrapper, source: "wrapper", prefix: [] };
+
+  if (isWindows) {
+    const installedMaven = commandOnPath("mvn.cmd");
+    if (installedMaven && java) {
+      const installedHome = path.resolve(path.dirname(installedMaven), "..");
+      const installedBoot = path.join(installedHome, "boot");
+      const installedLauncher = existsSync(installedBoot)
+        ? readdirSync(installedBoot).find((name) => /^plexus-classworlds-.+\.jar$/.test(name))
+        : null;
+      if (installedLauncher) {
+        return {
+          command: java.command,
+          source: "PATH",
+          detail: installedHome,
+          prefix: [
+            "-Xshare:off",
+            "-classpath",
+            path.join(installedBoot, installedLauncher),
+            `-Dclassworlds.conf=${path.join(installedHome, "bin", "m2.conf")}`,
+            `-Dmaven.home=${installedHome}`,
+            `-Dmaven.multiModuleProjectDirectory=${backendDir}`,
+            "org.codehaus.plexus.classworlds.launcher.Launcher"
+          ]
+        };
+      }
+    }
+    return null;
+  }
+
+  return commandAvailable("mvn") ? { command: "mvn", source: "PATH", detail: "mvn", prefix: [] } : null;
+}
+
+function mavenEnvironment() {
+  const env = { ...process.env, MAVEN_SKIP_RC: "true" };
+  env.MAVEN_OPTS = `${env.MAVEN_OPTS ?? ""} -Xshare:off`.trim();
+  const bundledJavaHome = path.join(toolsDir, "jdk");
+  if (existsSync(path.join(bundledJavaHome, "bin"))) {
+    env.JAVA_HOME = bundledJavaHome;
+    env.PATH = `${path.join(bundledJavaHome, "bin")}${path.delimiter}${env.PATH ?? ""}`;
+  }
+  return env;
+}
+
+function mavenArgs(args) {
+  const bundledRepo = path.join(toolsDir, "m2-repository");
+  return existsSync(bundledRepo) ? [...args, `-Dmaven.repo.local=${bundledRepo}`] : args;
+}
+
+function runMaven(args) {
+  const maven = resolveMaven();
+  if (!maven) throw new Error("Maven is unavailable. Supply the offline bundle or install a compatible Maven runtime.");
+  run(maven.command, [...maven.prefix, ...mavenArgs(args)], {
+    cwd: backendDir,
+    env: mavenEnvironment(),
+    label: "Maven"
+  });
+}
+
+function npmEnvironment() {
+  const env = { ...process.env };
+  const bundledCache = path.join(toolsDir, "npm-cache");
+  if (existsSync(bundledCache)) env.npm_config_cache = bundledCache;
+  return env;
+}
+
+function runNpm(args) {
+  const npm = resolveNpm();
+  if (!npm) throw new Error("npm is unavailable. Supply the offline bundle or install a compatible Node.js runtime.");
+  run(npm.command, [...npm.prefix, ...args], { cwd: frontendDir, env: npmEnvironment(), label: "npm" });
+}
+
+function initializeWorkspace() {
+  const required = [
+    "AGENTS.md",
+    "course/course-manifest.json",
+    "sample-app/backend/pom.xml",
+    "sample-app/frontend/package.json",
+    "scripts/workshop.mjs"
+  ];
+  const missing = required.filter((relative) => !existsSync(path.join(repoRoot, relative)));
+  if (missing.length) throw new Error(`This is not a complete student workspace. Missing: ${missing.join(", ")}`);
+
+  const recordDir = path.join(repoRoot, ".workshop");
+  const recordPath = path.join(recordDir, "workspace.json");
+  mkdirSync(recordDir, { recursive: true });
+  writeFileSync(recordPath, `${JSON.stringify({
+    workspaceRoot: repoRoot,
+    repository: "https://github.com/ssthakuraa/codex-enterprise-workshop.git",
+    initializedAt: new Date().toISOString(),
+    platform: process.platform,
+    architecture: process.arch
+  }, null, 2)}\n`, "utf8");
+  process.env.CODEX_WORKSHOP_HOME = repoRoot;
+  console.log("Workshop workspace initialized.");
+  console.log(`Workspace root: ${repoRoot}`);
+  console.log(`Workspace record: ${recordPath}`);
+  console.log("CODEX_WORKSHOP_HOME is set for this process; the workspace record persists across restarts.");
+}
+
+function recordedWorkspaceRoot() {
+  const recordPath = path.join(repoRoot, ".workshop", "workspace.json");
+  if (!existsSync(recordPath)) return repoRoot;
+  const record = JSON.parse(readFileSync(recordPath, "utf8"));
+  const recorded = path.resolve(String(record.workspaceRoot));
+  if (recorded !== repoRoot) {
+    throw new Error("Workspace record does not match this repository. Run the initialize command again.");
+  }
+  return recorded;
+}
+
+function printWorkspacePath() {
+  const relative = option("relative", ".");
+  const root = recordedWorkspaceRoot();
+  const resolved = ensureInsideWorkspace(path.resolve(root, relative), "Requested path");
+  console.log(resolved);
+}
+
+function preflight() {
+  const maven = resolveMaven();
+  const java = resolveJava();
+  const npm = resolveNpm();
+  const checks = [
+    { name: "Repository root", status: existsSync(path.join(backendDir, "pom.xml")) && existsSync(path.join(frontendDir, "package.json")) ? "PASS" : "BLOCKED", detail: repoRoot },
+    { name: "Node.js", status: Number(process.versions.node.split(".")[0]) >= 20 ? "PASS" : "BLOCKED", detail: `${process.execPath} (${process.version})` },
+    { name: "Java", status: java ? "PASS" : "BLOCKED", detail: java ? `${java.source}: ${java.command}` : "not found" },
+    { name: "Maven", status: maven ? "PASS" : "BLOCKED", detail: maven ? `${maven.source}: ${maven.detail ?? maven.command}` : "not found" },
+    { name: "npm", status: npm ? "PASS" : "BLOCKED", detail: npm ? `${npm.source}: ${npm.command}` : "not found" },
+    { name: "Git", status: commandAvailable("git") ? "PASS" : "BLOCKED", detail: commandAvailable("git") ? "available on PATH" : "not found" },
+    { name: "Frontend dependencies", status: existsSync(path.join(frontendDir, "node_modules")) ? "PASS" : "WARN", detail: existsSync(path.join(frontendDir, "node_modules")) ? "installed" : "first verification will run npm ci" },
+    { name: "Maven dependency cache", status: existsSync(path.join(toolsDir, "m2-repository")) || existsSync(path.join(homedir(), ".m2", "repository")) ? "PASS" : "WARN", detail: existsSync(path.join(toolsDir, "m2-repository")) ? "repository cache available" : existsSync(path.join(homedir(), ".m2", "repository")) ? "user cache available" : "first backend verification may download dependencies" }
+  ];
+  const result = {
+    checkedAt: new Date().toISOString(),
+    workspaceRoot: repoRoot,
+    platform: process.platform,
+    architecture: process.arch,
+    status: checks.some((check) => check.status === "BLOCKED") ? "BLOCKED" : checks.some((check) => check.status === "WARN") ? "WARN" : "READY",
+    checks
+  };
+  if (hasFlag("json")) console.log(JSON.stringify(result, null, 2));
+  else {
+    for (const check of checks) console.log(`[${check.status}] ${check.name} - ${check.detail}`);
+    console.log(`Preflight status: ${result.status}`);
+  }
+  if (result.status === "BLOCKED") process.exitCode = 1;
+}
+
+function testBackend() {
+  const test = option("test");
+  const args = ["-q", "clean", "test"];
+  if (test) args.push(`-Dtest=${test}`);
+  runMaven(args);
+  console.log("Backend tests passed.");
+}
+
+function testFrontend() {
+  if (!existsSync(path.join(frontendDir, "node_modules"))) {
+    console.log("Frontend dependencies are absent; installing the locked dependency graph with npm ci.");
+    runNpm(["ci"]);
+  }
+  runNpm(["--silent", "test", "--", "--silent"]);
+  runNpm(["--silent", "run", "build"]);
+  console.log("Frontend tests and production build passed.");
+}
+
+function startBackend() {
+  const args = ["spring-boot:run"];
+  const profile = option("profile", "default");
+  if (profile !== "default") args.push(`-Dspring-boot.run.profiles=${profile}`);
+  const jfr = option("jfr");
+  if (jfr) {
+    const jfrPath = ensureInsideWorkspace(path.resolve(repoRoot, jfr), "JFR output");
+    if (existsSync(jfrPath)) throw new Error(`JFR output already exists: ${jfrPath}`);
+    mkdirSync(path.dirname(jfrPath), { recursive: true });
+    const repository = path.join(repoRoot, "tmp", "jfr-repository");
+    mkdirSync(repository, { recursive: true });
+    args.push(`-Dspring-boot.run.jvmArguments=-XX:FlightRecorderOptions=repository=${repository} -XX:StartFlightRecording=filename=${jfrPath},settings=profile,dumponexit=true`);
+    console.log(`JFR recording will be finalized at: ${jfrPath}`);
+  }
+  runMaven(args);
+}
+
+function startFrontend() {
+  if (!existsSync(path.join(frontendDir, "node_modules"))) runNpm(["ci"]);
+  runNpm(["run", "dev"]);
+}
+
+async function getJson(url, options) {
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(10000) });
+  const body = await response.json();
+  if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}.`);
+  return body;
+}
+
+async function smokeTest() {
+  const baseUrl = option("base-url", "http://localhost:8080");
+  const health = await getJson(`${baseUrl}/api/health`);
+  if (!health.success || health.data?.status !== "UP") throw new Error("Health check failed.");
+  const items = await getJson(`${baseUrl}/api/catalog/items`);
+  if (!items.success || items.data?.length < 4) throw new Error("Catalog items smoke check failed.");
+  const lists = await getJson(`${baseUrl}/api/catalog/price-lists`);
+  if (!lists.success || lists.data?.length < 3) throw new Error("Price list smoke check failed.");
+  const price = await getJson(`${baseUrl}/api/catalog/price-lists/2001/items/1001/effective-price?asOfDate=2026-06-30`);
+  if (!price.success || Number(price.data?.unitPrice) !== 17.99) throw new Error("Effective price smoke check failed.");
+  console.log(`Smoke tests passed for ${baseUrl}.`);
+}
+
+async function browserPreflight() {
+  const backendUrl = option("backend-url", "http://localhost:8080");
+  const frontendUrl = option("frontend-url", "http://localhost:5173");
+  const health = await getJson(`${backendUrl}/api/health`);
+  if (!health.success || health.data?.status !== "UP") throw new Error("Backend service is not ready.");
+  const response = await fetch(frontendUrl, { signal: AbortSignal.timeout(10000) });
+  const html = await response.text();
+  if (!response.ok || !html.includes("Codex Enterprise Workshop")) throw new Error("Frontend service is not ready.");
+  console.log(`Browser preflight passed. Open ${frontendUrl} with the available browser surface.`);
+}
+
+function replaceExact(file, expected, replacement, alreadyMessage, successMessage) {
+  const current = readFileSync(file, "utf8");
+  if (current.includes(replacement)) {
+    console.log(alreadyMessage);
+    return;
+  }
+  if (!current.includes(expected)) throw new Error(`Expected text was not found in ${file}; refusing to modify it.`);
+  writeFileSync(file, current.replace(expected, replacement), "utf8");
+  console.log(successMessage);
+}
+
+function setLab01State(state) {
+  const file = path.join(backendDir, "src", "main", "java", "com", "codexenterprise", "workshop", "catalog", "CatalogRepository.java");
+  const fixed = "pll.effective_end_date >= ?";
+  const defect = "pll.effective_end_date > ?";
+  if (!["fixed", "planted"].includes(state)) throw new Error("Use --state fixed or planted.");
+  if (state === "planted") replaceExact(file, fixed, defect, "Lab 01 boundary defect is already planted.", "Planted Lab 01 exclusive end-date defect.");
+  else replaceExact(file, defect, fixed, "Lab 01 boundary defect is already fixed.", "Restored the inclusive Lab 01 boundary predicate.");
+}
+
+function resetLab04() {
+  const learnerRoot = path.join(repoRoot, "docs", "learner");
+  const labDir = ensureInsideWorkspace(path.join(learnerRoot, "lab-04"));
+  rmSync(labDir, { recursive: true, force: true });
+  mkdirSync(labDir, { recursive: true });
+  console.log("Reset Lab 04 learner context experiment output.");
+}
+
+function setHooks() {
+  const profile = String(option("profile", "")).toLowerCase();
+  if (!["quiet", "noisy", "disabled"].includes(profile)) throw new Error("Use --profile quiet, noisy, or disabled.");
+  const target = path.join(repoRoot, ".codex", "hooks.json");
+  if (profile === "disabled") {
+    rmSync(target, { force: true });
+    console.log("Disabled repository-local Lab 05 hooks. Restart Codex before testing discovery.");
+    return;
+  }
+  const source = path.join(repoRoot, ".training", "hooks", "lab-05", `hooks.${profile}.json`);
+  if (!existsSync(source)) throw new Error(`Missing hook profile: ${source}`);
+  mkdirSync(path.dirname(target), { recursive: true });
+  cpSync(source, target);
+  console.log(`Installed ${profile} Lab 05 hooks. Restart Codex before testing discovery.`);
+}
+
+function testHooks() {
+  const hook = path.join(scriptDir, "hooks", "protect-course-guides.mjs");
+  const recorder = path.join(scriptDir, "hooks", "record-event.mjs");
+  const allowedInput = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "Get-Content course/student/lab-01-agentic-foundations.html" } });
+  const blockedInput = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "Set-Content course/student/lab-01-agentic-foundations.html changed" } });
+  const allowed = execFileSync(process.execPath, [hook], { input: allowedInput, encoding: "utf8" }).trim();
+  if (allowed) throw new Error("Allowed guide read unexpectedly produced a blocking response.");
+  const blocked = execFileSync(process.execPath, [hook], { input: blockedInput, encoding: "utf8" });
+  if (!blocked.includes('"permissionDecision":"deny"')) throw new Error("Guide write did not produce the expected denial.");
+  const sentinel = "secret-like text should not be recorded in quiet mode";
+  const recordInput = JSON.stringify({ hook_event_name: "PostToolUse", tool_name: "Bash", cwd: repoRoot, permission_mode: "default", model: "test-model", tool_input: { command: sentinel } });
+  execFileSync(process.execPath, [recorder, "--mode", "quiet"], { input: recordInput, encoding: "utf8" });
+  const events = readFileSync(path.join(repoRoot, ".training", "hook-events", "events.jsonl"), "utf8");
+  if (events.includes(sentinel)) throw new Error("Quiet hook recorder leaked tool input.");
+  console.log("Hook fixture tests passed.");
+}
+
+async function smokeCustomerOnboarding(baseUrl = option("base-url", "http://localhost:8080")) {
+  const key = `smoke-customer-${randomUUID().replaceAll("-", "")}`;
+  const email = `smoke+${randomUUID().slice(0, 8)}@northstar.example`;
+  const request = {
+    displayName: "Smoke Test Customer",
+    email,
+    billingAddress: { line1: "100 Market Street", city: "San Francisco", region: "CA", postalCode: "94105", countryCode: "US" }
+  };
+  const options = { method: "POST", headers: { "content-type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(request) };
+  const created = await getJson(`${baseUrl}/api/customers`, options);
+  if (!created.success || !created.data?.customerNumber || created.data.email !== email) throw new Error("Customer onboarding smoke create failed.");
+  const replayed = await getJson(`${baseUrl}/api/customers`, options);
+  if (!replayed.success || replayed.data?.customerNumber !== created.data.customerNumber) throw new Error("Customer onboarding smoke replay failed.");
+  console.log(`Customer onboarding smoke test passed for ${created.data.customerNumber}.`);
+}
+
+async function smokeCustomerUi() {
+  await browserPreflight();
+  await smokeCustomerOnboarding(option("backend-url", "http://localhost:8080"));
+  console.log("Customer UI smoke prerequisites passed.");
+}
+
+async function smokeSubmitOrder() {
+  const baseUrl = option("base-url", "http://localhost:8080");
+  const key = `smoke-order-${randomUUID().replaceAll("-", "")}`;
+  const request = { customerId: 1, priceListId: 2001, clientTotal: 0.01, lines: [{ itemId: 1001, quantity: 1 }, { itemId: 1002, quantity: 1 }] };
+  const options = { method: "POST", headers: { "content-type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(request) };
+  const created = await getJson(`${baseUrl}/api/orders`, options);
+  if (!created.success || !created.data?.orderNumber || Number(created.data.orderTotal) !== 31.48) throw new Error("Submit Order smoke create failed.");
+  const replayed = await getJson(`${baseUrl}/api/orders`, options);
+  if (!replayed.success || replayed.data?.orderNumber !== created.data.orderNumber) throw new Error("Submit Order smoke replay failed.");
+  console.log(`Submit Order smoke test passed for ${created.data.orderNumber}.`);
+}
+
+function walkFiles(root) {
+  if (!existsSync(root)) return [];
+  return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(root, entry.name);
+    return entry.isDirectory() ? walkFiles(full) : [full];
+  });
+}
+
+function validateSkills() {
+  const skillsRoot = path.join(repoRoot, ".agents", "skills");
+  const failures = [];
+  for (const entry of readdirSync(skillsRoot, { withFileTypes: true }).filter((item) => item.isDirectory())) {
+    const skillFile = path.join(skillsRoot, entry.name, "SKILL.md");
+    if (!existsSync(skillFile)) { failures.push(`${entry.name}: SKILL.md is missing`); continue; }
+    const content = readFileSync(skillFile, "utf8");
+    const frontMatter = content.match(/^---\s*\r?\n[\s\S]*?^name:\s*([^\r\n]+)\s*$[\s\S]*?^description:\s*([^\r\n]+)\s*$[\s\S]*?^---\s*$/m);
+    if (!frontMatter) { failures.push(`${entry.name}: front matter must declare name and description`); continue; }
+    if (frontMatter[1].trim() !== entry.name) failures.push(`${entry.name}: front-matter name does not match directory`);
+    if (frontMatter[2].trim().length < 20) failures.push(`${entry.name}: description is too short`);
+    if (/\[TODO:|TODO placeholder|<describe/.test(content)) failures.push(`${entry.name}: unfinished placeholder text found`);
+  }
+  if (failures.length) throw new Error(`Skill validation failed:\n- ${failures.join("\n- ")}`);
+  console.log(`Skill validation passed for ${readdirSync(skillsRoot, { withFileTypes: true }).filter((item) => item.isDirectory()).length} skills.`);
+}
+
+function validatePlugin() {
+  const pluginRoot = ensureInsideWorkspace(path.resolve(repoRoot, option("path", "plugins/enterprise-delivery-workflow")), "Plugin path");
+  const manifestPath = path.join(pluginRoot, ".codex-plugin", "plugin.json");
+  if (!existsSync(manifestPath)) throw new Error(`Missing plugin manifest: ${manifestPath}`);
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  for (const field of ["name", "version", "description", "author", "interface"]) if (!(field in manifest)) throw new Error(`Plugin manifest missing required field: ${field}`);
+  if (manifest.name !== path.basename(pluginRoot)) throw new Error(`Unexpected plugin name: ${manifest.name}`);
+  if (!/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error("Plugin version must be strict semver.");
+  const skillFiles = walkFiles(path.join(pluginRoot, "skills")).filter((file) => path.basename(file) === "SKILL.md");
+  if (!skillFiles.length) throw new Error("Plugin must package at least one skill.");
+  for (const governance of ["governance/OWNERSHIP.md", "governance/ROLLOUT.md"]) if (!existsSync(path.join(pluginRoot, governance))) throw new Error(`Missing governance file: ${governance}`);
+  for (const file of walkFiles(pluginRoot)) {
+    const content = readFileSync(file, "utf8");
+    if (/\[TODO:|TODO placeholder/.test(content)) throw new Error(`Plugin contains unfinished placeholder text: ${file}`);
+    if (file.includes(`${path.sep}docs${path.sep}learner${path.sep}`) || path.extname(file) === ".html") throw new Error(`Plugin contains course-only material: ${file}`);
+  }
+  console.log(`Plugin validation passed for ${pluginRoot}.`);
+}
+
+function testSqliteInspector() {
+  const toolDir = path.join(toolsDir, "sqlite-inspector-mcp");
+  if (!existsSync(toolDir)) throw new Error("SQLite inspector has not been implemented yet.");
+  const dbDir = path.join(repoRoot, ".training", "mcp");
+  const dbPath = path.join(dbDir, "workshop-inspector.db");
+  mkdirSync(dbDir, { recursive: true });
+  rmSync(dbPath, { force: true });
+  const env = { ...process.env, SQLITE_INSPECTOR_DB: dbPath };
+  run(process.execPath, ["src/server.mjs", "init_fixture"], { cwd: toolDir, env, label: "SQLite fixture initialization" });
+  run(process.execPath, ["--test", "test/policy.test.mjs"], { cwd: toolDir, env, label: "SQLite inspector tests" });
+  console.log("SQLite inspector contract tests passed.");
+}
+
+async function verifyRuntime() {
+  preflight();
+  if (process.exitCode) return;
+  await browserPreflight();
+  await smokeTest();
+  console.log("Runtime verification passed.");
+}
+
+function help() {
+  console.log(`Usage: node scripts/workshop.mjs <command> [options]
+
+Setup and runtime:
+  initialize                 Record the absolute learner workspace
+  workspace-path --relative <path>
+  preflight [--json]
+  test-backend [--test <class>]
+  test-frontend
+  start-backend [--profile <name>] [--jfr <relative-path>]
+  start-frontend
+  smoke-test [--base-url <url>]
+  browser-preflight [--backend-url <url>] [--frontend-url <url>]
+  verify
+
+Lab utilities:
+  prepare-lab-01
+  reset-lab-01 [--state fixed|planted]
+  reset-lab-04
+  set-hooks --profile quiet|noisy|disabled
+  test-hooks
+  test-sqlite-inspector
+  smoke-customer-onboarding [--base-url <url>]
+  smoke-customer-ui [--backend-url <url>] [--frontend-url <url>]
+  smoke-submit-order [--base-url <url>]
+  validate-skills
+  validate-plugin [--path <relative-path>]
+`);
+}
+
+const command = process.argv[2] ?? "help";
+try {
+  switch (command) {
+    case "initialize": initializeWorkspace(); break;
+    case "workspace-path": printWorkspacePath(); break;
+    case "preflight": preflight(); break;
+    case "test-backend": testBackend(); break;
+    case "test-frontend": testFrontend(); break;
+    case "start-backend": startBackend(); break;
+    case "start-frontend": startFrontend(); break;
+    case "smoke-test": await smokeTest(); break;
+    case "browser-preflight": await browserPreflight(); break;
+    case "verify": await verifyRuntime(); break;
+    case "prepare-lab-01": setLab01State("planted"); break;
+    case "reset-lab-01": setLab01State(String(option("state", "fixed")).toLowerCase()); break;
+    case "reset-lab-04": resetLab04(); break;
+    case "set-hooks": setHooks(); break;
+    case "test-hooks": testHooks(); break;
+    case "test-sqlite-inspector": testSqliteInspector(); break;
+    case "smoke-customer-onboarding": await smokeCustomerOnboarding(); break;
+    case "smoke-customer-ui": await smokeCustomerUi(); break;
+    case "smoke-submit-order": await smokeSubmitOrder(); break;
+    case "validate-skills": validateSkills(); break;
+    case "validate-plugin": validatePlugin(); break;
+    case "help": case "--help": case "-h": help(); break;
+    default: throw new Error(`Unknown workshop command: ${command}`);
+  }
+} catch (error) {
+  fail(error instanceof Error ? error.message : String(error));
+}

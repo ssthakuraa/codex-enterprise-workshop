@@ -24,14 +24,16 @@ The first frontend slice supports the basic course catalog module:
 
 ## Run
 
-```powershell
-../../scripts/run-frontend.ps1
+From the repository root:
+
+```text
+node scripts/workshop.mjs start-frontend
 ```
 
 The Vite development server proxies `/api` calls to the backend on port `8080`.
 
 ## Test
 
-```powershell
-../../scripts/test-frontend.ps1
+```text
+node scripts/workshop.mjs test-frontend
 ```

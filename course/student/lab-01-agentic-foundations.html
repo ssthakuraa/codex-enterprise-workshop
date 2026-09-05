@@ -77,10 +77,10 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <div class="code-block"><pre><code class="language-text">checkpoint/setup</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Do not copy this checkpoint over your current work. The recovery clone contains the verified starter source and scripts while preserving the original workspace for diagnosis. Generated dependency caches and optional local runtimes come from the recovery clone's first run or the offline bundle; they are not stored in Git.</p>
 <p>Confirm the starter checks pass:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
-.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
+node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Then ask Codex to prepare the Lab 01 defect fixture:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\prepare-lab-01-boundary-defect.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs prepare-lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>The fixture should create one focused backend failure in effective-date pricing. Do not inspect <code>checkpoint/lab-01</code> before attempting the lab.</p>
 <h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
 <p>The pricing rule is:</p>
@@ -220,7 +220,7 @@ If the evidence contradicts this diagnosis or the fix requires broader scope, st
 <h2 id="recovery-path">Recovery Path</h2>
 <p>If the fixture cannot be prepared, restore <code>checkpoint/setup</code> over a fresh development clone or offline classroom bundle and rerun the fixture.</p>
 <p>If Codex creates unrelated changes, stop and record the drift. Use the lab reset script only for the declared fixture:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\reset-lab-01-boundary-defect.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs reset-lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Use <code>checkpoint/lab-01</code> only after you have attempted the lab and recorded why recovery is needed.</p>
 <h2 id="done-when">Done When</h2>
 <ul>

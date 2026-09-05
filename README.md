@@ -6,20 +6,53 @@ practice is the subject.
 
 ## How To Use This Repository
 
-Clone the `main` branch once. Complete Setup and then work through Labs 01-22 in
-the same workspace. Your code, documentation, skills, and verification evidence
-should accumulate as the course progresses.
+Create a training directory under your home folder and clone the `main` branch
+once. On Windows PowerShell:
+
+```powershell
+$TrainingRoot = Join-Path $HOME "training"
+New-Item -ItemType Directory -Force -Path $TrainingRoot | Out-Null
+Set-Location $TrainingRoot
+git clone https://github.com/ssthakuraa/codex-enterprise-workshop.git
+Set-Location .\codex-enterprise-workshop
+node scripts/workshop.mjs initialize
+```
+
+On macOS or Linux:
+
+```bash
+mkdir -p "$HOME/training"
+cd "$HOME/training"
+git clone https://github.com/ssthakuraa/codex-enterprise-workshop.git
+cd codex-enterprise-workshop
+node scripts/workshop.mjs initialize
+```
+
+The repository is private during course development, so GitHub may ask you to
+authenticate during the clone. Do not place access tokens in commands or files.
+
+Open the cloned `training/codex-enterprise-workshop` directory in Codex. Complete Setup and
+then work through Labs 01-22 in this same workspace. Your code, documentation,
+skills, and verification evidence should accumulate as the course progresses.
 
 Open the application dashboard and select **Course Guide** to reach the student
 instructions. The same guides are available under `course/` when the application
 is not running.
 
-Start with:
+Start with the same commands on Windows, macOS, and Linux:
 
-```powershell
-.\scripts\preflight.ps1
-.\scripts\test-backend.ps1
-.\scripts\test-frontend.ps1
+```text
+node scripts/workshop.mjs preflight
+node scripts/workshop.mjs test-backend
+node scripts/workshop.mjs test-frontend
+```
+
+The initializer records the absolute repository root in the ignored file
+`.workshop/workspace.json`. Later commands recover the path from that file after
+a terminal or Codex restart:
+
+```text
+node scripts/workshop.mjs workspace-path --relative docs/learner/setup/readiness.md
 ```
 
 ## When You Get Stuck
@@ -28,11 +61,20 @@ Do not replace an uncertain or partially completed workspace with solution files
 Keep your current folder for review, record why recovery is needed, and clone the
 checkpoint immediately before the lab you want to continue.
 
-For example, to begin Lab 08 from the verified end of Lab 07:
+For example, to begin Lab 08 from the verified end of Lab 07, use this command
+on Windows PowerShell:
 
 ```powershell
 git clone --branch checkpoint/lab-07 `
   https://github.com/ssthakuraa/codex-enterprise-workshop.git `
+  codex-workshop-recovery-lab-08
+```
+
+On macOS or Linux:
+
+```bash
+git clone --branch checkpoint/lab-07 \
+  https://github.com/ssthakuraa/codex-enterprise-workshop.git \
   codex-workshop-recovery-lab-08
 ```
 

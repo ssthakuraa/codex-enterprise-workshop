@@ -20,6 +20,7 @@ tools/node/
 tools/npm-cache/
 
 # Local configuration and data
+.workshop/
 .env
 .env.local
 application-local.yml

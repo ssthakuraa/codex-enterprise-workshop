@@ -68,8 +68,8 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
 <div class="code-block"><pre><code class="language-text">checkpoint/lab-12</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-frontend.ps1
-.\scripts\browser-preflight.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-frontend
+node scripts/workshop.mjs browser-preflight</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Do not inspect <code>checkpoint/lab-13</code> until you have completed the lab or chosen the recovery path.</p>
 <h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
 <p>Verify the catalog and customer workflows as a user:</p>
@@ -87,8 +87,8 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 docs/learner/lab-13/browser-verification.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Allowed scope:</p>
 <div class="code-block"><pre><code class="language-text">docs/learner/lab-13/*
-scripts/browser-preflight.ps1
-scripts/smoke-customer-ui.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+node scripts/workshop.mjs browser-preflight
+node scripts/workshop.mjs smoke-customer-ui</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Source code changes are allowed only for small defects found during verification, and only after recording the defect.</p>
 <h2 id="exercises">Exercises</h2>
 <h3 id="exercise-1-build-the-manual-qa-checklist">Exercise 1: Build The Manual QA Checklist</h3>

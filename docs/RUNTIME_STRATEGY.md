@@ -52,11 +52,19 @@ The repo should own:
 - run commands
 - smoke tests
 
-The learner machine should only provide:
+For a development clone, the learner machine provides:
 
 - Git
 - Codex desktop app or CLI
-- ability to run local scripts
+- Java 21 or newer
+- Maven 3.9 or newer
+- Node.js 20 or newer
+
+The offline classroom bundle supplies Java, Maven, Node.js, and dependency
+caches. Its small platform launcher selects the bundled Node executable before
+invoking the same adapter used by development clones. Git and Codex remain
+machine-level prerequisites because they own repository access and the agent
+session rather than application runtime behavior.
 
 ## Folder Shape For Offline Bundle
 
@@ -75,17 +83,20 @@ codex-enterprise-workshop/
     m2-repository/
     npm-cache/
   scripts/
-    run-backend.ps1
-    run-frontend.ps1
-    query-database.ps1
-    smoke-test.ps1
+    workshop.mjs
+    workshop.cmd
+    workshop.sh
 ```
 
 ## Course Design Implication
 
 The labs should teach Codex workflow, not installation trivia.
 
-`scripts/query-database.ps1` must invoke the repository-owned SQLite CLI, accept read-only queries needed by the labs, and reject statements that can mutate the training database.
+`scripts/workshop.mjs` is the canonical Windows, macOS, and Linux command
+surface. It selects repository-local Java, Maven, Node, and caches when present,
+then falls back to compatible machine tools. Database verification uses the
+least-privilege SQLite inspector introduced by the course rather than arbitrary
+SQL authority.
 
 Setup can still be a useful first lab, but it should be framed as enterprise bootstrapping:
 

@@ -72,8 +72,8 @@ Did the runtime show latency, allocation, blocking, or exception risk?</code></p
 <div class="code-block"><pre><code class="language-text">.agents/skills/jfr-analyzer/SKILL.md
 .agents/skills/har-analyzer/SKILL.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
-.\scripts\smoke-customer-onboarding.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
+node scripts/workshop.mjs smoke-customer-onboarding</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Do not inspect <code>checkpoint/lab-15</code> until you have completed the lab or chosen the recovery path.</p>
 <h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
 <p>Verify a customer/order service workflow across runtime layers:</p>
@@ -91,8 +91,8 @@ docs/learner/lab-15/jfr-analysis.md
 docs/learner/lab-15/backend-proof-gate.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Allowed scope:</p>
 <div class="code-block"><pre><code class="language-text">docs/learner/lab-15/*
-scripts/smoke-test.ps1
-scripts/smoke-customer-onboarding.ps1
+node scripts/workshop.mjs smoke-test
+node scripts/workshop.mjs smoke-customer-onboarding
 sample-app/backend/src/main/java/*
 sample-app/backend/src/test/java/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Source changes are allowed only for runtime defects or diagnostic gaps proved in this lab.</p>
@@ -112,11 +112,11 @@ Write the result to docs/learner/lab-15/runtime-questions.md. Do not edit source
 <p>Ask Codex:</p>
 <div class="code-block"><pre><code class="language-text">Start the backend with Java Flight Recorder enabled by running:
 
-./scripts/run-backend.ps1 -JfrPath docs/learner/lab-15/customer-onboarding.jfr
+node scripts/workshop.mjs start-backend --jfr docs/learner/lab-15/customer-onboarding.jfr
 
 Use the repository-provided Java and startup script. Start the frontend only if the workflow requires it.
 
-Run scripts/smoke-customer-onboarding.ps1 while the recording is active. Preserve the request and response, relevant service logs, and the customer identifier. Stop the application with Ctrl+C in the terminal that is running the backend so the JFR file is finalized. Verify that the JFR file exists and is nonempty. Do not substitute a log or timing summary for the recording.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+Run `node scripts/workshop.mjs smoke-customer-onboarding` while the recording is active. Preserve the request and response, relevant service logs, and the customer identifier. Stop the application with `Ctrl+C` in the terminal that is running the backend so the JFR file is finalized. Verify that the JFR file exists and is nonempty. Do not substitute a log or timing summary for the recording.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
 <p>Collect or summarize:</p>
 <ul>
 <li>request and response</li>

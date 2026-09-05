@@ -32,4 +32,6 @@ Lab 21 creates and validates source files only. It does not install the plugin, 
 
 ## Validation
 
-Run `./scripts/validate-plugin.ps1`. The package is not ready for review until the manifest, README, skill structure, governance notes, and course-answer exclusion checks pass.
+Run `node scripts/workshop.mjs validate-plugin`. The package is not ready for
+review until the manifest, README, skill structure, governance notes, and
+course-answer exclusion checks pass.
