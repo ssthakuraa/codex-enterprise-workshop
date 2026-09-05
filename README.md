@@ -35,9 +35,16 @@ Open the cloned `training/codex-enterprise-workshop` directory in Codex. Complet
 then work through Labs 01-22 in this same workspace. Your code, documentation,
 skills, and verification evidence should accumulate as the course progresses.
 
+Setup supports two delivery modes. A development clone uses compatible Java,
+Maven, and Node installations on the machine and may download dependencies on
+the first run. An offline classroom bundle includes those runtimes and caches
+under `tools/`. If preflight reports Java or Maven as `BLOCKED` in this source
+clone, stop and install the documented prerequisites or switch to the verified
+offline bundle before treating it as an application failure.
+
 Open the application dashboard and select **Course Guide** to reach the student
-instructions. The same guides are available under `course/` when the application
-is not running.
+instructions. The same guides are available under `course/student/` when the
+application is not running.
 
 Start with the same commands on Windows, macOS, and Linux:
 
