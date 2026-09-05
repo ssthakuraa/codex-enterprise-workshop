@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 10: Deliver a Full Customer Service Slice - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 10: Deliver a Full Customer Service Slice</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-10-deliver-a-full-customer-service-slice">Lab 10: Deliver a Full Customer Service Slice</h1>
+<p><strong>Module:</strong> Structured Execution</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-09</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Build a transactional customer onboarding service with validation, idempotency, useful errors, logging, and focused tests.</p>
+<p>This is where the REST Service Builder skill earns its place. The business workflow is simple, but the engineering pattern is enterprise-grade.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Use a repository skill during implementation, not only planning.</li>
+<li>Keep controller, service, repository, DTO, and database concerns separated.</li>
+<li>Implement customer onboarding with validation and idempotency.</li>
+<li>Add useful service logs without leaking sensitive payloads.</li>
+<li>Prove behavior with focused backend tests before regression tests.</li>
+<li>Review whether the skill improved consistency compared with manual prompting.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>Enterprise does not require a heavyweight database setup in a training lab. SQLite is enough to teach real service concerns:</p>
+<ul>
+<li>relational tables</li>
+<li>uniqueness</li>
+<li>transactions</li>
+<li>query ownership</li>
+<li>idempotency records</li>
+<li>data verification</li>
+</ul>
+<p>The server owns business truth. The UI may collect customer fields, but the backend decides whether a request is valid, duplicate, idempotent, or rejected.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-09</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Confirm the required skill exists:</p>
+<div class="code-block"><pre><code class="language-text">.agents/skills/rest-service-builder/SKILL.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not inspect <code>checkpoint/lab-10</code> until you have completed the lab or chosen the recovery path.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>Implement customer onboarding for a future customer maintenance UI.</p>
+<p>Required behavior:</p>
+<ul>
+<li>create a customer with display name, email, status, and billing address</li>
+<li>reject missing or invalid required fields</li>
+<li>reject duplicate email when the idempotency key is different</li>
+<li>return the same result when the same idempotency key and same request are replayed</li>
+<li>reject an idempotency key reused with a different request body</li>
+<li>log created, replayed, duplicate, and rejected outcomes at useful boundaries</li>
+</ul>
+<p>Allowed implementation scope:</p>
+<div class="code-block"><pre><code class="language-text">sample-app/backend/src/main/java/com/codexenterprise/workshop/customer/*
+sample-app/backend/src/main/java/com/codexenterprise/workshop/common/*
+sample-app/backend/src/main/resources/schema.sql
+sample-app/backend/src/main/resources/data.sql
+sample-app/backend/src/test/java/com/codexenterprise/workshop/customer/*
+scripts/smoke-customer-onboarding.ps1
+docs/learner/lab-10/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not edit frontend pages in this lab.</p>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-review-the-approved-plan">Exercise 1: Review The Approved Plan</h3>
+<p><strong>Goal:</strong> Confirm the backend slice, risks, and focused proof before implementation begins.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read AGENTS.md, docs/REPOSITORY_MAP.md, docs/plans/customer-search.md, and .agents/skills/rest-service-builder/SKILL.md.
+
+Do not edit application files. Write the backend work items, likely files, validation and idempotency risks, logging expectations, and focused tests to docs/learner/lab-10/backend-scope.md. Stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-2-implement-with-rest-service-builder">Exercise 2: Implement With REST Service Builder</h3>
+<p><strong>Goal:</strong> Deliver the backend slice using the repository's reusable service workflow.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the REST Service Builder skill to implement customer onboarding.
+
+Required behavior:
+- create a customer with display name, email, status, and billing address
+- validate required fields and email format
+- enforce unique email for non-idempotent duplicates
+- replay the same response for the same idempotency key and same normalized request
+- reject the same idempotency key when the normalized request changes
+- log created, replayed, duplicate, and rejected outcomes without logging full payloads
+
+Allowed scope:
+- sample-app/backend/src/main/java/com/codexenterprise/workshop/customer/*
+- sample-app/backend/src/main/java/com/codexenterprise/workshop/common/*
+- sample-app/backend/src/main/resources/schema.sql
+- sample-app/backend/src/main/resources/data.sql
+- sample-app/backend/src/test/java/com/codexenterprise/workshop/customer/*
+- scripts/smoke-customer-onboarding.ps1
+
+Do not edit frontend files. Run the focused customer tests, then scripts/test-backend.ps1. Stop with changed files, behavior proved, log behavior, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-3-inspect-the-service-boundary">Exercise 3: Inspect The Service Boundary</h3>
+<p><strong>Goal:</strong> Verify that the implementation preserves layer ownership and operational standards.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to create a service-boundary review in:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-10/service-boundary-review.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Tell Codex to cite current source and test evidence for each row. <strong>Manual step:</strong> Open the implementation diff and review file in the editor of your choice, then validate:</p>
+<table><thead><tr><th>Question</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Are controllers thin?</td><td></td></tr>
+<tr><td>Does the service own validation orchestration and idempotency?</td><td></td></tr>
+<tr><td>Does the repository own SQL?</td><td></td></tr>
+<tr><td>Are DTOs/records typed?</td><td></td></tr>
+<tr><td>Are logs useful and safe?</td><td></td></tr>
+<tr><td>Do tests cover negative and replay behavior?</td><td></td></tr>
+</tbody></table>
+<h3 id="exercise-4-run-positive-and-negative-checks">Exercise 4: Run Positive And Negative Checks</h3>
+<p><strong>Goal:</strong> Prove happy-path, validation, duplicate, and replay behavior through executable checks.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\smoke-customer-onboarding.ps1
+.\scripts\test-backend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Do not edit files. Map the smoke test and backend test results to the required customer onboarding behaviors. Identify any behavior still inferred rather than proved. Write the result to docs/learner/lab-10/backend-verification.md and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-5-decide-whether-the-skill-helped">Exercise 5: Decide Whether The Skill Helped</h3>
+<p><strong>Goal:</strong> Decide whether REST Service Builder improved delivery and what still belonged in the task contract.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to draft a retrospective in:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-10/skill-retrospective.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Tell Codex to answer from the observed run. <strong>Manual step:</strong> Open the retrospective in the editor of your choice and correct any unsupported claim:</p>
+<ul>
+<li>Which parts of the implementation followed the skill?</li>
+<li>Which parts still required task-specific prompting?</li>
+<li>Did the skill prevent any missed enterprise concerns?</li>
+<li>What would you improve in the skill before reusing it?</li>
+</ul>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li>customer package exists with controller, service, repository, request/response records, and idempotency support</li>
+<li>SQLite schema/data supports the service</li>
+<li>validation errors are useful</li>
+<li>duplicate and idempotent requests behave differently</li>
+<li>logs identify outcomes without leaking full payloads</li>
+<li>focused customer tests and backend regression tests pass</li>
+<li>no frontend source was changed</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>backend scope notes</li>
+<li>changed file list</li>
+<li>service boundary review</li>
+<li>smoke test result</li>
+<li>backend regression result</li>
+<li>skill retrospective</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<p>Answer without reopening the lesson:</p>
+<ol>
+<li>Why does idempotency matter for onboarding?</li>
+<li>Why is duplicate email not the same as idempotent replay?</li>
+<li>What should the service layer own?</li>
+<li>What should not be logged?</li>
+<li>How did REST Service Builder improve the implementation path?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Putting business logic in the controller</td><td>Move orchestration to the service.</td></tr>
+<tr><td>Treating SQLite as a toy and skipping transactions</td><td>Use SQLite to teach real persistence boundaries.</td></tr>
+<tr><td>Logging entire requests</td><td>Log outcome, identifiers, and safe diagnostics only.</td></tr>
+<tr><td>Testing only happy path</td><td>Add duplicate, validation, and idempotency cases.</td></tr>
+<tr><td>Changing UI in the backend lab</td><td>Keep frontend work for the UI Builder lab.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If the implementation edits frontend files, stop and revert or isolate those changes before continuing.</p>
+<p>If idempotency logic becomes tangled, ask Codex to stop and draw the state table before editing further.</p>
+<p>Use <code>checkpoint/lab-10</code> only after you have attempted the lab and recorded why recovery is needed.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> customer onboarding backend behavior is implemented</li>
+<li><input type="checkbox" disabled> validation, duplicate, and idempotency cases are tested</li>
+<li><input type="checkbox" disabled> useful safe logs exist</li>
+<li><input type="checkbox" disabled> focused and backend regression checks pass</li>
+<li><input type="checkbox" disabled> the service boundary review is complete</li>
+<li><input type="checkbox" disabled> the workspace is ready for Lab 11</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

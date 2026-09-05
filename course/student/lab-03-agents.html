@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 03: AGENTS.md as Engineering Standards - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 03: AGENTS.md as Engineering Standards</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-03-agents-md-as-engineering-standards">Lab 03: AGENTS.md as Engineering Standards</h1>
+<p><strong>Module:</strong> Foundation</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-02</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Compare Codex output before and after AGENTS.md standards so you can see how repository instructions improve consistency and reviewability.</p>
+<p>This lab is not about writing a long instruction file. It is about moving repeated engineering standards out of every prompt and into durable repository guidance that Codex will read before it works.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Explain what AGENTS.md is and why it belongs in the repository.</li>
+<li>Distinguish durable team standards from one-time task instructions.</li>
+<li>Identify missing standards by reviewing Codex output.</li>
+<li>Add concise guidance for naming, logging, documentation, testing, and final reporting.</li>
+<li>Rerun a comparable task and evaluate whether the output improved.</li>
+<li>Avoid turning AGENTS.md into a dumping ground for every preference.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>AGENTS.md is the repository's standing instruction layer for Codex. It should contain durable guidance that applies across tasks in this repo:</p>
+<ul>
+<li>architecture boundaries</li>
+<li>coding conventions</li>
+<li>naming conventions</li>
+<li>logging expectations</li>
+<li>documentation touch points</li>
+<li>test and verification order</li>
+<li>permission and safety expectations</li>
+<li>final response expectations</li>
+</ul>
+<p>It should not contain a specific lab's acceptance criteria, a one-off bug report, or a long tutorial. Those belong in a prompt, spec, context pack, or lab guide.</p>
+<p>Codex builds its instruction chain when a run starts. It reads global guidance first, then walks from the repository root toward the current working directory. Guidance nearer the working directory has higher precedence. In any directory, <code>AGENTS.override.md</code> takes precedence over <code>AGENTS.md</code>. This lets a repository define broad standards while a service or module adds narrower rules.</p>
+<p>This discovery model creates two engineering obligations:</p>
+<ul>
+<li>place guidance at the narrowest scope that should own it</li>
+<li>start a fresh run after changing instructions when you need a clean before/after comparison</li>
+</ul>
+<p>The lesson works only if you test the instructions. You will first let Codex attempt a small change with weak guidance, then improve AGENTS.md, then ask for a comparable change and compare output quality.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-02</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
+.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not inspect <code>checkpoint/lab-03</code> until you have completed the lab or chosen the recovery path.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>The team wants Codex to produce enterprise-quality changes without every developer remembering to paste the same reminders about:</p>
+<ul>
+<li>package naming</li>
+<li>controller/service/repository boundaries</li>
+<li>validation and error behavior</li>
+<li>useful backend logging</li>
+<li>React component and accessibility conventions</li>
+<li>when to update documentation</li>
+<li>focused checks before broad checks</li>
+<li>final delivery evidence</li>
+</ul>
+<p>Primary artifact:</p>
+<div class="code-block"><pre><code class="language-text">AGENTS.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Learner evidence:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-03</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Allowed scope:</p>
+<div class="code-block"><pre><code class="language-text">AGENTS.md
+docs/learner/lab-03/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>The comparison exercises may create temporary exploratory notes. Application code changes are not the main artifact for this lab.</p>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-inspect-the-current-instruction-layer">Exercise 1: Inspect The Current Instruction Layer</h3>
+<p><strong>Goal:</strong> Identify which enterprise standards are durable today and which remain dependent on prompt memory or inference.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read AGENTS.md and docs/REPOSITORY_MAP.md. Do not edit files.
+
+Report what durable repository guidance currently exists for:
+- backend package and layer boundaries
+- frontend page/component patterns
+- logging
+- documentation updates
+- focused and regression verification
+- final response format
+
+Also report which guidance is missing or too vague for repeatable enterprise delivery. Write the result to docs/learner/lab-03/current-instructions.md and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-2-run-a-weak-standards-attempt">Exercise 2: Run A Weak Standards Attempt</h3>
+<p><strong>Goal:</strong> Establish a before-state that reveals standards Codex followed by instruction, inference, or luck.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex for a small planning-only change without reminding it about standards:</p>
+<div class="code-block"><pre><code class="language-text">Draft the implementation approach for adding a future customer status filter to the customer workflow. Mention files you expect to touch and tests you would run. Do not edit application code. Write the result to docs/learner/lab-03/before-agents-standards.md and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open <code>docs/learner/lab-03/before-agents-standards.md</code> in the editor of your choice and review it against this table:</p>
+<table><thead><tr><th>Standard</th><th>Present?</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Names affected backend and frontend boundaries</td><td></td><td></td></tr>
+<tr><td>Respects controller/service/repository separation</td><td></td><td></td></tr>
+<tr><td>Mentions useful logging for service outcomes</td><td></td><td></td></tr>
+<tr><td>Mentions documentation touch points</td><td></td><td></td></tr>
+<tr><td>Names focused checks before regression checks</td><td></td><td></td></tr>
+<tr><td>Names browser-visible verification for UI behavior</td><td></td><td></td></tr>
+<tr><td>Ends with residual risk or unknowns</td><td></td><td></td></tr>
+</tbody></table>
+<p>This output may be decent. The point is to identify what is left to chance.</p>
+<h3 id="exercise-3-improve-agents-md">Exercise 3: Improve AGENTS.md</h3>
+<p><strong>Goal:</strong> Convert repeated engineering expectations into concise repository instructions.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Improve AGENTS.md for this repository.
+
+Use the current repository map and the Lab 03 before-standards review. Add concise durable standards for:
+- bounded scope and stop conditions
+- Spring Boot package and layer conventions
+- SQLite repository/data conventions
+- React page and shared component conventions
+- logging requirements for backend service outcomes
+- documentation updates when behavior, commands, or architecture changes
+- focused verification before regression verification
+- browser checks for visible UI behavior
+- final response evidence and residual risk
+
+Do not include lab-specific acceptance criteria. Do not add solved code. Keep the file short enough that a developer would maintain it.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Review the diff. Reject vague rules such as &quot;write clean code&quot; unless they are tied to observable behavior.</p>
+<h3 id="exercise-4-rerun-a-comparable-task">Exercise 4: Rerun A Comparable Task</h3>
+<p><strong>Goal:</strong> Test whether the revised instruction layer changes Codex behavior in a fresh run.</p>
+<p><strong>Instructions:</strong></p>
+<p><strong>Manual step:</strong> Exit Codex and start a fresh task from the repository root so the instruction chain is rebuilt.</p>
+<p>Then ask:</p>
+<div class="code-block"><pre><code class="language-text">Read AGENTS.md and docs/REPOSITORY_MAP.md.
+
+Draft the implementation approach for adding a future customer risk tier filter to the customer workflow. Mention files you expect to touch, logging or documentation updates, focused checks, browser checks, and residual risk. Do not edit application code. Write the result to docs/learner/lab-03/after-agents-standards.md and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the before and after records in the editor of your choice. Score both with the same standards table from Exercise 2, and distinguish rules Codex followed from conventions it may still have inferred.</p>
+<h3 id="exercise-5-decide-what-stays-in-agents-md">Exercise 5: Decide What Stays In AGENTS.md</h3>
+<p><strong>Goal:</strong> Place information in the artifact that should own it.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to create a blank boundary-review table in:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-03/agents-boundary-review.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the file in the editor of your choice. For each candidate, choose <code>AGENTS.md</code>, <code>repository map</code>, <code>task prompt</code>, <code>spec</code>, <code>skill</code>, or <code>do not keep</code>:</p>
+<table><thead><tr><th>Candidate guidance</th><th>Best home</th><th>Why</th></tr></thead><tbody>
+<tr><td>&quot;Always read AGENTS.md before edits&quot;</td><td></td><td></td></tr>
+<tr><td>&quot;Customer status values are ACTIVE, HOLD, INACTIVE&quot;</td><td></td><td></td></tr>
+<tr><td>&quot;Use REST Service Builder for new service slices&quot;</td><td></td><td></td></tr>
+<tr><td>&quot;For this task, do not touch OrdersPage&quot;</td><td></td><td></td></tr>
+<tr><td>&quot;Run browser checks for visible UI changes&quot;</td><td></td><td></td></tr>
+<tr><td>&quot;Use a friendly tone in every response&quot;</td><td></td><td></td></tr>
+</tbody></table>
+<h3 id="exercise-6-write-your-team-standard">Exercise 6: Write Your Team Standard</h3>
+<p><strong>Goal:</strong> Transfer the instruction-design rule to your own engineering team.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to draft a short team-ready paragraph in:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-03/team-standard.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Tell Codex it should explain:</p>
+<ul>
+<li>when developers should update AGENTS.md</li>
+<li>how they prove the instruction helped</li>
+<li>what they should avoid putting there</li>
+</ul>
+<p><strong>Manual step:</strong> Open the paragraph in the editor of your choice and revise it until it reflects your team's actual ownership and review practice.</p>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li>AGENTS.md explains durable repository standards in precise engineering language</li>
+<li>logging and documentation expectations are explicit</li>
+<li>verification order is clear</li>
+<li>Codex output after the update is measurably more complete than before</li>
+<li>task-specific details remain outside AGENTS.md</li>
+<li>the learner knows when to restart Codex so changed instructions are read cleanly</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li><code>docs/learner/lab-03/current-instructions.md</code></li>
+<li><code>docs/learner/lab-03/before-agents-standards.md</code></li>
+<li><code>docs/learner/lab-03/after-agents-standards.md</code></li>
+<li><code>docs/learner/lab-03/agents-boundary-review.md</code></li>
+<li><code>docs/learner/lab-03/team-standard.md</code></li>
+<li>AGENTS.md diff</li>
+<li>test receipts</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<p>Answer without reopening the lesson:</p>
+<ol>
+<li>What is AGENTS.md?</li>
+<li>Why is AGENTS.md different from a task prompt?</li>
+<li>Which standards improved the second Codex output?</li>
+<li>What kind of information should not live in AGENTS.md?</li>
+<li>Why might you restart Codex after changing instructions?</li>
+<li>How would you prove an instruction is worth keeping?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Writing vague rules like &quot;be careful&quot;</td><td>Replace them with observable expectations and stop conditions.</td></tr>
+<tr><td>Putting one lab's requirements in AGENTS.md</td><td>Move task-specific requirements to the prompt or spec.</td></tr>
+<tr><td>Making AGENTS.md too long to maintain</td><td>Keep durable rules short and route details to docs or skills.</td></tr>
+<tr><td>Assuming the instruction helped</td><td>Rerun a comparable task and compare the output.</td></tr>
+<tr><td>Forgetting logging and documentation</td><td>Treat them as part of enterprise delivery, not cleanup work.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If AGENTS.md becomes too broad, restore the previous version from <code>checkpoint/lab-02</code> and reapply only durable standards.</p>
+<p>If Codex edits application code, stop and review the diff. Keep only learner notes and AGENTS.md changes that belong to the lab.</p>
+<p>Use <code>checkpoint/lab-03</code> only after you have attempted the lab and recorded why recovery is needed.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> you can explain AGENTS.md in one minute</li>
+<li><input type="checkbox" disabled> the before/after Codex outputs have been compared</li>
+<li><input type="checkbox" disabled> AGENTS.md includes naming, logging, documentation, test, and review standards</li>
+<li><input type="checkbox" disabled> task-specific details are kept out of AGENTS.md</li>
+<li><input type="checkbox" disabled> tests still pass</li>
+<li><input type="checkbox" disabled> you know when to restart Codex after instruction changes</li>
+<li><input type="checkbox" disabled> the workspace is ready for Lab 04</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

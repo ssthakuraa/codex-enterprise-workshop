@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setup: Reliable Workspace and First Run - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Setup: Reliable Workspace and First Run</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="setup-reliable-workspace-and-first-run">Setup: Reliable Workspace and First Run</h1>
+<p><strong>Module:</strong> Prepare and Understand</p>
+<p><strong>Builds on:</strong> A fresh clone or offline classroom bundle</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>You will prove that the workshop is runnable from repository-owned commands, start the Spring Boot and React application, inspect real browser and API behavior, and create a machine-readable readiness receipt. When setup is complete, every later failure can be treated as an engineering signal instead of an unknown environment problem.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of Setup, you will be able to:</p>
+<ol>
+<li>Explain why a training repository should own runtime versions and commands.</li>
+<li>Distinguish source dependencies from an offline classroom bundle.</li>
+<li>Ask Codex to diagnose setup without permitting product-code changes.</li>
+<li>Verify backend, frontend, API, and browser readiness with observed evidence.</li>
+<li>Identify first-run downloads, caches, ports, and SQLite lifecycle.</li>
+<li>Produce a readiness receipt another instructor can audit.</li>
+</ol>
+<h2 id="the-key-concept">The Key Concept</h2>
+<p>Agentic development amplifies the state of the environment. A reliable workspace lets Codex reproduce, test, and verify. An ambiguous workspace encourages accidental fixes to product code, global installations, and “works on my machine” conclusions.</p>
+<p>This workshop separates two deliverables:</p>
+<table><thead><tr><th>Deliverable</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>Development repository</td><td>Source, pinned dependency declarations, wrappers, labs, tests, and bundle-building instructions.</td></tr>
+<tr><td>Offline classroom bundle</td><td>The repository plus pinned Java, Maven, Node, SQLite, and populated dependency caches.</td></tr>
+</tbody></table>
+<p>Large runtime binaries and package caches do not belong in ordinary Git history. They make clones slow and maintenance opaque. The generated offline bundle gives a classroom the disposable-folder experience: clone or unzip, learn, then remove the folder.</p>
+<p>The repository scripts prefer bundle-local tools when present and otherwise use compatible tools already available on the machine. In either case, learners use the same commands.</p>
+<div class="code-block"><pre><code class="language-text">inspect -&gt; verify prerequisites -&gt; resolve repository runtime
+-&gt; test -&gt; start -&gt; smoke test -&gt; record readiness</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Setup evidence must describe what ran. A plan, a clean terminal, or a process that remains open is not by itself proof that the application works.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Open the repository root in Codex. Confirm these paths exist:</p>
+<div class="code-block"><pre><code class="language-text">AGENTS.md
+course/course-manifest.json
+docs/RUNTIME_STRATEGY.md
+sample-app/backend/
+sample-app/frontend/
+scripts/</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>If you received an offline bundle, also expect a <code>tools/</code> directory. Its absence in a development clone is normal.</p>
+<p>Do not install global packages or edit application code during Setup.</p>
+<h2 id="setup-contract">Setup Contract</h2>
+<p>The ready workspace must provide:</p>
+<ul>
+<li>backend tests through <code>scripts/test-backend.ps1</code></li>
+<li>frontend tests and production build through <code>scripts/test-frontend.ps1</code></li>
+<li>Spring Boot on <code>http://localhost:8080</code></li>
+<li>React on <code>http://localhost:5173</code></li>
+<li>health response from <code>GET /api/health</code></li>
+<li>dashboard shell with module navigation in the browser</li>
+<li>catalog data in the browser</li>
+<li>SQLite data stored inside the learner workspace</li>
+<li>no unresolved warning that could invalidate later evidence</li>
+</ul>
+<p>Allowed changes are limited to generated caches, build output, the local database, and <code>docs/learner/setup/</code>. A genuine script or documentation defect may be corrected only after it is diagnosed and reviewed. Product behavior is out of scope.</p>
+<h2 id="exercise-1-inspect-runtime-ownership">Exercise 1: Inspect Runtime Ownership</h2>
+<p><strong>Goal:</strong> Understand which runtime capabilities the repository owns before allowing any installation or repair.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read AGENTS.md, docs/RUNTIME_STRATEGY.md, scripts/README.md, and the README files under sample-app.
+
+Create docs/learner/setup/runtime-inventory.md with a setup decision table containing:
+- required capability
+- repository-owned command
+- preferred repository-local runtime or fallback
+- generated files or caches
+- expected port or output
+- proof of readiness
+
+Record whether this is a development clone or an offline bundle and which tools resolve from the repository or the machine. Do not install or execute anything. Identify every assumption that still requires inspection. Stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open <code>docs/learner/setup/runtime-inventory.md</code> in the editor of your choice. Review the table against the scripts themselves. When documentation and implementation disagree, ask Codex to inspect the relevant script; executable behavior wins, and the documentation discrepancy becomes a finding.</p>
+<h2 id="exercise-2-run-preflight-without-repairing-product-code">Exercise 2: Run Preflight Without Repairing Product Code</h2>
+<p><strong>Goal:</strong> Classify environment readiness without masking an environment defect as a product-code change.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Run the repository preflight. Do not install global software and do not edit application code.
+
+For each check, report PASS, WARN, or BLOCKED with the observed version or path. Distinguish:
+- missing runtime
+- dependency cache not yet populated
+- port conflict
+- filesystem permission issue
+- repository defect
+
+Stop before any corrective action that changes the machine or broadens beyond the repository.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>The repository command Codex should run is:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\preflight.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Review Codex's PASS, WARN, and BLOCKED classifications. Approve a corrective action only when the evidence supports the classification and the proposed change stays inside the repository.</p>
+<p>On a development clone, missing package-cache entries may mean the first test run needs network access. In an offline bundle, such a miss is a bundle defect and must not be hidden by downloading silently.</p>
+<h2 id="exercise-3-verify-backend-and-frontend">Exercise 3: Verify Backend and Frontend</h2>
+<p><strong>Goal:</strong> Establish a clean automated baseline for both application layers.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Run the repository-owned backend and frontend verification commands. Do not edit files.
+
+Report the exact commands, observed test totals, production-build result, warnings, and any evidence that remains uncollected. If either command fails, classify the failure before proposing a correction. Stop after the verification summary.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Codex should run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
+.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>The frontend command must run both tests and a production build. The backend command must execute the Spring test suite against a disposable SQLite database.</p>
+<p>If a command fails, use this diagnostic prompt:</p>
+<div class="code-block"><pre><code class="language-text">Diagnose the failed repository check from observed output.
+
+Do not edit product code. Classify the failure as runtime resolution, dependency availability, port/process state, generated-file permission, test behavior, or repository script defect. Show the evidence for the classification and propose one smallest reversible correction. Stop for approval before applying it.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>After any approved correction, rerun the failed focused check first. Do not rerun everything until the failure is understood.</p>
+<h2 id="exercise-4-start-services-and-prove-runtime-behavior">Exercise 4: Start Services and Prove Runtime Behavior</h2>
+<p><strong>Goal:</strong> Prove that the tested application also works as a running API and browser experience.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to start the backend and frontend with the repository scripts and keep both processes available for verification:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\run-backend.ps1
+.\scripts\run-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Ask Codex to run the smoke test after both services report ready:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\smoke-test.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open <code>http://localhost:5173/</code> in a visible browser and verify:</p>
+<ul>
+<li>the dashboard shell renders without a permanent loading indicator</li>
+<li>Catalog is available from the dashboard and primary navigation</li>
+<li>Items show the seeded catalog records</li>
+<li>Price Lists show both seeded US lists</li>
+<li>choosing a price list updates Price List Lines</li>
+<li>Effective Price accepts an item, price list, and date</li>
+<li>no unhandled error appears in the browser console</li>
+</ul>
+<p>The browser check is required even when API smoke tests pass. It proves the built frontend can call and render the backend contract.</p>
+<h2 id="exercise-5-locate-disposable-state">Exercise 5: Locate Disposable State</h2>
+<p><strong>Goal:</strong> Distinguish disposable workshop state from state that remains on the developer's machine.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Without changing files, identify every generated directory, dependency cache, runtime directory, process, port, and SQLite file created or used by Setup.
+
+Classify each as:
+- source controlled
+- generated and safe to recreate
+- supplied by the offline bundle
+- external machine state
+
+Explain what remains after the workshop folder is removed. Cite the script or configuration behind each conclusion. Write the result to docs/learner/setup/generated-state-inventory.md and stop after showing the diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>The intended result is that application state, optional runtimes, and caches can live under the workshop folder. Git credentials and the Codex application remain outside it; do not claim otherwise.</p>
+<h2 id="exercise-6-create-a-readiness-receipt">Exercise 6: Create a Readiness Receipt</h2>
+<p><strong>Goal:</strong> Produce an auditable handoff that separates observed readiness from missing evidence.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Create docs/learner/setup/readiness.json and docs/learner/setup/readiness.md from the evidence observed in Setup.
+
+Include:
+- timestamp and workspace type
+- resolved Java, Maven, Node, package-manager, and SQLite strategy
+- backend and frontend verification commands and outcomes
+- service URLs and process identifiers when available
+- health and smoke-test outcomes
+- browser checks completed
+- warnings, downloads, or cache misses
+- generated-state locations
+- final status READY or NOT_READY
+
+Use null for evidence not collected. Do not invent versions or report planned checks as executed. Stop after showing both diffs.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>The JSON receipt supports automated classroom checks. The Markdown receipt is the learner-readable explanation. Their status and results must agree.</p>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li>preflight identifies the actual runtime path and readiness of both ports</li>
+<li>backend tests pass against disposable SQLite state</li>
+<li>frontend tests and production build pass</li>
+<li>health and catalog API smoke checks pass</li>
+<li>the browser renders catalog behavior without unhandled console errors</li>
+<li>generated state and first-run downloads are explicitly recorded</li>
+<li>readiness receipts say <code>READY</code></li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>runtime inventory</li>
+<li>preflight receipt</li>
+<li>backend test summary</li>
+<li>frontend test and build summary</li>
+<li>smoke-test response summary</li>
+<li>browser observations and console result</li>
+<li>generated-state inventory</li>
+<li>JSON and Markdown readiness receipts</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<ol>
+<li>Why is committing all runtimes and caches directly to Git a weak distribution strategy?</li>
+<li>What does the offline bundle add without changing learner commands?</li>
+<li>Why should a setup failure not be “fixed” by changing product code?</li>
+<li>Which evidence proves more than a successful compilation?</li>
+<li>What state remains outside the folder after the workshop is deleted?</li>
+<li>When is a dependency download acceptable, and when is it a bundle defect?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes And Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Installing global tools immediately</td><td>Inspect repository-local resolution and preflight evidence first.</td></tr>
+<tr><td>Treating a long first run as a hang</td><td>Observe download or cache activity and record it.</td></tr>
+<tr><td>Editing tests to make environment failures disappear</td><td>Diagnose runtime and script layers before product behavior.</td></tr>
+<tr><td>Declaring readiness after the build</td><td>Verify API and browser behavior as well.</td></tr>
+<tr><td>Leaving ports occupied without recording processes</td><td>Include process and shutdown information in the receipt.</td></tr>
+<tr><td>Claiming the folder is fully self-contained in a development clone</td><td>Distinguish source checkout from generated offline bundle.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If preflight or verification is blocked:</p>
+<ol>
+<li>Preserve the exact command, output, resolved runtime path, and classification.</li>
+<li>Stop both workshop services if they partially started.</li>
+<li>Apply only the approved smallest correction.</li>
+<li>Rerun preflight and then the failed focused check.</li>
+<li>Mark the receipt <code>NOT_READY</code> if the blocker remains.</li>
+</ol>
+<p>If the development machine cannot download a missing dependency, switch to a verified offline classroom bundle. Do not copy an unverified package cache from an unrelated project.</p>
+<p>If the repository was changed during setup, create a fresh workspace from the source distribution; Setup has no earlier checkpoint to preserve.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> runtime ownership and fallback behavior are understood</li>
+<li><input type="checkbox" disabled> preflight records actual paths, versions, ports, and cache state</li>
+<li><input type="checkbox" disabled> backend tests pass</li>
+<li><input type="checkbox" disabled> frontend tests and production build pass</li>
+<li><input type="checkbox" disabled> both services start through repository commands</li>
+<li><input type="checkbox" disabled> API and browser smoke checks pass</li>
+<li><input type="checkbox" disabled> generated and external state are distinguished</li>
+<li><input type="checkbox" disabled> matching JSON and Markdown receipts report <code>READY</code></li>
+<li><input type="checkbox" disabled> the workspace can begin Lab 01 without an unresolved environment warning</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

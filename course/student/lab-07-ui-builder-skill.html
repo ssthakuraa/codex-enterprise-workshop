@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 07: Build the UI Builder Skill - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 07: Build the UI Builder Skill</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-07-build-the-ui-builder-skill">Lab 07: Build the UI Builder Skill</h1>
+<p><strong>Module:</strong> Reusable Skills</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-06</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Create a UI Builder skill that uses the shared page, search, filters, table toolbar, modal, and browser-check pattern for future screens.</p>
+<p>This lab turns the polished starter UI into a reusable workflow. Students should feel they are learning how enterprise UI teams keep pages consistent, not how to copy one screen.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Explain why UI consistency needs reusable patterns.</li>
+<li>Distinguish a UI skill from a screenshot or component catalog.</li>
+<li>Capture page structure, states, accessibility, and verification in a skill.</li>
+<li>Preserve the starter app boundary: business pages stay business-focused and course material stays in Course Guide.</li>
+<li>Forward-test the skill against a future screen without writing the screen yet.</li>
+<li>Decide when browser verification is required.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>Enterprise UI work fails when every screen is treated as a fresh design. The starter app already provides the shape:</p>
+<div class="code-block"><pre><code class="language-text">page header -&gt; wide search -&gt; filters -&gt; table toolbar
+-&gt; dense table -&gt; row action -&gt; detail modal -&gt; states -&gt; browser proof</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>The UI Builder skill should make Codex reuse that shape. It should not become a page-specific recipe called &quot;Customer UI Builder&quot; or &quot;Maintenance UI Builder.&quot; The course app happens to use maintenance pages, but the skill is about UI development discipline.</p>
+<p>The skill belongs in <code>.agents/skills/ui-builder/</code> because it is authored and tested in this repository. Its <code>description</code> should route React workflow-page work without claiming every frontend task. Lab 21 will copy reviewed skills into a plugin's package-local <code>skills/</code> directory for distribution.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-06</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not inspect <code>checkpoint/lab-07</code> until you have completed the lab or chosen the recovery path.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>Upcoming labs will add customer and order pages. They should look like credible enterprise workspaces:</p>
+<ul>
+<li>no marketing hero layout</li>
+<li>no course explanation inside business pages</li>
+<li>enough realistic data to feel operational</li>
+<li>search and filter controls before the table</li>
+<li>toolbar affordances such as Saved Views, Columns, and Export</li>
+<li>detail-on-demand through a modal or row action</li>
+<li>loading, empty, error, and success states</li>
+<li>browser-visible checks</li>
+</ul>
+<p>Create:</p>
+<div class="code-block"><pre><code class="language-text">.agents/skills/ui-builder/SKILL.md
+docs/learner/lab-07/ui-pattern-notes.md
+docs/learner/lab-07/skill-test.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Allowed scope:</p>
+<div class="code-block"><pre><code class="language-text">.agents/skills/ui-builder/SKILL.md
+docs/learner/lab-07/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not build the customer page yet.</p>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-inspect-the-starter-ui-pattern">Exercise 1: Inspect the Starter UI Pattern</h3>
+<p><strong>Goal:</strong> Derive a reusable UI workflow from the starter application's current design system.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read AGENTS.md, docs/REPOSITORY_MAP.md, and the existing frontend page/shared component patterns. Do not edit files.
+
+Write the UI pattern this course should preserve to docs/learner/lab-07/ui-pattern-notes.md. Cover layout, search, filters, tables, toolbar actions, detail modal, states, accessibility labels, and browser verification. Stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-2-compare-screenshot-copying-to-pattern-capture">Exercise 2: Compare Screenshot Copying to Pattern Capture</h3>
+<p><strong>Goal:</strong> Distinguish a visual reference from a reusable engineering workflow.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to create a blank comparison table in <code>docs/learner/lab-07/pattern-comparison.md</code>. Then complete this manual step: open the starter Catalog page in a visible browser and open the comparison file in the editor of your choice. Answer:</p>
+<table><thead><tr><th>Question</th><th>Screenshot copying</th><th>UI Builder skill</th></tr></thead><tbody>
+<tr><td>What does Codex know about layout?</td><td></td><td></td></tr>
+<tr><td>What does Codex know about states?</td><td></td><td></td></tr>
+<tr><td>What does Codex know about accessibility?</td><td></td><td></td></tr>
+<tr><td>What does Codex know about verification?</td><td></td><td></td></tr>
+<tr><td>What would transfer to a new screen?</td><td></td><td></td></tr>
+</tbody></table>
+<h3 id="exercise-3-create-the-skill">Exercise 3: Create the Skill</h3>
+<p><strong>Goal:</strong> Encode the UI design, state, accessibility, and verification workflow as a reusable skill.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Create a repository skill named ui-builder.
+
+Use the starter frontend pages and shared components as the source pattern. The skill should guide Codex through React workflow page construction using PageHeader, MaintenancePage, DataTable, TableToolbar, Badge, Modal, forms, loading/empty/error/success states, accessibility labels, and browser verification.
+
+Keep it reusable for enterprise UI development. Do not name it after customer maintenance. Do not include solved customer or order page code. Stop after creating .agents/skills/ui-builder/SKILL.md.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open <code>.agents/skills/ui-builder/SKILL.md</code> in the editor of your choice. It should explicitly say:</p>
+<ul>
+<li>course navigation belongs in Course Guide</li>
+<li>business pages stay focused on business workflows</li>
+<li>shared components should be reused</li>
+<li>search should be wide and left-aligned</li>
+<li>rich demo data helps prevent toy-like screens</li>
+<li>modals or row actions are appropriate for detail-on-demand</li>
+<li>browser checks are required for visible UI behavior</li>
+</ul>
+<h3 id="exercise-4-forward-test-the-skill">Exercise 4: Forward-Test the Skill</h3>
+<p><strong>Goal:</strong> Confirm that the skill produces an enterprise-quality page plan before implementation.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Use the ui-builder skill to plan, but not implement, a future customer maintenance page.
+
+Write the page structure, shared components, data needs, API states, search/filter behavior, table columns, modal/detail behavior, accessibility checks, desktop/mobile browser checks, and residual UI risks to docs/learner/lab-07/skill-test.md. Do not implement the page. Stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>If the plan looks like a toy CRUD page, revise the skill and rerun the test.</p>
+<h3 id="exercise-5-define-the-ui-done-standard">Exercise 5: Define The UI Done Standard</h3>
+<p><strong>Goal:</strong> Define the minimum evidence required before accepting a visible UI change.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to draft:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-07/ui-done-standard.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Tell Codex to include:</p>
+<ul>
+<li>component tests required</li>
+<li>browser checks required</li>
+<li>empty/error/loading states required</li>
+<li>accessibility labels required</li>
+<li>when HAR analysis becomes necessary</li>
+<li>what not to put on business pages</li>
+</ul>
+<p><strong>Manual step:</strong> Open the draft in the editor of your choice. Remove generic statements and approve only criteria another engineer can observe or verify.</p>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li><code>.agents/skills/ui-builder/SKILL.md</code> exists</li>
+<li>the skill is reusable for UI development, not one lab screen</li>
+<li>the skill preserves the starter enterprise page pattern</li>
+<li>the forward-test produces a credible customer page plan</li>
+<li>frontend tests pass</li>
+<li>the learner understands when browser verification is required</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>UI pattern notes</li>
+<li>screenshot-versus-skill comparison</li>
+<li>skill file diff</li>
+<li>forward-test result</li>
+<li>UI done standard</li>
+<li>frontend test receipt</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<p>Answer without reopening the lesson:</p>
+<ol>
+<li>Why is &quot;copy this screenshot&quot; weaker than a UI Builder skill?</li>
+<li>Which page elements make the app feel enterprise-grade without adding heavy complexity?</li>
+<li>Why should course material stay out of business pages?</li>
+<li>What should Codex verify in the browser?</li>
+<li>When would HAR analysis become part of UI done?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Naming the skill after one page type</td><td>Name the reusable capability: UI Builder.</td></tr>
+<tr><td>Building a sparse demo page</td><td>Use realistic data density, filters, toolbar affordances, and states.</td></tr>
+<tr><td>Putting course links into business pages</td><td>Keep course navigation in Course Guide.</td></tr>
+<tr><td>Skipping accessibility names</td><td>Treat labels and dialog names as part of the contract.</td></tr>
+<tr><td>Calling component tests enough</td><td>Add browser-visible checks for real workflows.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If the skill becomes too page-specific, remove customer/order details and return to the shared UI pattern.</p>
+<p>If Codex starts implementing customer UI, stop. Keep only <code>.agents/skills/ui-builder/SKILL.md</code> and learner notes, then restart from <code>checkpoint/lab-06</code>.</p>
+<p>Use <code>checkpoint/lab-07</code> only after you have attempted the lab and recorded why recovery is needed.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> you can explain why UI Builder is a skill</li>
+<li><input type="checkbox" disabled> <code>.agents/skills/ui-builder/SKILL.md</code> exists</li>
+<li><input type="checkbox" disabled> the skill preserves the enterprise page pattern and state expectations</li>
+<li><input type="checkbox" disabled> the skill was forward-tested without implementing a page</li>
+<li><input type="checkbox" disabled> frontend tests pass</li>
+<li><input type="checkbox" disabled> the workspace is ready for Lab 08</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

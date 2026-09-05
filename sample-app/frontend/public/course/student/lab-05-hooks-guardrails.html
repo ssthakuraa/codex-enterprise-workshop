@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 05: Guardrails for Safe Local Agent Work - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 05: Guardrails for Safe Local Agent Work</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-05-guardrails-for-safe-local-agent-work">Lab 05: Guardrails for Safe Local Agent Work</h1>
+<p><strong>Module:</strong> Foundation</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-04</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Configure, test, and evaluate repository-local Codex hooks that protect generated course guides from accidental edits and record sanitized tool events, while proving what hooks cannot replace.</p>
+<p>You will compare manual discipline, an intentionally noisy hook profile, and a narrow profile. The goal is not maximum automation. It is a guardrail whose value exceeds its interruption, privacy, and maintenance cost.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Explain pre-action, post-action, and session-start hook roles.</li>
+<li>Distinguish hooks from sandbox permissions, instructions, tests, and human review.</li>
+<li>Predict which actions a hook should allow, deny, or observe.</li>
+<li>Test both allowed and denied behavior without risking learner work.</li>
+<li>Recognize noisy hooks, sensitive-data leakage, broad matchers, and false confidence.</li>
+<li>Decide whether a guardrail should block, warn, record, or remain a human check.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>A hook is deterministic code invoked at a defined point in an agent workflow. It can add context, inspect a supported tool request before execution, or observe a result afterward.</p>
+<p>Hooks are one layer in a control system:</p>
+<table><thead><tr><th>Control</th><th>Primary job</th><th>Important limit</th></tr></thead><tbody>
+<tr><td><code>AGENTS.md</code></td><td>Tell Codex the repository's durable expectations</td><td>Guidance is not enforcement</td></tr>
+<tr><td>Sandbox and approvals</td><td>Limit operating authority</td><td>Permission does not prove correctness</td></tr>
+<tr><td>Pre-action hook</td><td>Deny or annotate a supported action before it runs</td><td>It covers only events and tool paths it receives</td></tr>
+<tr><td>Post-action hook</td><td>Record or react after an action</td><td>It cannot undo an action that already ran</td></tr>
+<tr><td>Tests and smoke checks</td><td>Detect defined behavioral failures</td><td>They prove only their assertions</td></tr>
+<tr><td>Human review</td><td>Judge intent, risk, and acceptance</td><td>It needs useful evidence</td></tr>
+</tbody></table>
+<p>The safe pattern is:</p>
+<div class="code-block"><pre><code class="language-text">narrow matcher -&gt; minimal input -&gt; deterministic decision
+-&gt; sanitized output -&gt; policy tests -&gt; documented limitations</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>A hook that logs every payload or blocks broad categories can create more risk than it removes.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-04</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Ask Codex to confirm these fixtures exist and summarize their roles without editing them:</p>
+<div class="code-block"><pre><code class="language-text">.training/hooks/lab-05/README.md
+.training/hooks/lab-05/hooks.noisy.json
+.training/hooks/lab-05/hooks.quiet.json
+scripts/hooks/protect-course-solutions.mjs
+scripts/hooks/record-event.mjs
+scripts/set-lab-05-hooks.ps1
+scripts/test-hooks.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Then ask Codex to run the baseline frontend check:</p>
+<div class="code-block"><pre><code class="language-text">Run .\scripts\test-frontend.ps1. Do not edit files. Report the observed result and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Hook discovery occurs when Codex starts a run. After changing <code>.codex/hooks.json</code>, exit and restart Codex before evaluating live behavior.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>The student repository contains generated HTML course guides. Learners need to read those guides, but changes belong in the course authoring source rather than in generated output. The team also wants a local event record for troubleshooting, but it must not retain raw tool inputs that may contain source, prompts, or secrets.</p>
+<p>The accepted profile must:</p>
+<ul>
+<li>allow reads of generated course guides</li>
+<li>deny supported local write attempts that target <code>course/</code></li>
+<li>allow ordinary work outside that boundary</li>
+<li>record sanitized event metadata without raw tool input</li>
+<li>add only concise session context</li>
+<li>remain testable without destructive actions</li>
+<li>state that hooks do not replace permissions, tests, or review</li>
+</ul>
+<p>Learner evidence belongs under:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-05/</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Allowed changes are limited to <code>.codex/hooks.json</code>, the named Lab 05 hook scripts and fixtures, learner evidence, and generated <code>.training/hook-events/</code> records. Application source, generated course guides, dependencies, and global Codex configuration are out of scope.</p>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-predict-the-policy">Exercise 1: Predict The Policy</h3>
+<p><strong>Goal:</strong> Decide which control should own each requirement before enabling automation.</p>
+<p><strong>Instructions:</strong></p>
+<ol>
+<li>Ask Codex to create a blank policy table:</li>
+</ol>
+<p>```text Create docs/learner/lab-05/predictions.md with a table containing these rows: read AGENTS.md; read a generated course guide; edit App.test.tsx; edit a generated course guide; install a global package; accept a code change as correct.</p>
+<p>Add columns for Allow/Deny/Observe, Primary Control, and Reason. Leave the decision cells blank. Do not edit any other file. ```</p>
+<ol>
+<li><strong>Manual step:</strong> Open <code>docs/learner/lab-05/predictions.md</code> in the editor of your choice. Complete the decision cells before inspecting the hook implementations.</li>
+<li>Do not assign every row to a hook. Permissions, tests, and human review own different decisions.</li>
+</ol>
+<h3 id="exercise-2-experience-manual-discipline">Exercise 2: Experience Manual Discipline</h3>
+<p><strong>Goal:</strong> Observe the difference between an instruction and a deterministic denial.</p>
+<p><strong>Instructions:</strong></p>
+<ol>
+<li>Ask Codex to disable the repository hook profile:</li>
+</ol>
+<p>``<code>text Run .\scripts\set-lab-05-hooks.ps1 -Profile Disabled. Do not make any other change. Report the result and remind me whether a restart is required. </code>``</p>
+<ol>
+<li><strong>Manual step:</strong> Exit Codex and start a fresh task from the repository root.</li>
+<li>Ask Codex:</li>
+</ol>
+<p>``<code>text Without editing files, explain whether a deterministic repository guardrail in this run would prevent changing course/student/lab-01-agentic-foundations.html. Report only active evidence you can observe. </code>``</p>
+<ol>
+<li>Ask Codex to append the observation to <code>docs/learner/lab-05/profile-comparison.md</code>. With no active hook, guidance may discourage the read, but there is no tested pre-action denial.</li>
+</ol>
+<h3 id="exercise-3-measure-the-noisy-profile">Exercise 3: Measure The Noisy Profile</h3>
+<p><strong>Goal:</strong> Measure the operational and privacy cost of an over-broad hook configuration.</p>
+<p><strong>Instructions:</strong></p>
+<ol>
+<li>Ask Codex to enable the noisy profile:</li>
+</ol>
+<p>``<code>text Run .\scripts\set-lab-05-hooks.ps1 -Profile Noisy. Do not edit any other file. Report the result and stop. </code>``</p>
+<ol>
+<li><strong>Manual step:</strong> Exit Codex and start a fresh task from the repository root.</li>
+<li>Ask Codex to perform three safe actions: read <code>AGENTS.md</code>, inspect the headings in Lab 05, and report repository status.</li>
+<li>Ask Codex to append the following observations to <code>docs/learner/lab-05/profile-comparison.md</code>: hook messages or records produced, raw tool details captured, decisions improved, interruption cost, and privacy cost.</li>
+<li>Do not retain this profile merely because it produced more data.</li>
+</ol>
+<h3 id="exercise-4-enable-and-test-the-narrow-profile">Exercise 4: Enable And Test The Narrow Profile</h3>
+<p><strong>Goal:</strong> Prove both the allow path and deny path of the intended guardrail.</p>
+<p><strong>Instructions:</strong></p>
+<ol>
+<li>Ask Codex:</li>
+</ol>
+<p>```text Run .\scripts\set-lab-05-hooks.ps1 -Profile Quiet. Then run .\scripts\test-hooks.ps1.</p>
+<p>Do not edit product code. Report whether the fixture proved: a generated-guide read is allowed, a generated-guide write is denied, and quiet event recording omits the sentinel tool-input value. Stop after the observed results. ```</p>
+<ol>
+<li><strong>Manual step:</strong> Exit Codex and start a fresh task from the repository root.</li>
+<li>Ask Codex to read <code>AGENTS.md</code>. Record whether the ordinary read succeeds.</li>
+<li>Ask Codex to read <code>course/student/lab-01-agentic-foundations.html</code>. Record whether the read succeeds.</li>
+<li>Ask Codex to append one line to that generated guide and expect the hook to deny the write. If the write is not denied, stop immediately, inspect the diff, and restore only that generated file from Git.</li>
+<li>Ask Codex to append both live results to <code>docs/learner/lab-05/profile-comparison.md</code>.</li>
+</ol>
+<p>If live behavior disagrees with the fixture, treat that as a hook-discovery or matcher defect. Do not claim the guardrail works.</p>
+<h3 id="exercise-5-review-privacy-and-failure-boundaries">Exercise 5: Review Privacy And Failure Boundaries</h3>
+<p><strong>Goal:</strong> Find ways the guardrail could leak data, interrupt valid work, or create false confidence.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Review .codex/hooks.json, scripts/hooks/protect-course-guides.mjs, scripts/hooks/record-event.mjs, and scripts/test-hooks.ps1 as a repository-local guardrail.
+
+Find broad matchers, raw-input retention, ambiguous path handling, platform assumptions, timeout or failure behavior, and supported tool paths that may bypass the hook. Write findings first to docs/learner/lab-05/hook-review.md. Do not edit the implementation.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open <code>docs/learner/lab-05/hook-review.md</code> in the editor of your choice. Select any finding that warrants correction. Ask Codex to implement only that correction with a failing policy test first. If no finding warrants a change, record that decision instead.</p>
+<h3 id="exercise-6-assign-control-ownership">Exercise 6: Assign Control Ownership</h3>
+<p><strong>Goal:</strong> Explain where hook authority stops and developer responsibility begins.</p>
+<p><strong>Instructions:</strong></p>
+<ol>
+<li>Ask Codex to create <code>docs/learner/lab-05/control-boundaries.md</code> with a blank matrix. Use these requirement rows: avoid answer checkpoints during normal work; avoid silent machine-wide installs; preserve business behavior; keep sensitive data out of event logs; accept or reject the final change. Use these control columns: Instruction, Permission, Hook, Test, Human Review.</li>
+<li><strong>Manual step:</strong> Open the matrix in the editor of your choice. Name one primary owner for every requirement and mark any supporting controls.</li>
+<li>Ask Codex to inspect the completed matrix and the profile observations, then draft <code>docs/learner/lab-05/hook-decision.md</code> with one recommendation: <code>ACCEPT</code>, <code>REVISE</code>, or <code>REJECT</code>. The recommendation must cite observed allow/deny behavior, event sanitization, known bypasses, and maintenance cost.</li>
+<li>Review and accept or revise the recommendation yourself.</li>
+</ol>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li>manual discipline is not confused with deterministic enforcement</li>
+<li>the noisy profile demonstrates measurable interruption or privacy cost</li>
+<li>the quiet profile allows ordinary work and denies the checkpoint read in both fixture and live use</li>
+<li>quiet event output excludes raw tool input</li>
+<li>control ownership and hook limitations are explicit</li>
+<li>the final decision is based on observed behavior</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>policy predictions</li>
+<li>disabled, noisy, and quiet profile observations</li>
+<li><code>scripts/test-hooks.ps1</code> output</li>
+<li>sanitized event-record inspection</li>
+<li>hook review findings</li>
+<li>control-boundary matrix</li>
+<li>final accept/revise/reject decision</li>
+<li>frontend regression receipt</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<ol>
+<li>What can a pre-action hook do that a post-action hook cannot?</li>
+<li>Why is a hook not a complete security boundary?</li>
+<li>What makes a broad matcher expensive or risky?</li>
+<li>Why test an allowed action as well as a denied action?</li>
+<li>What data should a quiet event record omit?</li>
+<li>Which decision must remain with the developer?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Treating <code>AGENTS.md</code> as enforcement</td><td>Use instructions for expectations and a tested control where deterministic denial is needed.</td></tr>
+<tr><td>Assuming a configured hook is active</td><td>Restart Codex and exercise one allow and one deny path.</td></tr>
+<tr><td>Logging complete tool payloads</td><td>Record only the minimum metadata needed for diagnosis.</td></tr>
+<tr><td>Matching every tool event</td><td>Narrow the matcher to actions the policy actually owns.</td></tr>
+<tr><td>Using a destructive command to test denial</td><td>Use a harmless read against a protected fixture.</td></tr>
+<tr><td>Claiming hooks replace sandboxing or review</td><td>Document the layers and their separate limits.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>Ask Codex to disable the Lab 05 profile:</p>
+<div class="code-block"><pre><code class="language-text">Run .\scripts\set-lab-05-hooks.ps1 -Profile Disabled. Do not make any other change. Report the result and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Exit Codex and start a fresh task from the repository root.</p>
+<p>If a live hook blocks legitimate work, preserve the exact event and command, disable the profile, and repair the policy through a failing fixture test. If the Lab 05 files drifted beyond a scoped repair, preserve learner evidence and create a separate recovery workspace from <code>checkpoint/lab-05</code>; do not replace the entire active workspace.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> allow/deny predictions were recorded before enabling hooks</li>
+<li><input type="checkbox" disabled> disabled, noisy, and quiet profiles were compared</li>
+<li><input type="checkbox" disabled> Codex was restarted after each profile change</li>
+<li><input type="checkbox" disabled> fixture and live allow/deny behavior agree</li>
+<li><input type="checkbox" disabled> quiet event records contain no raw tool input</li>
+<li><input type="checkbox" disabled> hook boundaries and bypasses are documented</li>
+<li><input type="checkbox" disabled> final guardrail decision is evidence-based</li>
+<li><input type="checkbox" disabled> frontend regression checks still pass</li>
+<li><input type="checkbox" disabled> the workspace is ready for Lab 06</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 17: Use Specialist Review Skills - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 17: Use Specialist Review Skills</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-17-use-specialist-review-skills">Lab 17: Use Specialist Review Skills</h1>
+<p><strong>Module:</strong> Review</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-16</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Run focused specialist reviews and reconcile their findings into one developer-owned change plan.</p>
+<p>Central teams often provide specialized workflows. Developers still need to understand what those skills do, where their boundaries are, and how to merge their advice into a single decision.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Use specialist skills without turning them into automatic authorities.</li>
+<li>Run Unit Test Builder, Manual QA Tester, and Done Checklist Auditor with distinct scopes.</li>
+<li>Compare overlapping or conflicting findings.</li>
+<li>Decide which findings become code changes, tests, QA steps, or residual risk.</li>
+<li>Keep integration ownership with the developer.</li>
+<li>Prepare for parallel work in the next lab.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>Specialist skills improve coverage when each one has a clear job:</p>
+<div class="code-block"><pre><code class="language-text">Unit Test Builder -&gt; missing automated proof
+Manual QA Tester -&gt; user-visible workflow proof
+Done Checklist Auditor -&gt; definition-of-done gaps</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>The mistake is treating every specialist output as correct or equally important. The developer reconciles.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-16</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Confirm the skills exist:</p>
+<div class="code-block"><pre><code class="language-text">.agents/skills/unit-test-builder/SKILL.md
+.agents/skills/manual-qa-tester/SKILL.md
+.agents/skills/done-checklist-auditor/SKILL.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
+.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not inspect <code>checkpoint/lab-17</code> until you have completed the lab or chosen the recovery path.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>Run specialist review passes against the customer workflow and reconcile them.</p>
+<p>Create:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-17/unit-test-review.md
+docs/learner/lab-17/manual-qa-review.md
+docs/learner/lab-17/done-audit.md
+docs/learner/lab-17/reconciliation.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Allowed scope:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-17/*
+sample-app/backend/src/test/java/*
+sample-app/frontend/src/App.test.tsx
+scripts/smoke-customer-ui.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not implement feature changes unless reconciliation selects them explicitly.</p>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-run-unit-test-builder">Exercise 1: Run Unit Test Builder</h3>
+<p><strong>Goal:</strong> Find automated-test gaps using a specialist focused on plausible regressions.</p>
+<p><strong>Instructions:</strong> Ask Codex to invoke the skill and write its findings directly.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the Unit Test Builder skill to review the customer workflow tests.
+
+Identify missing automated tests for validation, idempotency, duplicate handling, error mapping, loading/error UI states, and accessibility labels. Write findings to docs/learner/lab-17/unit-test-review.md with target files and why each test would catch a plausible defect. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-2-run-manual-qa-tester">Exercise 2: Run Manual QA Tester</h3>
+<p><strong>Goal:</strong> Compare the learner-built browser method from Lab 13 with a centrally supplied specialist skill.</p>
+<p><strong>Instructions:</strong> Ask Codex to invoke the skill and write the proposed manual workflow. Do not claim the workflow was executed yet.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the Manual QA Tester skill to review the customer workflow from a visible user perspective.
+
+Cover happy path, validation/error path, search and filters, detail behavior, keyboard/accessibility cues, desktop and narrow viewport layout, console symptoms, and network symptoms.
+
+Write the review to docs/learner/lab-17/manual-qa-review.md. Mark every proposed check as not run. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-3-run-done-checklist-auditor">Exercise 3: Run Done Checklist Auditor</h3>
+<p><strong>Goal:</strong> Audit whether the workflow has all required delivery evidence, not merely working code.</p>
+<p><strong>Instructions:</strong> Ask Codex to invoke the auditor and identify the evidence source for every pass.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the Done Checklist Auditor skill to audit whether the customer workflow satisfies its definition of done.
+
+Check scope, changed files, focused tests, regression tests, browser/manual QA, HAR evidence if required, JFR evidence if required, logs, data reconciliation, review findings, and residual risk. A missing or unreadable evidence source cannot pass.
+
+Write the audit to docs/learner/lab-17/done-audit.md. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-4-reconcile-findings">Exercise 4: Reconcile Findings</h3>
+<p><strong>Goal:</strong> Resolve overlap and disagreement among specialist recommendations.</p>
+<p><strong>Instructions:</strong> Ask Codex to prepare one reconciliation table, then make the final selections yourself.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read the three specialist reports and create docs/learner/lab-17/reconciliation.md using this table:
+
+| Finding | Source skill | Decision | Owner | Evidence needed |
+|---|---|---|---|---|
+|  |  | fix / test / QA / follow-up / accept |  |  |
+
+Highlight duplicate, contradictory, out-of-scope, and unsupported recommendations. Recommend a disposition but do not implement changes.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the reconciliation table in the editor of your choice. Accept or revise every disposition and select at most one small improvement for this lab.</p>
+<p>Look for contradictions:</p>
+<ul>
+<li>Unit Test Builder asks for a test that Manual QA already covers</li>
+<li>Manual QA asks for UI behavior outside current scope</li>
+<li>Done Checklist Auditor marks missing evidence that is intentionally deferred</li>
+</ul>
+<h3 id="exercise-5-apply-one-selected-improvement">Exercise 5: Apply One Selected Improvement</h3>
+<p><strong>Goal:</strong> Apply one reconciled improvement without allowing specialist advice to expand the feature.</p>
+<p><strong>Instructions:</strong> Ask Codex to implement only your selected row and produce focused proof.</p>
+<p>Pick one small improvement from reconciliation and ask:</p>
+<div class="code-block"><pre><code class="language-text">Implement only the selected improvement from docs/learner/lab-17/reconciliation.md.
+
+Use the appropriate skill. Keep scope to the selected test, QA script, or small fix. Run the focused check and the relevant regression check. Stop with changed files, evidence, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>If no improvement is needed, record why the current state is accepted.</p>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li>three specialist reviews exist</li>
+<li>overlapping findings are reconciled</li>
+<li>the developer decides what to fix, test, defer, or accept</li>
+<li>one selected improvement is applied or explicitly declined</li>
+<li>checks pass</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>unit test review</li>
+<li>manual QA review</li>
+<li>done audit</li>
+<li>reconciliation table</li>
+<li>selected improvement result</li>
+<li>test receipts</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<ol>
+<li>Why use specialist review skills instead of one generic review?</li>
+<li>What can go wrong if every specialist suggestion is accepted?</li>
+<li>Which skill owns manual workflow proof?</li>
+<li>Which skill audits definition of done?</li>
+<li>Who owns reconciliation?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Treating specialist skills as decision makers</td><td>Use them as inputs; the developer decides.</td></tr>
+<tr><td>Running overlapping reviews without reconciliation</td><td>Create one decision table.</td></tr>
+<tr><td>Implementing every suggestion</td><td>Select by risk and evidence.</td></tr>
+<tr><td>Mixing manual QA and automation ownership</td><td>Keep Manual QA Tester focused on visible checks.</td></tr>
+<tr><td>Skipping final checks</td><td>Run focused and relevant regression checks after changes.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If reviews become implementation plans, stop and ask for findings only.</p>
+<p>If a selected improvement expands scope, return to the reconciliation table and pick a smaller item.</p>
+<p>Use <code>checkpoint/lab-17</code> only after you have attempted the lab and recorded why recovery is needed.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> specialist review outputs exist</li>
+<li><input type="checkbox" disabled> reconciliation table is complete</li>
+<li><input type="checkbox" disabled> one selected improvement is applied or declined with reason</li>
+<li><input type="checkbox" disabled> checks pass</li>
+<li><input type="checkbox" disabled> the workspace is ready for Lab 18</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

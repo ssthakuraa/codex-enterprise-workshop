@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 14: Analyze HAR Evidence - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 14: Analyze HAR Evidence</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-14-analyze-har-evidence">Lab 14: Analyze HAR Evidence</h1>
+<p><strong>Module:</strong> Tooling</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-13</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Capture and inspect HAR evidence for unnecessary requests, slow calls, failed responses, and payload mistakes before calling UI work done.</p>
+<p>The page can look correct while the browser quietly retries, calls the wrong endpoint, downloads too much data, or hides an API error. HAR analysis gives the developer proof at the UI/API boundary.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Explain what HAR analysis adds beyond visual browser checks.</li>
+<li>Capture network evidence for a workflow.</li>
+<li>Use HAR Analyzer to inspect failures, duplicate calls, timing, payload shape, and status codes.</li>
+<li>Tie findings to user-visible behavior and API contracts.</li>
+<li>Decide whether a finding is a defect, risk, or acceptable tradeoff.</li>
+<li>Add HAR review as a normal gate for UI/API work.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>Browser verification answers &quot;did the user workflow appear to work?&quot; HAR analysis answers &quot;what actually happened between browser and backend?&quot;</p>
+<p>Analyze:</p>
+<div class="code-block"><pre><code class="language-text">request count -&gt; status codes -&gt; timing -&gt; payloads
+-&gt; retries/duplicates -&gt; cache/header behavior -&gt; hidden failures</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not make performance or network claims from visual impression alone.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-13</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Confirm the skill exists:</p>
+<div class="code-block"><pre><code class="language-text">.agents/skills/har-analyzer/SKILL.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-frontend.ps1
+.\scripts\smoke-customer-ui.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not inspect <code>checkpoint/lab-14</code> until you have completed the lab or chosen the recovery path.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>Capture and analyze an actual HTTP Archive (HAR) for the catalog effective-price modal and customer maintenance workflow.</p>
+<p>Create:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-14/har-capture-notes.md
+docs/learner/lab-14/catalog-customer-workflow.har
+docs/learner/lab-14/har-analysis.md
+docs/learner/lab-14/network-risk-decision.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Allowed scope:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-14/*
+scripts/smoke-customer-ui.ps1
+sample-app/frontend/src/api/*
+sample-app/frontend/src/pages/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Source changes are allowed only for defects proved by HAR findings.</p>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-convert-browser-questions-into-har-questions">Exercise 1: Convert Browser Questions Into HAR Questions</h3>
+<p><strong>Goal:</strong> Define the expected network behavior before examining a capture.</p>
+<p><strong>Instructions:</strong> Ask Codex to write a capture checklist that connects each question to observable HAR data.</p>
+<p>Read:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-13/har-questions.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Use the HAR Analyzer skill to turn the Lab 13 HAR questions into a network evidence checklist.
+
+Include expected endpoints, expected status codes, duplicate-call risks, timing questions, payload-shape questions, and hidden failure risks. For every item, name the HAR fields needed to evaluate it.
+
+Write the result to docs/learner/lab-14/har-capture-notes.md. Do not edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-2-capture-network-evidence">Exercise 2: Capture Network Evidence</h3>
+<p><strong>Goal:</strong> Produce a reproducible network recording of the user workflow.</p>
+<p><strong>Instructions:</strong> Let Codex start the services and verify that the workflow is available. The browser export is a manual step because you must control the visible browser and inspect the recording for sensitive data.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Start the backend and frontend with the repository scripts. Run the customer UI smoke check. Report the frontend URL and keep the services running for HAR capture. Do not simulate or summarize network evidence.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the reported URL in a visible browser. Open Developer Tools, select <strong>Network</strong>, enable preservation of the network log, and clear existing entries. Perform these actions once:</p>
+<ol>
+<li>Load the dashboard.</li>
+<li>Open Catalog, search for an item, and view its effective price.</li>
+<li>Open Customers, apply a search or filter, and view customer details.</li>
+<li>Create a valid customer if the workflow is available.</li>
+<li>Export the network log as <code>docs/learner/lab-14/catalog-customer-workflow.har</code>.</li>
+</ol>
+<p><strong>Manual step:</strong> Before committing or sharing the HAR, open it in the editor of your choice and search for authorization headers, cookies, tokens, passwords, personal data, and machine-specific paths. Redact sensitive values without changing timing or request structure. Record each redaction in <code>har-capture-notes.md</code>.</p>
+<p>Record:</p>
+<ul>
+<li>workflow steps</li>
+<li>endpoint list</li>
+<li>status codes</li>
+<li>slowest request</li>
+<li>duplicate or unexpected requests</li>
+<li>failed requests</li>
+<li>payload fields worth reviewing</li>
+</ul>
+<h3 id="exercise-3-analyze-with-har-analyzer">Exercise 3: Analyze With HAR Analyzer</h3>
+<p><strong>Goal:</strong> Turn the HAR into findings that are traceable to individual requests.</p>
+<p><strong>Instructions:</strong> Ask Codex to analyze the saved, sanitized HAR and write the report directly.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the HAR Analyzer skill to analyze docs/learner/lab-14/catalog-customer-workflow.har for the catalog effective-price modal and customer maintenance workflow.
+
+Identify failed requests, duplicate requests, slow calls, incorrect endpoints, suspicious payloads, hidden API errors, and UI/API contract risks. Tie every finding to the request URL, method, status, timing, and relevant request or response fields.
+
+Write the analysis to docs/learner/lab-14/har-analysis.md. Do not edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-4-classify-findings">Exercise 4: Classify Findings</h3>
+<p><strong>Goal:</strong> Decide which HAR findings require a fix and which can be accepted as documented risk.</p>
+<p><strong>Instructions:</strong> Ask Codex to prepare the decision table. You own the final disposition.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read docs/learner/lab-14/har-analysis.md and create docs/learner/lab-14/network-risk-decision.md using this table:
+
+| Finding | Evidence | Decision | Follow-up |
+|---|---|---|---|
+|  |  | defect / risk / acceptable |  |
+
+Recommend a disposition for every finding. Do not edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the decision table in the editor of your choice. Accept or revise every disposition and add your initials or reviewer name.</p>
+<p>If a defect is confirmed, ask Codex for the smallest fix and repeat the affected HAR check.</p>
+<h3 id="exercise-5-define-the-har-gate">Exercise 5: Define The HAR Gate</h3>
+<p><strong>Goal:</strong> Convert the exercise into a repeatable team quality gate.</p>
+<p><strong>Instructions:</strong> Ask Codex to draft a concise gate from the evidence and decisions produced in this lab.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Create docs/learner/lab-14/har-gate.md. Define when HAR analysis is required, the minimum fields to inspect, findings that block done, findings that may remain as approved risk, sanitization requirements, and the HAR summary required in a pull request. Keep the gate short enough for routine engineering use.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li>HAR questions are converted into a checklist</li>
+<li>an actual, sanitized HAR is captured</li>
+<li>HAR Analyzer findings are tied to observed data</li>
+<li>defects are distinguished from risks</li>
+<li>any fix is scoped to the finding</li>
+<li>the team has a reusable HAR gate</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>HAR capture notes</li>
+<li>endpoint/status/timing summary</li>
+<li>HAR analysis</li>
+<li>network risk decision</li>
+<li>HAR gate</li>
+<li>frontend and smoke test receipts</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<ol>
+<li>What does HAR show that screenshots cannot?</li>
+<li>Why are duplicate calls risky?</li>
+<li>What makes a HAR finding actionable?</li>
+<li>When should HAR block done?</li>
+<li>How should HAR evidence appear in a PR package?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Saying the page is fast because it looked fast</td><td>Inspect timing evidence.</td></tr>
+<tr><td>Listing endpoints without decisions</td><td>Classify findings as defect, risk, or acceptable.</td></tr>
+<tr><td>Fixing based on suspicion</td><td>Tie each fix to observed network evidence.</td></tr>
+<tr><td>Ignoring successful but duplicate requests</td><td>Treat unnecessary calls as performance and load risks.</td></tr>
+<tr><td>Keeping HAR as a late test phase only</td><td>Add it to normal UI/API done criteria.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If browser capture tooling is unavailable, record the blocker. You may practice the analysis workflow with an instructor-provided HAR fixture, but fixture analysis does not prove the current application workflow and does not pass the HAR gate.</p>
+<p>If source changes expand beyond a HAR-proved defect, stop and return to the finding classification.</p>
+<p>Use <code>checkpoint/lab-14</code> only after you have attempted the lab and recorded why recovery is needed.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> HAR checklist exists</li>
+<li><input type="checkbox" disabled> an actual HAR is captured and sanitized</li>
+<li><input type="checkbox" disabled> HAR findings are classified</li>
+<li><input type="checkbox" disabled> any fix is tied to evidence</li>
+<li><input type="checkbox" disabled> HAR gate is written</li>
+<li><input type="checkbox" disabled> the workspace is ready for Lab 15</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

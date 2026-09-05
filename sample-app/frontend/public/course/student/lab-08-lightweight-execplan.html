@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 08: Plan with a Lightweight ExecPlan - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 08: Plan with a Lightweight ExecPlan</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-08-plan-with-a-lightweight-execplan">Lab 08: Plan with a Lightweight ExecPlan</h1>
+<p><strong>Module:</strong> Structured Execution</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-07</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Use an ExecPlan to list work items, selected skills, affected files, checks, and human approval points before Codex edits code.</p>
+<p>This is the first planning lab after students have built the REST Service Builder and UI Builder skills. The point is simple: before a task gets large enough to drift, make the intended work visible and reviewable.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Explain why a reviewed worklist reduces agent drift.</li>
+<li>Use a Lightweight ExecPlan without overloading a small task.</li>
+<li>Require each work item to name its intended skill or say no skill is needed.</li>
+<li>Separate planning uncertainty from implementation work.</li>
+<li>Approve, revise, or reject a plan before Codex edits files.</li>
+<li>Carry the approved plan into the next implementation lab.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>An ExecPlan is not a prettier task list. It is a control point before execution.</p>
+<p>A lightweight plan should answer:</p>
+<div class="code-block"><pre><code class="language-text">What are we delivering?
+What is in scope?
+What is explicitly out of scope?
+Which files or layers are likely affected?
+Which skill will guide each work item?
+What proof is required?
+Where should Codex stop for human approval?</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>In this lab, <code>Lightweight ExecPlan</code> means focused planning for a bounded feature slice. Later, <code>ExecPlan</code> defaults to release mode with design review, HAR, JFR, done audit, and PR packaging.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-07</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
+.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not inspect <code>checkpoint/lab-08</code> until you have completed the lab or chosen the recovery path.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>The team wants to add a customer search/read slice. You are not implementing it yet. You are producing the plan Codex will follow in the next labs.</p>
+<p>Create:</p>
+<div class="code-block"><pre><code class="language-text">docs/plans/customer-search.md
+docs/learner/lab-08/plan-review.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Allowed scope:</p>
+<div class="code-block"><pre><code class="language-text">docs/plans/customer-search.md
+docs/learner/lab-08/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not edit backend or frontend source in this lab.</p>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-ask-codex-to-start-without-a-plan">Exercise 1: Ask Codex To Start Without A Plan</h3>
+<p><strong>Goal:</strong> Observe what remains implicit when implementation begins without a reviewed work breakdown.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Add customer search and read behavior to the app. Tell me what you would do first. Do not edit files. Write the response to docs/learner/lab-08/no-plan-start.md and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open <code>docs/learner/lab-08/no-plan-start.md</code> in the editor of your choice. Mark missing scope, non-goals, affected files, skill selection, verification, and stop conditions.</p>
+<h3 id="exercise-2-create-a-lightweight-execplan">Exercise 2: Create A Lightweight ExecPlan</h3>
+<p><strong>Goal:</strong> Make the intended work, skill selection, proof, and approval points reviewable before coding.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the ExecPlan Builder skill to create a Lightweight ExecPlan for a customer search/read slice.
+
+Read AGENTS.md, docs/REPOSITORY_MAP.md, .agents/skills/rest-service-builder/SKILL.md, and .agents/skills/ui-builder/SKILL.md. Do not edit application code.
+
+The plan must include:
+- outcome
+- scope and non-goals
+- likely backend files and frontend files
+- work items
+- selected skill for each work item
+- focused backend checks
+- focused frontend checks
+- browser checks
+- data/log evidence
+- human approval points
+- stop condition
+
+Write the plan to docs/plans/customer-search.md and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-3-review-the-plan-like-a-developer">Exercise 3: Review The Plan Like A Developer</h3>
+<p><strong>Goal:</strong> Approve, revise, or reject the plan before Codex receives implementation authority.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to create a blank plan-review table in:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-08/plan-review.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the plan and review file in the editor of your choice. Complete this table:</p>
+<table><thead><tr><th>Review question</th><th>Pass?</th><th>Required change</th></tr></thead><tbody>
+<tr><td>Outcome is testable</td><td></td><td></td></tr>
+<tr><td>Non-goals prevent scope creep</td><td></td><td></td></tr>
+<tr><td>Each work item names a skill or says none</td><td></td><td></td></tr>
+<tr><td>Backend and frontend work are separated</td><td></td><td></td></tr>
+<tr><td>Verification covers tests and browser behavior</td><td></td><td></td></tr>
+<tr><td>Data/log proof is included where needed</td><td></td><td></td></tr>
+<tr><td>Stop condition is clear</td><td></td><td></td></tr>
+</tbody></table>
+<p>Revise the plan if any row fails.</p>
+<h3 id="exercise-4-simulate-a-plan-change">Exercise 4: Simulate A Plan Change</h3>
+<p><strong>Goal:</strong> Test whether the plan can absorb a requirement change without drifting into implementation.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">The business now says customer search must support status filtering but not risk-tier filtering yet. Update docs/plans/customer-search.md only. Preserve the lightweight scope and do not edit code.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the plan diff in the editor of your choice. Confirm that scope, non-goals, and verification changed without expanding into implementation.</p>
+<h3 id="exercise-5-prepare-the-implementation-prompt">Exercise 5: Prepare The Implementation Prompt</h3>
+<p><strong>Goal:</strong> Convert the approved plan into a bounded implementation handoff for the next lab.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to draft:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-08/approved-implementation-prompt.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Tell Codex that the prompt must implement from <code>docs/plans/customer-search.md</code>, use REST Service Builder and UI Builder where appropriate, stop before expanding scope, and report observed evidence.</p>
+<p><strong>Manual step:</strong> Open the prompt in the editor of your choice. Approve it only when it names one first work item and a clear stop condition. Do not run the prompt yet.</p>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li><code>docs/plans/customer-search.md</code> exists</li>
+<li>every work item names a selected skill or says no skill is needed</li>
+<li>backend, frontend, data/log, tests, and browser checks are visible</li>
+<li>the implementation prompt is ready for the next lab</li>
+<li>no source code was changed</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>no-plan-start observation</li>
+<li>approved Lightweight ExecPlan</li>
+<li>plan review table</li>
+<li>plan revision diff</li>
+<li>approved implementation prompt</li>
+<li>backend and frontend test receipts</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<p>Answer without reopening the lesson:</p>
+<ol>
+<li>Why introduce ExecPlan after skills?</li>
+<li>What makes a plan lightweight?</li>
+<li>Why should every work item name a skill?</li>
+<li>What belongs in non-goals?</li>
+<li>When should Codex stop during implementation?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Treating ExecPlan as a status report</td><td>Create it before implementation and review it.</td></tr>
+<tr><td>Omitting selected skills</td><td>Make skill selection visible on each work item.</td></tr>
+<tr><td>Planning every possible future feature</td><td>Use non-goals to keep the slice bounded.</td></tr>
+<tr><td>Letting Codex edit during planning</td><td>Stop after the plan until approved.</td></tr>
+<tr><td>Calling a vague list &quot;approved&quot;</td><td>Review outcome, scope, checks, and stop condition first.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If Codex edits code, stop and inspect the diff. Keep only <code>docs/plans/customer-search.md</code> and learner notes that belong to this lab.</p>
+<p>If the plan grows into a release plan, ask Codex to reduce it to Lightweight ExecPlan mode.</p>
+<p>Use <code>checkpoint/lab-08</code> only after you have attempted the lab and recorded why recovery is needed.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> you can explain why reviewed planning reduces drift</li>
+<li><input type="checkbox" disabled> <code>docs/plans/customer-search.md</code> exists</li>
+<li><input type="checkbox" disabled> work items include skill selection</li>
+<li><input type="checkbox" disabled> the plan has scope, non-goals, checks, and stop condition</li>
+<li><input type="checkbox" disabled> no source code was changed</li>
+<li><input type="checkbox" disabled> the workspace is ready for Lab 09</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

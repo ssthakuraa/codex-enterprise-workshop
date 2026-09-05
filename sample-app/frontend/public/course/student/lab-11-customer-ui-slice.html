@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 11: Deliver a Full Customer UI Slice - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 11: Deliver a Full Customer UI Slice</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-11-deliver-a-full-customer-ui-slice">Lab 11: Deliver a Full Customer UI Slice</h1>
+<p><strong>Module:</strong> Structured Execution</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-10</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Build a customer maintenance page with search, filters, realistic table data, form validation, API states, and browser-visible proof.</p>
+<p>This lab uses the UI Builder skill to create an enterprise workflow page. The page should feel useful and credible, not like a toy CRUD form.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Use UI Builder to produce a consistent React workflow page.</li>
+<li>Keep course navigation separate from business pages.</li>
+<li>Build search, filters, toolbar affordances, table rows, and detail-on-demand behavior.</li>
+<li>Handle loading, empty, error, disabled, and success states.</li>
+<li>Connect the UI to the customer API without moving server-owned decisions into the browser.</li>
+<li>Verify visible behavior with tests and browser checks.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>Enterprise UI quality comes from predictable workflow structure and enough realistic data density for the page to feel operational.</p>
+<p>For this course, the maintenance-page pattern is:</p>
+<div class="code-block"><pre><code class="language-text">title and purpose -&gt; wide left-aligned search -&gt; filter controls
+-&gt; table toolbar -&gt; dense table -&gt; row action/detail modal
+-&gt; create/update action -&gt; visible state handling -&gt; browser proof</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>The page should show customer data and workflow state. It should not teach the course inside the business screen.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-10</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Confirm the required skill exists:</p>
+<div class="code-block"><pre><code class="language-text">.agents/skills/ui-builder/SKILL.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not inspect <code>checkpoint/lab-11</code> until you have completed the lab or chosen the recovery path.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>Build the customer maintenance page on top of the Lab 10 backend.</p>
+<p>Required behavior:</p>
+<ul>
+<li>show a customer table with realistic seeded rows</li>
+<li>search by name, number, or email</li>
+<li>filter by status and region</li>
+<li>show toolbar affordances for Saved Views, Columns, and Export</li>
+<li>create a customer through the API</li>
+<li>show loading, success, validation, empty, and error states</li>
+<li>use a modal or row action for detail-on-demand</li>
+<li>preserve accessibility labels for buttons, fields, and dialogs</li>
+</ul>
+<p>Allowed implementation scope:</p>
+<div class="code-block"><pre><code class="language-text">sample-app/frontend/src/pages/CustomersPage.tsx
+sample-app/frontend/src/components/ui/*
+sample-app/frontend/src/api/*
+sample-app/frontend/src/App.test.tsx
+scripts/smoke-customer-ui.ps1
+docs/learner/lab-11/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Backend changes are allowed only for small response-shape defects discovered during integration. Stop before broadening backend scope.</p>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-review-the-ui-plan">Exercise 1: Review The UI Plan</h3>
+<p><strong>Goal:</strong> Confirm page structure, API states, shared components, and browser proof before implementation.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read AGENTS.md, docs/REPOSITORY_MAP.md, docs/plans/customer-search.md, .agents/skills/ui-builder/SKILL.md, and the current customer backend API shape.
+
+Do not edit application files. Write the UI implementation plan to docs/learner/lab-11/ui-scope.md. Cover shared components, page structure, table columns, filters, modal/detail behavior, API states, tests, browser checks, and risks. Stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-2-implement-with-ui-builder">Exercise 2: Implement With UI Builder</h3>
+<p><strong>Goal:</strong> Deliver the customer workflow with the shared enterprise UI pattern and visible state handling.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the UI Builder skill to implement the customer maintenance page.
+
+Required behavior:
+- show realistic customer rows
+- support wide left-aligned search
+- support status and region filters
+- include table toolbar affordances for Saved Views, Columns, and Export
+- create a customer through the Lab 10 API
+- display loading, empty, error, disabled, and success states
+- expose detail-on-demand through a row action or modal
+- keep course content out of the business page
+
+Allowed scope:
+- sample-app/frontend/src/pages/CustomersPage.tsx
+- sample-app/frontend/src/components/ui/*
+- sample-app/frontend/src/api/*
+- sample-app/frontend/src/App.test.tsx
+- scripts/smoke-customer-ui.ps1
+
+Run frontend tests and the customer UI smoke check. Stop with changed files, visible behavior proved, and residual UI risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-3-review-the-page-like-a-product-engineer">Exercise 3: Review The Page Like A Product Engineer</h3>
+<p><strong>Goal:</strong> Judge workflow quality, information density, accessibility, and separation from course navigation.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to create a UI review in:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-11/ui-review.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Tell Codex to cite source or test evidence for each row. <strong>Manual step:</strong> Open the page in a visible browser and the review file in the editor of your choice, then validate:</p>
+<table><thead><tr><th>Review question</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Does the page start with title, purpose, search, filters, and table?</td><td></td></tr>
+<tr><td>Does the page feel data-rich enough to be enterprise credible?</td><td></td></tr>
+<tr><td>Are toolbar affordances present without overbuilding them?</td><td></td></tr>
+<tr><td>Are loading, empty, error, disabled, and success states handled?</td><td></td></tr>
+<tr><td>Are accessible names and dialog labels clear?</td><td></td></tr>
+<tr><td>Is course material absent from the business workflow?</td><td></td></tr>
+</tbody></table>
+<h3 id="exercise-4-run-browser-verification">Exercise 4: Run Browser Verification</h3>
+<p><strong>Goal:</strong> Prove the visible workflow at desktop and narrow viewports.</p>
+<p><strong>Instructions:</strong></p>
+<ol>
+<li>Ask Codex to start the app and run the repository-owned customer UI smoke script.</li>
+<li><strong>Manual step:</strong> Open the customer page in a visible browser and verify:</li>
+</ol>
+<ul>
+<li>page loads</li>
+<li>search narrows rows</li>
+<li>status filter narrows rows</li>
+<li>region filter narrows rows</li>
+<li>create action calls the API</li>
+<li>detail modal or row action opens</li>
+<li>validation or error state is visible</li>
+<li>layout remains usable on a narrow viewport</li>
+</ul>
+<ol>
+<li>Ask Codex to write your observed results to:</li>
+</ol>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-11/browser-check.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-5-decide-if-har-is-needed-yet">Exercise 5: Decide If HAR Is Needed Yet</h3>
+<p><strong>Goal:</strong> Identify network questions that visible browser checks cannot answer.</p>
+<p><strong>Instructions:</strong></p>
+<p>Ask Codex to draft:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-11/har-preview.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Tell Codex to answer:</p>
+<ul>
+<li>Which network calls does this workflow make?</li>
+<li>Which issues could be hidden if the page looks correct?</li>
+<li>What would HAR analysis add?</li>
+<li>Why is full HAR analysis introduced in the next tooling phase?</li>
+</ul>
+<p><strong>Manual step:</strong> Open the draft in the editor of your choice and remove any network claim not supported by observed browser or API behavior.</p>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li>customer maintenance page exists and uses shared UI patterns</li>
+<li>search, filters, toolbar affordances, table, and detail-on-demand are present</li>
+<li>create customer flow handles API states</li>
+<li>tests and browser checks prove visible behavior</li>
+<li>the page looks like an enterprise workflow, not a course index</li>
+<li>backend business decisions remain server-owned</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>UI implementation scope</li>
+<li>changed file list</li>
+<li>UI review table</li>
+<li>frontend test result</li>
+<li>customer UI smoke/browser result</li>
+<li>HAR preview note</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<p>Answer without reopening the lesson:</p>
+<ol>
+<li>What makes this page more enterprise-grade than a simple CRUD demo?</li>
+<li>What did UI Builder contribute?</li>
+<li>Which decisions still belong to the backend?</li>
+<li>Which UI states must be visible before calling the page done?</li>
+<li>Why is browser verification different from component testing?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Building a sparse form-only page</td><td>Add search, filters, table, toolbar, realistic data, and detail behavior.</td></tr>
+<tr><td>Putting course links on the customer page</td><td>Keep training navigation in Course Guide.</td></tr>
+<tr><td>Moving validation truth into the browser</td><td>Let the backend own business validation.</td></tr>
+<tr><td>Testing only render success</td><td>Verify search, filters, modal/action, errors, and layout.</td></tr>
+<tr><td>Ignoring network behavior</td><td>Preview HAR concerns and carry them into the tooling phase.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If the page becomes too complex, keep the shared page structure and remove secondary features before removing search/table/state behavior.</p>
+<p>If backend changes grow beyond a small integration fix, stop and create a new backend plan instead of hiding the work in the UI lab.</p>
+<p>Use <code>checkpoint/lab-11</code> only after you have attempted the lab and recorded why recovery is needed.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> customer maintenance UI is implemented</li>
+<li><input type="checkbox" disabled> shared UI patterns are used</li>
+<li><input type="checkbox" disabled> search, filters, toolbar, table, and detail-on-demand work</li>
+<li><input type="checkbox" disabled> loading, empty, error, disabled, and success states are handled</li>
+<li><input type="checkbox" disabled> frontend tests and browser/smoke checks pass</li>
+<li><input type="checkbox" disabled> the workspace is ready for Lab 12</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

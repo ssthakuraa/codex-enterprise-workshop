@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 13: Use Browser Verification as a Development Gate - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 13: Use Browser Verification as a Development Gate</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-13-use-browser-verification-as-a-development-gate">Lab 13: Use Browser Verification as a Development Gate</h1>
+<p><strong>Module:</strong> Tooling</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-12</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Run visible browser checks that prove layout, search, filtering, modal behavior, and error states from a user's point of view.</p>
+<p>This lab makes a simple rule concrete: component tests can pass while the user workflow is still broken.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Explain why browser verification is different from unit or component testing.</li>
+<li>Create a manual QA checklist for a Codex-built UI change.</li>
+<li>Verify desktop and narrow viewport behavior.</li>
+<li>Check visible loading, empty, error, disabled, and success states.</li>
+<li>Capture observations Codex can use without overstating proof.</li>
+<li>Decide when HAR analysis is needed after browser QA.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>Tests prove specific assertions. Browser verification proves the workflow is usable in the environment where users experience it.</p>
+<p>For visible changes, done requires:</p>
+<div class="code-block"><pre><code class="language-text">automated checks -&gt; browser workflow -&gt; visual/state review
+-&gt; console/network symptoms -&gt; residual risk</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>This lab uses manual QA deliberately. QA automation is outside the course boundary. You will first learn the verification method; a centrally supplied Manual QA Tester skill is introduced later, after you understand the decisions it automates.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-12</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-frontend.ps1
+.\scripts\browser-preflight.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not inspect <code>checkpoint/lab-13</code> until you have completed the lab or chosen the recovery path.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>Verify the catalog and customer workflows as a user:</p>
+<ul>
+<li>dashboard loads</li>
+<li>catalog search and effective-price modal work</li>
+<li>customer table loads</li>
+<li>customer search and filters work</li>
+<li>create customer action shows success or useful error</li>
+<li>narrow viewport remains usable</li>
+<li>no course material appears inside business workflow pages</li>
+</ul>
+<p>Create:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-13/manual-qa-checklist.md
+docs/learner/lab-13/browser-verification.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Allowed scope:</p>
+<div class="code-block"><pre><code class="language-text">docs/learner/lab-13/*
+scripts/browser-preflight.ps1
+scripts/smoke-customer-ui.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Source code changes are allowed only for small defects found during verification, and only after recording the defect.</p>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-build-the-manual-qa-checklist">Exercise 1: Build The Manual QA Checklist</h3>
+<p><strong>Goal:</strong> Translate acceptance criteria into observable browser checks before opening the application.</p>
+<p><strong>Instructions:</strong> Ask Codex to prepare the checklist from repository behavior and course standards. Do not invoke the Manual QA Tester skill in this lab.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read AGENTS.md, the catalog and customer UI code, and their tests. Create a browser verification checklist for the catalog and customer workflows.
+
+Include happy path, search/filter behavior, modal/detail behavior, loading or disabled states, empty/error states, desktop layout, narrow viewport layout, accessibility names, console symptoms, and network symptoms.
+
+Write the checklist to docs/learner/lab-13/manual-qa-checklist.md. Do not edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the checklist in the editor of your choice. Confirm that every check names an action and an observable result; rewrite any item that merely says to verify that something &quot;works.&quot;</p>
+<h3 id="exercise-2-run-the-browser-workflow">Exercise 2: Run The Browser Workflow</h3>
+<p><strong>Goal:</strong> Gather visible proof from the same workflow a user performs.</p>
+<p><strong>Instructions:</strong> Let Codex start the application and report the local URLs. Perform the judgment-dependent checks yourself in a visible browser.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Start the backend and frontend with the repository scripts. Run the automated browser preflight and smoke checks. Report the local URLs, process status, and any startup blocker. Keep both services running for manual browser review.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the reported frontend URL in a visible browser. Complete the checklist at desktop and narrow viewport sizes. Use the browser developer tools to note console errors and suspicious network behavior, but do not perform HAR analysis yet.</p>
+<p><strong>Manual step:</strong> Record the results in <code>docs/learner/lab-13/browser-verification.md</code>. For each check, record:</p>
+<ul>
+<li>action performed</li>
+<li>visible result</li>
+<li>pass/fail</li>
+<li>screenshot or note when useful</li>
+<li>console/network symptom if observed</li>
+<li>residual risk</li>
+</ul>
+<h3 id="exercise-3-fix-only-verified-defects">Exercise 3: Fix Only Verified Defects</h3>
+<p><strong>Goal:</strong> Keep remediation tied to an observation instead of expanding into speculative cleanup.</p>
+<p><strong>Instructions:</strong> Record the defect first. Then ask Codex to make and verify the smallest correction.</p>
+<p>If browser verification finds a defect, ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Fix only the verified browser defect recorded in docs/learner/lab-13/browser-verification.md.
+
+Use UI Builder. Keep scope limited to the affected UI files. Do not add new features. Run frontend tests and repeat the failed browser check. Stop with changed files, observed result, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>If no defect is found, do not invent one.</p>
+<h3 id="exercise-4-compare-test-evidence-and-browser-evidence">Exercise 4: Compare Test Evidence And Browser Evidence</h3>
+<p><strong>Goal:</strong> Explain what each verification layer proved and what remains unknown.</p>
+<p><strong>Instructions:</strong> Ask Codex to create the comparison from actual test receipts and your browser record; then review its claims.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read the frontend test receipt and docs/learner/lab-13/browser-verification.md. Create docs/learner/lab-13/evidence-comparison.md using this table:
+
+| Evidence type | What it proved | What it did not prove |
+|---|---|---|
+| Frontend tests |  |  |
+| Browser checklist |  |  |
+| Console observations |  |  |
+| Network symptoms |  |  |
+
+Do not convert an observation into proof unless the evidence supports it.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the comparison in the editor of your choice and challenge any claim that is stronger than the recorded evidence.</p>
+<h3 id="exercise-5-prepare-for-har-analysis">Exercise 5: Prepare For HAR Analysis</h3>
+<p><strong>Goal:</strong> Identify network questions that visible browser review cannot answer.</p>
+<p><strong>Instructions:</strong> Ask Codex to write the handoff to Lab 14.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Based on docs/learner/lab-13/browser-verification.md and evidence-comparison.md, list the network questions that cannot be answered confidently without HAR analysis.
+
+Write them to docs/learner/lab-13/har-questions.md. For each question, name the HAR field or request evidence needed to answer it. Do not analyze HAR yet.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li>manual QA checklist exists</li>
+<li>browser verification record exists</li>
+<li>visible customer/catalog workflows were exercised</li>
+<li>any UI fixes are tied to observed browser defects</li>
+<li>frontend tests pass</li>
+<li>HAR questions are ready for Lab 14</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>manual QA checklist</li>
+<li>browser verification notes</li>
+<li>screenshots or observation notes</li>
+<li>frontend test receipt</li>
+<li>evidence comparison</li>
+<li>HAR question list</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<ol>
+<li>What can browser verification catch that component tests may miss?</li>
+<li>Why record failed browser steps before fixing?</li>
+<li>Which manual QA decisions can a reusable skill standardize, and which still require human judgment?</li>
+<li>Why check narrow viewport behavior?</li>
+<li>What questions lead naturally to HAR analysis?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Treating tests as enough for visible UI</td><td>Run the workflow in a browser.</td></tr>
+<tr><td>Capturing screenshots without steps</td><td>Record action, result, and pass/fail.</td></tr>
+<tr><td>Fixing unrecorded defects</td><td>Write the observed defect first.</td></tr>
+<tr><td>Ignoring mobile/narrow viewport</td><td>Check layout before done.</td></tr>
+<tr><td>Confusing manual QA with automation ownership</td><td>Keep this as developer-operated browser proof.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If browser tooling is unavailable, record the blocker and run the smoke script plus manual browser steps. Do not mark the lab fully validated until visible browser checks run.</p>
+<p>If source edits drift beyond the verified defect, isolate those edits and return to the recorded browser issue.</p>
+<p>Use <code>checkpoint/lab-13</code> only after you have attempted the lab and recorded why recovery is needed.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> browser checklist is complete</li>
+<li><input type="checkbox" disabled> customer and catalog workflows were checked visibly</li>
+<li><input type="checkbox" disabled> frontend tests pass</li>
+<li><input type="checkbox" disabled> defects are fixed only when recorded</li>
+<li><input type="checkbox" disabled> HAR questions are ready for Lab 14</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

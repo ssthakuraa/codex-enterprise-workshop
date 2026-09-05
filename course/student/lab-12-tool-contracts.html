@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 12: Design Least-Privilege Tool Contracts - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 12: Design Least-Privilege Tool Contracts</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-12-design-least-privilege-tool-contracts">Lab 12: Design Least-Privilege Tool Contracts</h1>
+<p><strong>Module:</strong> Tooling</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-11</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Build and test a repository-owned SQLite inspection tool that lets Codex verify data without giving it broad database power.</p>
+<p>This lab introduces an enterprise boundary: tools should give Codex the evidence it needs, not unlimited authority over runtime systems.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Explain why tool authority should be narrower than developer authority.</li>
+<li>Design a read-only inspection contract for SQLite verification.</li>
+<li>Reject mutation attempts and unsafe query shapes.</li>
+<li>Return evidence that is useful for debugging and review.</li>
+<li>Test allowed and denied tool behavior.</li>
+<li>Decide when a tool belongs in the repository or in a centrally distributed plugin.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>Tooling is part of the trust boundary. A database inspector can help Codex verify behavior, but the same path can be dangerous if it allows arbitrary mutation.</p>
+<p>The contract should be explicit:</p>
+<div class="code-block"><pre><code class="language-text">allowed evidence -&gt; denied authority -&gt; clear errors -&gt; policy tests</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Least privilege is not about making Codex weaker. It is about making the work reviewable and recoverable.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-11</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
+.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not inspect <code>checkpoint/lab-12</code> until you have completed the lab or chosen the recovery path.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>Customer onboarding now writes data. Codex needs a way to verify rows without editing the database or requiring every learner to install a database client.</p>
+<p>Create or verify:</p>
+<div class="code-block"><pre><code class="language-text">tools/sqlite-inspector-mcp
+scripts/test-sqlite-inspector.ps1
+docs/learner/lab-12/tool-contract-review.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Allowed scope:</p>
+<div class="code-block"><pre><code class="language-text">tools/sqlite-inspector-mcp/*
+scripts/test-sqlite-inspector.ps1
+docs/learner/lab-12/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not change customer business behavior in this lab.</p>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-identify-the-evidence-need">Exercise 1: Identify The Evidence Need</h3>
+<p><strong>Goal:</strong> Separate the evidence Codex needs from database authority it must not receive.</p>
+<p><strong>Instructions:</strong> Ask Codex to inspect the existing customer workflow and write the evidence analysis directly to the learner workspace.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read AGENTS.md, docs/REPOSITORY_MAP.md, and the Lab 10/11 customer workflow. Do not edit files.
+
+Identify which SQLite facts Codex should be able to inspect during verification and which database actions must remain denied.
+
+Write the result to docs/learner/lab-12/evidence-need.md. Include the verification question supported by each allowed fact. Do not change application code.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-2-design-the-tool-contract">Exercise 2: Design The Tool Contract</h3>
+<p><strong>Goal:</strong> Turn the evidence boundary into a contract that an engineer can review before implementation.</p>
+<p><strong>Instructions:</strong> Ask Codex to create the decision table, then inspect each row yourself.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Create docs/learner/lab-12/tool-contract-review.md from the evidence analysis.
+
+Use this decision table and complete every row with Allow or Deny, the engineering reason, input constraints, and the expected denial message:
+
+| Capability | Allow or deny | Engineering reason | Input constraints | Denial message |
+|---|---|---|---|---|
+| list approved tables |  |  |  |  |
+| read customer by email |  |  |  |  |
+| count orders by status |  |  |  |  |
+| run arbitrary SELECT |  |  |  |  |
+| INSERT/UPDATE/DELETE |  |  |  |  |
+| attach another database file |  |  |  |  |
+| read files outside the repo |  |  |  |  |
+
+Do not implement the tool yet.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open <code>docs/learner/lab-12/tool-contract-review.md</code> in the editor of your choice. Confirm that every allowed operation is narrower than arbitrary SQL and every denied operation has an understandable error contract.</p>
+<h3 id="exercise-3-implement-or-inspect-the-sqlite-inspector">Exercise 3: Implement Or Inspect The SQLite Inspector</h3>
+<p><strong>Goal:</strong> Implement the approved contract and prove both permitted and denied behavior.</p>
+<p><strong>Instructions:</strong> Let Codex implement and test the repository tool. Review the resulting diff before accepting it.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Design and test a least-privilege SQLite inspector for this repository.
+
+It must:
+- expose only approved read operations
+- reject mutations and arbitrary SQL
+- validate requested tables or workflows
+- return useful error messages
+- include policy tests for allowed and denied behavior
+- document how Codex should use it for verification
+
+Do not change business application code. Run scripts/test-sqlite-inspector.ps1. Write the test result and residual risks to docs/learner/lab-12/tool-test-result.md, then stop for review.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Review the tool and policy-test diff in the editor of your choice. Reject any path that accepts arbitrary SQL, writes data, selects an unapproved database, or reads outside the repository.</p>
+<h3 id="exercise-4-use-the-tool-for-a-verification-question">Exercise 4: Use The Tool For A Verification Question</h3>
+<p><strong>Goal:</strong> Demonstrate that a narrow tool can produce useful delivery evidence.</p>
+<p><strong>Instructions:</strong> Ask Codex to write and, when the inspector is available, execute the verification plan.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Using the SQLite inspector contract, verify that customer onboarding inserted the expected customer and address rows without giving Codex write authority.
+
+Write the request, returned evidence, limitations, and conclusion to docs/learner/lab-12/sqlite-verification-plan.md. If the runtime is unavailable, write the exact blocker and do not claim that the rows were verified. Do not mutate data.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-5-decide-repository-tool-or-plugin-tool">Exercise 5: Decide Repository Tool Or Plugin Tool</h3>
+<p><strong>Goal:</strong> Decide who should own and distribute the tool after the workshop.</p>
+<p><strong>Instructions:</strong> Ask Codex for a recommendation, then make the final governance decision yourself.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Write docs/learner/lab-12/tool-placement.md.
+
+Recommend whether the SQLite inspector should remain repository-owned or move to a centrally distributed plugin. Address ownership, versioning, policy tests, security review, authority changes, and rollback. Distinguish workshop convenience from production governance.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the recommendation in the editor of your choice. Record your final decision and one condition that would cause you to revisit it.</p>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li>SQLite inspector exists or is verified</li>
+<li>policy tests cover allowed and denied operations</li>
+<li>mutation attempts are rejected</li>
+<li>errors are useful</li>
+<li>Codex can verify data without broad database authority</li>
+<li>application behavior remains unchanged</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>evidence need note</li>
+<li>tool contract review</li>
+<li>test-sqlite-inspector result</li>
+<li>SQLite verification plan</li>
+<li>tool placement decision</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<ol>
+<li>Why is read-only not automatically least privilege?</li>
+<li>What should a denied tool request return?</li>
+<li>Why test denied operations?</li>
+<li>When should a tool move from repo asset to plugin asset?</li>
+<li>What evidence does the SQLite inspector add?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Allowing arbitrary SQL because it is convenient</td><td>Expose approved read operations instead.</td></tr>
+<tr><td>Testing only successful reads</td><td>Test denied mutation and unsafe access.</td></tr>
+<tr><td>Returning vague denial errors</td><td>Explain which policy blocked the request.</td></tr>
+<tr><td>Changing app behavior while building the tool</td><td>Keep tool contract work separate.</td></tr>
+<tr><td>Treating local SQLite as non-enterprise</td><td>Use it to teach real authority boundaries.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If the tool begins accepting arbitrary SQL or mutation operations, stop and restore the last safe policy version before adding more features.</p>
+<p>If app code changed, isolate or discard those edits before completing this lab.</p>
+<p>Use <code>checkpoint/lab-12</code> only after you have attempted the lab and recorded why recovery is needed.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> tool contract is documented</li>
+<li><input type="checkbox" disabled> SQLite inspector policy tests pass</li>
+<li><input type="checkbox" disabled> denied operations are proved</li>
+<li><input type="checkbox" disabled> app tests still pass</li>
+<li><input type="checkbox" disabled> the workspace is ready for Lab 13</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

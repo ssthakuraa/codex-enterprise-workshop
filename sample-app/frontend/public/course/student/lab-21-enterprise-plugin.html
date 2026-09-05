@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 21: Package Skills into an Enterprise Plugin - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 21: Package Skills into an Enterprise Plugin</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-21-package-skills-into-an-enterprise-plugin">Lab 21: Package Skills into an Enterprise Plugin</h1>
+<p><strong>Module:</strong> Release Readiness</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-20</p>
+<p><strong>Validation status:</strong> Content reviewed against the current plugin contract; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Package proven skills and workflow contracts into a plugin-style asset that a central engineering team could review, version, and distribute.</p>
+<p>This lab teaches the enterprise rollout model: developers may author a few local skills, but central teams usually publish the standard workflows.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Decide which skills belong in a shared plugin-style asset.</li>
+<li>Separate reusable workflow instructions from course-specific lab answers.</li>
+<li>Add ownership, versioning, permissions, and review notes to a distributable asset.</li>
+<li>Validate skill structure before rollout.</li>
+<li>Explain why governed distribution matters in large engineering organizations.</li>
+<li>Keep plugin packaging review-only unless installation is explicitly approved.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>A repository skill can guide one codebase. A governed plugin can distribute skills and supporting capabilities across an organization:</p>
+<div class="code-block"><pre><code class="language-text">proven workflow -&gt; reviewed skill -&gt; versioned package
+-&gt; permission notes -&gt; rollout guidance -&gt; feedback loop</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>The goal is not to make every developer a plugin author. The goal is to help developers recognize, inspect, and improve the reusable workflows their central team provides.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-20</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Confirm the repository has skills:</p>
+<div class="code-block"><pre><code class="language-text">.agents/skills/rest-service-builder/SKILL.md
+.agents/skills/ui-builder/SKILL.md
+.agents/skills/execplan-builder/SKILL.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not inspect <code>checkpoint/lab-21</code> until you have completed the lab or chosen the recovery path.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>Create a review-only plugin-style package for the workshop delivery workflow.</p>
+<p>Create:</p>
+<div class="code-block"><pre><code class="language-text">plugins/enterprise-delivery-workflow/
+docs/learner/lab-21/plugin-inventory.md
+docs/learner/lab-21/plugin-review.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Allowed scope:</p>
+<div class="code-block"><pre><code class="language-text">plugins/enterprise-delivery-workflow/**
+docs/learner/lab-21/*
+scripts/validate-plugin.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Do not install the plugin during this lab.</p>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-inventory-reusable-assets">Exercise 1: Inventory Reusable Assets</h3>
+<p><strong>Goal:</strong> Separate proven engineering workflows from lab answers and repository-specific assumptions.</p>
+<p><strong>Instructions:</strong> Ask Codex to inventory every repository skill and recommend what belongs in the shared package.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Inventory the skills under .agents/skills and create docs/learner/lab-21/plugin-inventory.md using this table:
+
+| Asset | Include? | Reason | Owner | Review Needed |
+|---|---|---|---|---|
+| REST Service Builder | yes |  | central platform | yes |
+| UI Builder | yes |  | central platform | yes |
+| ExecPlan Builder | yes |  | engineering enablement | yes |
+| HAR Analyzer | yes |  | performance engineering | yes |
+| JFR Analyzer | yes |  | performance engineering | yes |
+| course lab answers | no | not reusable | course repo | no |
+
+Add every remaining repository skill. For each included asset, identify evidence that the workflow was exercised or reviewed. Exclude course answers, recovery checkpoints, learner evidence, and product-specific implementation details. Do not create the plugin yet.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the inventory in the editor of your choice. Confirm the proposed owner and inclusion decision for every skill. Remove any asset that has not been exercised or reviewed.</p>
+<h3 id="exercise-2-create-the-plugin-style-structure">Exercise 2: Create The Plugin-Style Structure</h3>
+<p><strong>Goal:</strong> Build a valid, review-only plugin source package from approved reusable assets.</p>
+<p><strong>Instructions:</strong> Ask Codex to use the repository's plugin authoring contract. If Plugin Creator is available in Codex, it may be used as an additional current reference, but the lab must remain runnable without it.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Read docs/reference/PLUGIN_AUTHORING.md and create a review-only plugin at plugins/enterprise-delivery-workflow.
+
+If a Plugin Creator skill is available, compare its current manifest guidance with the repository contract and record any difference in docs/learner/lab-21/plugin-validation.md. Follow the current contract when they differ.
+
+Package only the assets approved in docs/learner/lab-21/plugin-inventory.md. Include a valid .codex-plugin/plugin.json, README, skills, references, governance notes, and validation instructions. The plugin folder name and manifest name must both be enterprise-delivery-workflow. Do not add a marketplace entry, install the plugin, or write outside this repository.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Expected shape:</p>
+<div class="code-block"><pre><code class="language-text">plugins/enterprise-delivery-workflow/
+  README.md
+  .codex-plugin/plugin.json
+  skills/
+  references/
+  governance/</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-3-add-governance-notes">Exercise 3: Add Governance Notes</h3>
+<p><strong>Goal:</strong> Make organizational ownership and change control part of the distributable artifact.</p>
+<p><strong>Instructions:</strong> Ask Codex to write concise governance files that a central engineering team could actually maintain.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Add concise governance notes under plugins/enterprise-delivery-workflow/governance for:
+
+- skill owners
+- review cadence
+- versioning and change log
+- permission expectations
+- rollout stages
+- feedback intake
+- deprecation policy
+- security and data-handling review
+
+Include named organizational roles rather than invented people. Define the evidence required to promote a version from pilot to general availability. Keep the notes practical; do not turn them into a policy manual.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-4-validate-the-package">Exercise 4: Validate The Package</h3>
+<p><strong>Goal:</strong> Prove that the package is structurally valid and free of course-answer leakage.</p>
+<p><strong>Instructions:</strong> Ask Codex to update the repository validator for this plugin, run it, and preserve the exact result.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Update scripts/validate-plugin.ps1 so its default target is plugins/enterprise-delivery-workflow and it validates the current plugin manifest contract.
+
+The validation must check:
+
+- plugin manifest exists
+- README exists
+- included skills have `SKILL.md`
+- skill names are unique
+- governance notes exist
+- no `docs/learner` lab answer files are packaged
+
+Run scripts/validate-plugin.ps1 and write the command, exit status, and complete validation summary to docs/learner/lab-21/plugin-validation.md. Do not install the plugin.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<h3 id="exercise-5-review-for-enterprise-rollout">Exercise 5: Review For Enterprise Rollout</h3>
+<p><strong>Goal:</strong> Review the plugin as a governed organizational dependency, not merely a collection of prompts.</p>
+<p><strong>Instructions:</strong> Use a fresh Codex run for a findings-first review, then apply only accepted packaging corrections.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Do not install the plugin. Review plugins/enterprise-delivery-workflow as an enterprise rollout artifact.
+
+Find packaging gaps, governance gaps, permission concerns, course-specific leakage, missing validation, and rollout risks. Findings first, then exact recommended edits.
+
+Write the review to docs/learner/lab-21/plugin-review.md. Do not edit the package.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the package diff and review findings in the editor or review interface of your choice. Select the findings to accept, then ask Codex to apply only those packaging edits and rerun validation.</p>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li>plugin-style package exists</li>
+<li>reusable skills are separated from course answers</li>
+<li>ownership and rollout notes are present</li>
+<li>validation script or checklist exists</li>
+<li>review findings are recorded</li>
+<li>nothing is installed without explicit approval</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>plugin inventory</li>
+<li>plugin package</li>
+<li>governance notes</li>
+<li>validation output</li>
+<li>plugin review</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<ol>
+<li>Why package skills for a central team instead of copying prompts everywhere?</li>
+<li>What should not go into a reusable plugin?</li>
+<li>Which ownership notes matter before rollout?</li>
+<li>Why keep installation separate from packaging?</li>
+<li>What validation protects plugin quality?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Packaging unproven prompts</td><td>Include only workflows that were tested or reviewed.</td></tr>
+<tr><td>Copying lab answers into the plugin</td><td>Package reusable instructions and references only.</td></tr>
+<tr><td>Skipping ownership notes</td><td>Name owners, review cadence, and feedback path.</td></tr>
+<tr><td>Installing during a packaging lab</td><td>Keep this review-only unless the user explicitly approves installation.</td></tr>
+<tr><td>Ignoring permissions</td><td>Document what the plugin may ask Codex to access.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If Codex installs or modifies a user-level plugin or marketplace, stop and document what changed before continuing. This lab authorizes repository-local packaging only.</p>
+<p>If the package includes course answer files, remove them and rerun validation.</p>
+<p>Use <code>checkpoint/lab-21</code> only after you have attempted the lab and recorded why recovery is needed.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> plugin-style package exists</li>
+<li><input type="checkbox" disabled> inventory and governance notes exist</li>
+<li><input type="checkbox" disabled> validation output is recorded</li>
+<li><input type="checkbox" disabled> package review is recorded</li>
+<li><input type="checkbox" disabled> nothing was installed without approval</li>
+<li><input type="checkbox" disabled> the workspace is ready for Lab 22</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>

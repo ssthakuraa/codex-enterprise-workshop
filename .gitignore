@@ -1,0 +1,35 @@
+# Dependencies and build output
+node_modules/
+.gradle/
+target/
+build/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# Repository-local runtime and dependency caches
+tools/_downloads/
+tools/jdk/
+tools/jdk-unpacked/
+tools/m2-repository/
+tools/maven/
+tools/maven-unpacked/
+tools/node/
+tools/npm-cache/
+
+# Local configuration and data
+.env
+.env.local
+application-local.yml
+*.db
+*.sqlite
+*.sqlite3
+.training/hook-events/
+
+# IDE and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

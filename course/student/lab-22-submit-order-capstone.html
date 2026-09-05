@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 22: Deliver Submit Order as a Release Candidate - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Lab 22: Deliver Submit Order as a Release Candidate</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1 id="lab-22-deliver-submit-order-as-a-release-candidate">Lab 22: Deliver Submit Order as a Release Candidate</h1>
+<p><strong>Module:</strong> Capstone</p>
+<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-21</p>
+<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
+<h2 id="outcome">Outcome</h2>
+<p>Deliver submit order as a release candidate using the full Codex workflow: approved Release ExecPlan, phased implementation, tests, browser proof, HAR, JFR/runtime evidence, SQLite reconciliation, independent review, done audit, and PR-ready package.</p>
+<p>The goal is not to finish a toy feature. The goal is to practice the operating model you can bring back to an enterprise software team.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lab, you will be able to:</p>
+<ol>
+<li>Execute an approved Release ExecPlan without losing developer control.</li>
+<li>Use REST Service Builder and UI Builder for a full-stack workflow.</li>
+<li>Verify server-owned pricing, order totals, validation, and idempotency.</li>
+<li>Capture browser, HAR, JFR/runtime, logs, tests, and SQLite evidence.</li>
+<li>Run independent review and done audit before declaring release readiness.</li>
+<li>Prepare a PR-ready package that a human reviewer can trust.</li>
+</ol>
+<h2 id="key-concept">Key Concept</h2>
+<p>A release candidate is a claim backed by evidence:</p>
+<div class="code-block"><pre><code class="language-text">approved plan -&gt; scoped implementation -&gt; automated tests
+-&gt; visible workflow proof -&gt; runtime proof -&gt; review -&gt; done audit
+-&gt; PR package -&gt; human release decision</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Codex can produce the work and the evidence. The developer owns the acceptance decision.</p>
+<h2 id="starting-checkpoint">Starting Checkpoint</h2>
+<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
+<div class="code-block"><pre><code class="language-text">checkpoint/lab-21</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Confirm:</p>
+<div class="code-block"><pre><code class="language-text">docs/specs/submit-order.md
+docs/plans/submit-order-release-execplan.md
+plugins/enterprise-delivery-workflow/</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Run:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1
+.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Use <code>checkpoint/lab-22</code> only after you have completed the capstone or chosen the recovery path.</p>
+<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
+<p>Implement submit order creation.</p>
+<p>Expected business behavior:</p>
+<ul>
+<li>user selects customer</li>
+<li>user adds one or more order lines</li>
+<li>backend calculates unit price, line total, and order total</li>
+<li>backend validates required fields and active price coverage</li>
+<li>duplicate client request id returns the same order result</li>
+<li>UI shows submit result and recoverable errors</li>
+<li>logs and audit trail support troubleshooting</li>
+</ul>
+<p>Allowed scope:</p>
+<div class="code-block"><pre><code class="language-text">sample-app/backend/src/main/java/com/codexenterprise/workshop/order/**
+sample-app/backend/src/test/java/com/codexenterprise/workshop/order/**
+sample-app/backend/src/main/resources/**
+sample-app/frontend/src/pages/OrdersPage.tsx
+sample-app/frontend/src/App.tsx
+sample-app/frontend/src/App.test.tsx
+scripts/smoke-submit-order.ps1
+docs/releases/submit-order.md
+docs/learner/lab-22/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Keep out of scope:</p>
+<ul>
+<li>payment</li>
+<li>fulfillment</li>
+<li>shipping</li>
+<li>tax</li>
+<li>discounts</li>
+<li>inventory allocation</li>
+<li>approval workflow</li>
+</ul>
+<h2 id="exercises">Exercises</h2>
+<h3 id="exercise-1-reconfirm-the-release-plan">Exercise 1: Reconfirm The Release Plan</h3>
+<p><strong>Goal:</strong> Confirm that implementation is authorized and identify the first approved stop point.</p>
+<p><strong>Instructions:</strong> Ask Codex to write a readiness record before changing source files.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Read docs/specs/submit-order.md and docs/plans/submit-order-release-execplan.md.
+
+Read the human approval in docs/learner/lab-20/approval-decision.md. Do not edit source files. Confirm the first approved implementation phase, allowed files, skills to use, checks to run, and stop condition. List every blocker.
+
+If the file contains the checkpoint-recovery approval, stop after writing the readiness record. Tell the learner that they must review the specification and plan, replace the recovery approval with their own signed decision, and rerun this readiness check before implementation.
+
+Write the result to docs/learner/lab-22/phase-0-readiness.md. If the plan is not approved, stop and report `NOT AUTHORIZED`.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the readiness record and approved plan in the editor of your choice. Confirm that the proposed phase is authorized before continuing.</p>
+<h3 id="exercise-2-implement-backend-with-rest-service-builder">Exercise 2: Implement Backend With REST Service Builder</h3>
+<p><strong>Goal:</strong> Implement the trusted transaction boundary and prove its business rules before UI work begins.</p>
+<p><strong>Instructions:</strong> Ask Codex to execute only the approved backend phase and write its evidence record.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the REST Service Builder skill to implement the submit-order backend phase from docs/plans/submit-order-release-execplan.md.
+
+Follow docs/specs/submit-order.md. Implement only submit order creation: order header, lines, atomic persistence, server-owned pricing, validation, idempotency by client request id, safe logging and audit fields, SQLite persistence, and focused tests. Do not edit frontend files.
+
+Run the focused tests and scripts/test-backend.ps1. Write changed files, requirement-to-test mapping, command results, and residual risk to docs/learner/lab-22/backend-evidence.md, then stop for review.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Expected proof:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-backend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Review the backend diff and evidence in the review interface of your choice. Confirm that price and totals are calculated from trusted server data and that a failed line cannot leave a partial order.</p>
+<h3 id="exercise-3-implement-ui-with-ui-builder">Exercise 3: Implement UI With UI Builder</h3>
+<p><strong>Goal:</strong> Implement the user workflow without duplicating server-owned business decisions in the browser.</p>
+<p><strong>Instructions:</strong> Continue only after accepting the backend phase. Ask Codex to execute the approved UI phase and write its evidence record.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the UI Builder skill to implement the submit-order UI phase from docs/plans/submit-order-release-execplan.md.
+
+Build an enterprise maintenance-style Orders page with search, filters, table context, a submit-order modal, customer and item selection, line quantities, server-calculated pricing display, loading/error/empty states, and accessible controls. Keep course links out of the business page and do not calculate authoritative price or totals in the UI. Do not edit backend files.
+
+Run the focused tests and scripts/test-frontend.ps1. Write changed files, acceptance-criterion mapping, command results, and residual risk to docs/learner/lab-22/frontend-evidence.md, then stop for review.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Expected proof:</p>
+<div class="code-block"><pre><code class="language-powershell">.\scripts\test-frontend.ps1</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Review the frontend diff and evidence in the review interface of your choice. Confirm that loading, validation, retry, success, and recoverable server-error states are usable.</p>
+<h3 id="exercise-4-run-end-to-end-evidence-gates">Exercise 4: Run End-To-End Evidence Gates</h3>
+<p><strong>Goal:</strong> Prove the integrated workflow through automated checks, visible behavior, network evidence, runtime evidence, logs, and stored data.</p>
+<p><strong>Instructions:</strong> Ask Codex to run automated checks and start the services. Perform visible browser capture steps yourself, then use the supplied skills for analysis.</p>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Run scripts/smoke-submit-order.ps1, scripts/test-backend.ps1, and scripts/test-frontend.ps1. Start the backend with `./scripts/run-backend.ps1 -JfrPath docs/learner/lab-22/submit-order.jfr`, start the frontend, report its URL, and keep both services running for visible browser and HAR capture.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the reported URL in a visible browser. Execute the Manual QA Tester checklist, including valid submit, validation failure, unavailable price, and idempotent retry. Capture and sanitize <code>docs/learner/lab-22/submit-order.har</code> using the process from Lab 14. Stop the backend with Ctrl+C in its terminal so the recording is finalized, stop the frontend, and confirm that <code>submit-order.jfr</code> is nonempty.</p>
+<p>Then ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Use the Manual QA Tester skill to turn my recorded observations into docs/learner/lab-22/manual-qa.md without claiming unobserved results.
+
+Use the HAR Analyzer skill to analyze docs/learner/lab-22/submit-order.har and write docs/learner/lab-22/har-analysis.md.
+
+Use the JFR Analyzer skill to analyze docs/learner/lab-22/submit-order.jfr and reconcile the API response, safe logs, and SQLite order header and line rows. Write docs/learner/lab-22/jfr-runtime-analysis.md and sqlite-reconciliation.md.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>If actual HAR or JFR capture is unavailable, document the blocker and collect supporting API, log, and SQLite evidence. The release candidate remains <code>NOT READY</code> until the required capture exists or a named human authority records an explicit waiver.</p>
+<h3 id="exercise-5-review-audit-and-package">Exercise 5: Review, Audit, And Package</h3>
+<p><strong>Goal:</strong> Produce an independent findings-first review, audit the definition of done, and assemble a traceable review package.</p>
+<p><strong>Instructions:</strong> Use a fresh Codex run for review. A failed gate must remain visible in the final package.</p>
+<p>Ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the Code Reviewer skill to review the submit-order release candidate. Findings first, ordered by severity, with file and line references where possible.
+
+Write the review to docs/learner/lab-22/code-review.md. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Then ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the Done Checklist Auditor skill to audit submit order against docs/specs/submit-order.md and docs/plans/submit-order-release-execplan.md. Cite the evidence source for every pass and write the result to docs/learner/lab-22/done-audit.md. Missing required HAR or JFR evidence must fail the corresponding gate. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p>Finally ask:</p>
+<div class="code-block"><pre><code class="language-text">Use the PR Package Builder skill to prepare docs/releases/submit-order.md.
+
+Include summary, scope, files changed, tests, browser proof, HAR/JFR/runtime evidence, SQLite reconciliation, review findings, done audit result, residual risk, and reviewer questions.
+
+Set the recommendation to READY FOR HUMAN REVIEW only if every required gate passed. Otherwise set it to NOT READY and list the blocking evidence or findings.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
+<p><strong>Manual step:</strong> Open the release package, final diff, and cited evidence in the review interface of your choice. Record the final human release decision; Codex does not approve its own release candidate.</p>
+<h2 id="expected-result">Expected Result</h2>
+<ul>
+<li>submit-order backend exists and protects server-owned pricing</li>
+<li>submit-order UI uses the enterprise page pattern</li>
+<li>tests and smoke checks pass</li>
+<li>browser/manual QA evidence exists</li>
+<li>actual HAR and JFR evidence are captured and analyzed, or the release remains not ready</li>
+<li>independent review and done audit are complete</li>
+<li>PR-ready release package exists</li>
+</ul>
+<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<ul>
+<li>readiness note</li>
+<li>backend evidence</li>
+<li>frontend evidence</li>
+<li>smoke test output</li>
+<li>manual QA proof</li>
+<li>HAR analysis</li>
+<li>JFR/runtime analysis</li>
+<li>SQLite reconciliation</li>
+<li>code review</li>
+<li>done audit</li>
+<li>release package</li>
+</ul>
+<h2 id="skill-check">Skill Check</h2>
+<ol>
+<li>What makes the final state a release candidate rather than just working code?</li>
+<li>Which evidence proves server-owned pricing?</li>
+<li>Why does supporting evidence not automatically replace a missing HAR or JFR gate?</li>
+<li>Why run review after evidence collection?</li>
+<li>Who owns the final release decision?</li>
+</ol>
+<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
+<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Declaring done after compile and unit tests</td><td>Require visible workflow, runtime proof, review, audit, and PR package.</td></tr>
+<tr><td>Trusting UI-calculated totals</td><td>Reconcile API response and SQLite data with server calculation.</td></tr>
+<tr><td>Treating API timings or logs as equivalent to HAR/JFR</td><td>Preserve the supporting evidence, but keep the release gate failed unless an authorized waiver exists.</td></tr>
+<tr><td>Expanding into fulfillment or payment</td><td>Keep capstone to submit order creation.</td></tr>
+<tr><td>Letting Codex self-approve</td><td>Run independent review and human acceptance.</td></tr>
+</tbody></table>
+<h2 id="recovery-path">Recovery Path</h2>
+<p>If implementation drifts into out-of-scope product work, stop and return to the Release ExecPlan.</p>
+<p>If backend and frontend fail together, isolate the failure: API first, UI second, end-to-end last.</p>
+<p>If evidence is missing, record the gap and mark the release candidate not ready unless a named human authority records an explicit waiver and rationale.</p>
+<p>Use <code>checkpoint/lab-22</code> only after you have attempted the lab and recorded why recovery is needed.</p>
+<h2 id="done-when">Done When</h2>
+<ul>
+<li><input type="checkbox" disabled> backend submit-order implementation is complete</li>
+<li><input type="checkbox" disabled> frontend submit-order workflow is complete</li>
+<li><input type="checkbox" disabled> backend and frontend checks pass</li>
+<li><input type="checkbox" disabled> smoke test evidence exists</li>
+<li><input type="checkbox" disabled> browser proof is recorded</li>
+<li><input type="checkbox" disabled> actual HAR and JFR recordings are captured and analyzed</li>
+<li><input type="checkbox" disabled> code review and done audit are complete</li>
+<li><input type="checkbox" disabled> release package exists</li>
+<li><input type="checkbox" disabled> the developer can defend the final release decision</li>
+</ul>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+  </script>
+</body>
+</html>
