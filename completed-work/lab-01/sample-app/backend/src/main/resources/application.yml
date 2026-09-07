@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: codex-enterprise-workshop-backend
+  datasource:
+    url: jdbc:sqlite:file:workshop.db?cache=shared
+    driver-class-name: org.sqlite.JDBC
+  sql:
+    init:
+      mode: always
+
+server:
+  port: 8080

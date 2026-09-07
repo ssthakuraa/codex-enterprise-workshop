@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 15: Analyze JFR and Runtime Data - Student</title>
+  <title>Lab 15: Analyze Backend Runtime Behavior with JFR - Student</title>
   <style>
 :root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
 body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
@@ -22,9 +22,13 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
-.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
 table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
 th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#eef3f8; }
@@ -37,175 +41,67 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <body>
   <div class="page">
     <aside class="banner">
-      <strong>Lab 15: Analyze JFR and Runtime Data</strong>
+      <strong>Lab 15: Analyze Backend Runtime Behavior with JFR</strong>
       <span>Student workshop guide</span>
     </aside>
     <main>
-<h1 id="lab-15-analyze-jfr-and-runtime-data">Lab 15: Analyze JFR and Runtime Data</h1>
-<p><strong>Module:</strong> Tooling</p>
-<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-14</p>
-<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
-<h2 id="outcome">Outcome</h2>
-<p>Connect API behavior, logs, database rows, and JFR findings so backend delivery includes performance and diagnostic evidence.</p>
-<p>This lab completes the proof stack for service work. A backend change is not fully understood until you can reconcile what the API returned, what the service logged, what the database stored, and what the runtime did.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>By the end of this lab, you will be able to:</p>
-<ol>
-<li>Explain why JFR belongs in normal backend delivery for enterprise teams.</li>
-<li>Capture or inspect runtime evidence for a service workflow.</li>
-<li>Reconcile API response, logs, SQLite rows, and runtime findings.</li>
-<li>Identify slow queries, repeated work, allocation spikes, exceptions, or weak diagnostics.</li>
-<li>Separate proved behavior from inferred behavior.</li>
-<li>Add JFR/runtime review as a release-readiness gate.</li>
-</ol>
-<h2 id="key-concept">Key Concept</h2>
-<p>Runtime proof answers questions tests do not fully answer:</p>
-<div class="code-block"><pre><code class="language-text">Did the request do extra work?
-Did it write the expected rows?
-Did logs explain the business outcome?
-Did the runtime show latency, allocation, blocking, or exception risk?</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>JFR is not just a production firefighting tool. Used early, it helps prevent system-test and customer-environment surprises.</p>
-<h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
-<div class="code-block"><pre><code class="language-text">checkpoint/lab-14</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Confirm the skills exist:</p>
-<div class="code-block"><pre><code class="language-text">.agents/skills/jfr-analyzer/SKILL.md
-.agents/skills/har-analyzer/SKILL.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
-node scripts/workshop.mjs smoke-customer-onboarding</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not inspect <code>checkpoint/lab-15</code> until you have completed the lab or chosen the recovery path.</p>
-<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
-<p>Verify a customer/order service workflow across runtime layers:</p>
-<ul>
-<li>API response</li>
-<li>service logs</li>
-<li>SQLite rows</li>
-<li>JFR/runtime observations</li>
-<li>smoke and regression checks</li>
-</ul>
-<p>Create:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-15/runtime-reconciliation.md
-docs/learner/lab-15/customer-onboarding.jfr
-docs/learner/lab-15/jfr-analysis.md
-docs/learner/lab-15/backend-proof-gate.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Allowed scope:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-15/*
-node scripts/workshop.mjs smoke-test
-node scripts/workshop.mjs smoke-customer-onboarding
-sample-app/backend/src/main/java/*
-sample-app/backend/src/test/java/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Source changes are allowed only for runtime defects or diagnostic gaps proved in this lab.</p>
-<h2 id="exercises">Exercises</h2>
-<h3 id="exercise-1-define-the-runtime-questions">Exercise 1: Define The Runtime Questions</h3>
-<p><strong>Goal:</strong> Decide what runtime evidence must be collected before starting the recording.</p>
-<p><strong>Instructions:</strong> Ask Codex to write questions that connect the business request to API, data, logging, and JVM behavior.</p>
-<p>Ask:</p>
-<div class="code-block"><pre><code class="language-text">Use the JFR Analyzer skill to define the runtime questions for the customer onboarding workflow.
+<h1 id="lab-15-analyze-backend-runtime-behavior-with-jfr">Lab 15: Analyze Backend Runtime Behavior with JFR</h1>
+<p>Tests prove expected outcomes. Logs explain selected decisions. Database inspection confirms stored state. None of them shows the complete JVM runtime: thread stalls, repeated exceptions, allocation pressure, lock contention, or expensive call stacks.</p>
+<p>Java Flight Recorder (JFR) captures that runtime evidence with low overhead. In this lab, you will record a known Customer workflow, reconcile its API, log, and database results, then use the JFR Analyzer skill to investigate measured behavior.</p>
+<h2 id="exercise-1-define-the-runtime-questions">Exercise 1: Define the Runtime Questions</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Use the JFR Analyzer skill to prepare a runtime checklist for Customer onboarding.
 
-Include API response, logs, SQLite rows, request latency, SQL behavior, allocation risk, exception risk, thread behavior, and diagnostic usefulness.
+Include request latency, SQL activity, exceptions, allocation pressure, blocking or lock contention, thread behavior, and diagnostic gaps. For each question, name the JFR event, stack, thread, time range, or aggregate that could answer it.
 
-Write the result to docs/learner/lab-15/runtime-questions.md. Do not edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h3 id="exercise-2-run-the-workflow-and-collect-evidence">Exercise 2: Run The Workflow And Collect Evidence</h3>
-<p><strong>Goal:</strong> Capture a real JFR recording while the backend executes a known workflow.</p>
-<p><strong>Instructions:</strong> Ask Codex to use the repository's explicit JFR startup option, run the workflow, stop the recording cleanly, and preserve the supporting receipts.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Start the backend with Java Flight Recorder enabled by running:
+Write the checklist to docs/learner/lab-15/jfr-checklist.md. Do not edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="exercise-2-record-a-known-workflow">Exercise 2: Record a Known Workflow</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Start the backend with Java Flight Recorder enabled:
 
 node scripts/workshop.mjs start-backend --jfr docs/learner/lab-15/customer-onboarding.jfr
 
-Use the repository-provided Java and startup script. Start the frontend only if the workflow requires it.
+Run node scripts/workshop.mjs smoke-customer-onboarding while recording. Preserve the request identifier, response, relevant log lines, and Customer identifier. Stop the backend cleanly so the recording is finalized, then confirm that the JFR file exists and is nonempty.
 
-Run `node scripts/workshop.mjs smoke-customer-onboarding` while the recording is active. Preserve the request and response, relevant service logs, and the customer identifier. Stop the application with `Ctrl+C` in the terminal that is running the backend so the JFR file is finalized. Verify that the JFR file exists and is nonempty. Do not substitute a log or timing summary for the recording.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Collect or summarize:</p>
+Do not substitute logs or elapsed time for the JFR recording.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>If your terminal is running the backend interactively, stop it with <code>Ctrl+C</code> after the smoke check.</p>
+<h2 id="exercise-3-reconcile-the-transaction">Exercise 3: Reconcile the Transaction</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Reconcile the recorded Customer onboarding request across the API response, service logs, and SQLite data.
+
+Use only the approved SQLite Inspector operations. Match the request and Customer identifiers wherever available. State what is proved, what is inferred, and what remains unverified. Do not mutate data or edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>This establishes that all supporting evidence describes the same transaction before you interpret runtime behavior.</p>
+<h2 id="exercise-4-analyze-the-recording">Exercise 4: Analyze the Recording</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Use the JFR Analyzer skill to analyze docs/learner/lab-15/customer-onboarding.jfr against docs/learner/lab-15/jfr-checklist.md.
+
+Look for slow request segments, repeated SQL, allocation pressure, blocking, lock contention, thread stalls, exception bursts, and missing diagnostics. Tie each finding to a JFR event, time range, thread, stack, or measured aggregate.
+
+Separate findings from hypotheses and say when this short recording is insufficient. Write the report to docs/learner/lab-15/jfr-analysis.md. Do not edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>A short clean recording may produce no defect. That is valid when the report states what was and was not measured.</p>
+<h2 id="exercise-5-fix-only-measured-problems">Exercise 5: Fix Only Measured Problems</h2>
+<p>For a confirmed problem, prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Fix only this runtime or diagnostic problem proved in docs/learner/lab-15/jfr-analysis.md: &lt;finding&gt;.
+
+Preserve API behavior. Run focused backend tests, record the same workflow again, and compare the relevant JFR evidence. Stop with changed files, before-and-after measurements, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Do not optimize a hypothesis. Record it as a follow-up requiring a better workload.</p>
+<h2 id="exercise-6-add-the-backend-runtime-gate">Exercise 6: Add the Backend Runtime Gate</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Add a concise backend runtime verification rule to the project’s done criteria.
+
+Require useful logs and data reconciliation for changed write workflows, and JFR review for meaningful backend units of work. Define what blocks completion, how an unavailable recording is reported, and how measured residual risk is carried into review. Show me the diff.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Approve the rule, then run backend tests.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a new Codex task and use this prompt:</p>
+<div class="code-block"><pre><code class="language-text">Restore the completed Lab 15 state from completed-work/lab-15 into my workspace. Copy source and configuration files only. Preserve my learner notes and JFR recording, and do not copy build output, dependency caches, logs, or database files. Run backend tests and the Customer smoke check after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
-<li>request and response</li>
-<li>customer number or identifier</li>
-<li>service log lines</li>
-<li>SQLite rows through the approved inspector or script</li>
-<li><code>docs/learner/lab-15/customer-onboarding.jfr</code></li>
-</ul>
-<p><strong>Manual step:</strong> Open the smoke receipt and relevant log excerpt in the editor of your choice. Confirm that they describe the same customer identifier and time window as the recording.</p>
-<h3 id="exercise-3-reconcile-api-logs-and-sqlite">Exercise 3: Reconcile API, Logs, And SQLite</h3>
-<p><strong>Goal:</strong> Prove that the response, diagnostics, and stored rows describe one consistent transaction.</p>
-<p><strong>Instructions:</strong> Ask Codex to perform read-only reconciliation and write a claim-by-claim report.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Reconcile the customer onboarding workflow across the captured API response, service logs, and SQLite data.
-
-Use the approved SQLite inspection path. Do not mutate data. Identify what is proved, what is inferred, and what remains unverified.
-
-Write the result to docs/learner/lab-15/runtime-reconciliation.md. Reference the customer identifier and evidence source for every proved claim.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h3 id="exercise-4-analyze-the-jfr-recording">Exercise 4: Analyze The JFR Recording</h3>
-<p><strong>Goal:</strong> Identify runtime behavior that tests, logs, and database rows do not reveal.</p>
-<p><strong>Instructions:</strong> Ask Codex to use the JFR Analyzer skill on the saved recording and write an evidence-backed report.</p>
-<p>Ask:</p>
-<div class="code-block"><pre><code class="language-text">Use the JFR Analyzer skill to analyze docs/learner/lab-15/customer-onboarding.jfr for the customer onboarding workflow.
-
-Look for slow request segments, repeated SQL calls, allocation pressure, blocking or lock contention, thread stalls, exception bursts, and diagnostic gaps. Tie every finding to a JFR event, time range, thread, stack, or measured aggregate.
-
-Write the result to docs/learner/lab-15/jfr-analysis.md. Separate findings from hypotheses and state when the short recording is insufficient to support a conclusion. Do not edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>If JFR capture is unavailable, record the exact blocker. A runtime summary may support diagnosis, but it does not pass the JFR gate or complete this exercise.</p>
-<h3 id="exercise-5-fix-only-proved-diagnostic-or-runtime-gaps">Exercise 5: Fix Only Proved Diagnostic Or Runtime Gaps</h3>
-<p><strong>Goal:</strong> Keep optimization and diagnostic changes tied to measured behavior.</p>
-<p><strong>Instructions:</strong> Apply a fix only when the reconciliation or JFR analysis proves a meaningful gap.</p>
-<p>If the analysis finds a defect or weak diagnostic, ask:</p>
-<div class="code-block"><pre><code class="language-text">Fix only the runtime or diagnostic gap proved in docs/learner/lab-15/jfr-analysis.md.
-
-Keep scope to the affected backend files. Preserve API compatibility. Run focused backend checks and repeat the relevant runtime observation. Stop with changed files, evidence, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>If no fix is needed, record that decision.</p>
-<h3 id="exercise-6-define-the-backend-proof-gate">Exercise 6: Define The Backend Proof Gate</h3>
-<p><strong>Goal:</strong> Make early runtime analysis a normal part of enterprise backend delivery.</p>
-<p><strong>Instructions:</strong> Ask Codex to draft the gate, then review the blocking criteria yourself.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Create docs/learner/lab-15/backend-proof-gate.md. Define when logs, SQLite reconciliation, and JFR are required; what blocks done; what may remain as approved residual risk; recording hygiene; and the runtime summary required in a pull request. Keep the gate practical for every backend unit of work.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the gate in the editor of your choice. Confirm that missing required JFR evidence cannot be reported as a pass.</p>
-<h2 id="expected-result">Expected Result</h2>
-<ul>
-<li>API, logs, SQLite, and runtime evidence are reconciled</li>
-<li>JFR findings are tied to an actual recording</li>
-<li>any fix is scoped to proved gaps</li>
-<li>backend checks still pass</li>
-<li>the backend proof gate is ready for release labs</li>
-</ul>
-<h2 id="evidence-to-keep">Evidence To Keep</h2>
-<ul>
-<li>runtime questions</li>
-<li>smoke result</li>
-<li>API/log/SQLite reconciliation</li>
-<li>JFR recording and analysis</li>
-<li>focused backend check result</li>
-<li>backend proof gate</li>
-</ul>
-<h2 id="skill-check">Skill Check</h2>
-<ol>
-<li>What does JFR add beyond backend tests?</li>
-<li>Why reconcile API response with database rows?</li>
-<li>What makes a log line useful?</li>
-<li>When can runtime risk remain residual instead of blocking?</li>
-<li>How should JFR evidence appear in a release package?</li>
-</ol>
-<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
-<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
-<tr><td>Treating JFR as production-only</td><td>Use runtime evidence before system test.</td></tr>
-<tr><td>Looking at rows without tying them to the request</td><td>Reconcile API, logs, and data together.</td></tr>
-<tr><td>Claiming JFR validation without a recording</td><td>Record the blocker and fallback clearly.</td></tr>
-<tr><td>Fixing unproved performance guesses</td><td>Tie changes to observed runtime evidence.</td></tr>
-<tr><td>Logging too much data</td><td>Log safe business outcomes and diagnostics.</td></tr>
-</tbody></table>
-<h2 id="recovery-path">Recovery Path</h2>
-<p>If JFR capture tooling is unavailable, record the blocker and continue only with supporting diagnosis. Keep JFR validation pending; a runtime summary is not an equivalent substitute.</p>
-<p>If source changes go beyond a proved runtime or diagnostic gap, stop and return to the analysis record.</p>
-<p>Use <code>checkpoint/lab-15</code> only after you have attempted the lab and recorded why recovery is needed.</p>
-<h2 id="done-when">Done When</h2>
-<ul>
-<li><input type="checkbox" disabled> runtime questions are written</li>
-<li><input type="checkbox" disabled> API/log/SQLite reconciliation is complete</li>
-<li><input type="checkbox" disabled> a nonempty JFR recording is captured</li>
-<li><input type="checkbox" disabled> JFR analysis is tied to recording evidence</li>
-<li><input type="checkbox" disabled> any fix is tied to observed evidence</li>
-<li><input type="checkbox" disabled> backend checks pass</li>
-<li><input type="checkbox" disabled> backend proof gate is written</li>
-<li><input type="checkbox" disabled> the workspace is ready for Lab 16</li>
+<li>a real, nonempty JFR recording covers a known Customer request</li>
+<li>API, logs, and SQLite data are reconciled to that request</li>
+<li>findings point to measured JFR evidence</li>
+<li>changes are made only for confirmed problems</li>
+<li>the project’s done criteria include runtime verification</li>
+<li>backend tests pass</li>
 </ul>
 
     </main>
@@ -229,8 +125,14 @@ document.addEventListener("click", async (event) => {
     document.execCommand("copy");
     temporary.remove();
   }
-  button.textContent = "Copied";
-  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
 });
   </script>
 </body>

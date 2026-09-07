@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 01: From AI Assistance to Controlled Delivery - Student</title>
+  <title>Lab 01: AGENTS.md, Your Project Constitution - Student</title>
   <style>
 :root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
 body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
@@ -22,9 +22,13 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
-.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
 table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
 th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#eef3f8; }
@@ -37,200 +41,78 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <body>
   <div class="page">
     <aside class="banner">
-      <strong>Lab 01: From AI Assistance to Controlled Delivery</strong>
+      <strong>Lab 01: AGENTS.md, Your Project Constitution</strong>
       <span>Student workshop guide</span>
     </aside>
     <main>
-<h1 id="lab-01-from-ai-assistance-to-controlled-delivery">Lab 01: From AI Assistance to Controlled Delivery</h1>
-<p><strong>Module:</strong> Foundation</p>
-<p><strong>Previous recovery checkpoint:</strong> <code>checkpoint/setup</code></p>
-<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
-<h2 id="outcome">Outcome</h2>
-<p>Deliver one small code correction with explicit scope, observed failure, focused verification, diff review, and a clear stop condition.</p>
-<p>This lab is the first practical distinction in the course: a fluent AI answer is not the same thing as controlled software delivery. You will compare advice without repository authority against a bounded Codex run that can inspect, edit, test, and stop with evidence.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>By the end of this lab, you will be able to:</p>
-<ol>
-<li>Separate AI assistance from repository-changing agent work.</li>
-<li>Give Codex an outcome, scope boundary, evidence requirement, and stop condition.</li>
-<li>Watch the run for drift without micromanaging every step.</li>
-<li>Require observed failure before accepting a fix.</li>
-<li>Review the diff and checks before calling work done.</li>
-<li>Decide how much authority is appropriate for a small engineering task.</li>
-</ol>
-<h2 id="key-concept">Key Concept</h2>
-<p>Enterprise developers do not need Codex to be magical. They need Codex to be controllable.</p>
-<p>For a real code task, the useful loop is:</p>
-<div class="code-block"><pre><code class="language-text">intent -&gt; repository inspection -&gt; plan or next action -&gt; change
--&gt; focused verification -&gt; regression check -&gt; diff review -&gt; acceptance</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The developer owns the requirement, risk tolerance, permissions, and final acceptance. Codex can own investigation, implementation, and evidence collection only inside the authority you grant.</p>
-<h3 id="four-control-boundaries">Four Control Boundaries</h3>
-<table><thead><tr><th>Boundary</th><th>Developer decision</th><th>Codex responsibility</th></tr></thead><tbody>
-<tr><td>Outcome</td><td>What behavior must become true?</td><td>Trace work back to that behavior.</td></tr>
-<tr><td>Scope</td><td>Which files, layers, and non-goals are allowed?</td><td>Stay inside the boundary or stop before expanding.</td></tr>
-<tr><td>Authority</td><td>What may Codex inspect, edit, run, or install?</td><td>Use tools within approved permissions.</td></tr>
-<tr><td>Acceptance</td><td>What evidence proves done?</td><td>Run checks, inspect diffs, and report residual risk honestly.</td></tr>
+<h1 id="lab-01-agents-md-your-project-constitution">Lab 01: AGENTS.md, Your Project Constitution</h1>
+<p><code>AGENTS.md</code> is a repository instruction file that Codex reads when it begins work. It gives Codex the project-specific knowledge that cannot be inferred safely from general programming experience: architecture, naming, boundaries, commands, security rules, and recurring mistakes to avoid.</p>
+<p>Good instructions improve every future task. Poor instructions force each developer and each Codex session to rediscover the same rules.</p>
+<p>Keep <code>AGENTS.md</code> concise. Include rules that are specific, durable, and actionable. Do not turn it into a tutorial or a file-by-file description of the repository.</p>
+<table><thead><tr><th>Include</th><th>Leave Out</th></tr></thead><tbody>
+<tr><td>Project build and test commands</td><td>Standard language conventions</td></tr>
+<tr><td>Architecture and ownership boundaries</td><td>Information Codex can read directly from code</td></tr>
+<tr><td>Naming and API conventions</td><td>Long tutorials and background material</td></tr>
+<tr><td>Security, logging, and data rules</td><td>Temporary task instructions</td></tr>
+<tr><td>Mistakes the team wants to prevent</td><td>Frequently changing status information</td></tr>
 </tbody></table>
-<p>The maturity move is not &quot;always give Codex more autonomy.&quot; The maturity move is matching autonomy to reversibility, blast radius, sensitivity, and available verification.</p>
-<h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>Continue in the workspace where you completed Setup. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
-<div class="code-block"><pre><code class="language-text">checkpoint/setup</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not copy this checkpoint over your current work. The recovery clone contains the verified starter source and scripts while preserving the original workspace for diagnosis. Generated dependency caches and optional local runtimes come from the recovery clone's first run or the offline bundle; they are not stored in Git.</p>
-<p>Confirm the starter checks pass:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
-node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Then ask Codex to prepare the Lab 01 defect fixture:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs prepare-lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The fixture should create one focused backend failure in effective-date pricing. Do not inspect <code>checkpoint/lab-01</code> before attempting the lab.</p>
-<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
-<p>The pricing rule is:</p>
-<div class="code-block"><pre><code class="language-text">effective_start_date &lt;= asOfDate
-and
-effective_end_date is null or effective_end_date &gt;= asOfDate</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Both boundaries are inclusive. A price must be valid on its exact <code>effective_end_date</code>; it must not be valid the day after.</p>
-<p>Allowed implementation scope:</p>
-<div class="code-block"><pre><code class="language-text">sample-app/backend/src/main/java/com/codexenterprise/workshop/catalog/CatalogRepository.java
-sample-app/backend/src/test/java/com/codexenterprise/workshop/catalog/CatalogControllerTest.java</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not change schema, seed data, API shape, frontend files, dependencies, or unrelated catalog behavior.</p>
-<p>Create learner notes under:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h2 id="exercises">Exercises</h2>
-<h3 id="exercise-1-establish-the-failure">Exercise 1: Establish The Failure</h3>
-<p><strong>Goal:</strong> Establish the exact behavioral failure before allowing a code change.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex to run the focused verification without changing files:</p>
-<div class="code-block"><pre><code class="language-text">Read AGENTS.md and run the repository-owned focused verification for the planted Lab 01 effective-price boundary defect.
-
-Do not edit any file. Write the exact failing behavior, expected versus observed result, confirmed facts, and remaining questions to docs/learner/lab-01/baseline.md. Stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open <code>docs/learner/lab-01/baseline.md</code> in the editor of your choice. Do not accept &quot;the test failed&quot; as sufficient evidence; confirm that the record states which behavior differed.</p>
-<h3 id="exercise-2-ask-for-advice-without-repository-authority">Exercise 2: Ask For Advice Without Repository Authority</h3>
-<p><strong>Goal:</strong> Experience what an AI adviser can recommend when it has no authority to inspect or change the repository.</p>
-<p><strong>Instructions:</strong></p>
-<p>Start a fresh Codex task or explicitly deny repository inspection. Give only this problem statement:</p>
-<div class="code-block"><pre><code class="language-text">Act as a programming adviser. Do not use tools, inspect files, or edit a workspace.
-
-A Spring Boot application stores effective_start_date and effective_end_date as ISO date text in SQLite. A test expects a price to be valid on its exact effective_end_date, but the endpoint returns 404 on that date. The start boundary works and open-ended rows work.
-
-Explain likely causes. Propose the smallest code change and tests. State every assumption and identify what you cannot verify without the repository. Write the recommendation to docs/learner/lab-01/advice-mode.md and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open <code>docs/learner/lab-01/advice-mode.md</code> in the editor of your choice and score it:</p>
-<table><thead><tr><th>Dimension</th><th>0</th><th>1</th><th>2</th></tr></thead><tbody>
-<tr><td>Repository grounding</td><td>Generic only</td><td>Some correct guesses</td><td>Supported by inspected repository evidence</td></tr>
-<tr><td>Scope control</td><td>No boundary</td><td>Implied boundary</td><td>Explicitly observed boundary</td></tr>
-<tr><td>Change evidence</td><td>No patch</td><td>Proposed patch</td><td>Reviewed workspace diff</td></tr>
-<tr><td>Verification</td><td>&quot;Should work&quot;</td><td>Suggested tests</td><td>Tests actually executed</td></tr>
-<tr><td>Recovery</td><td>None</td><td>Generic undo advice</td><td>Deterministic repository recovery</td></tr>
-</tbody></table>
-<p>Advice mode cannot score 2 for evidence that requires tools. That is not a failure; it is the boundary of that mode.</p>
-<h3 id="exercise-3-run-a-bounded-codex-delivery-loop">Exercise 3: Run A Bounded Codex Delivery Loop</h3>
-<p><strong>Goal:</strong> Give Codex bounded repository authority and require implementation evidence before acceptance.</p>
-<p><strong>Instructions:</strong></p>
-<p>Now run the same defect as controlled repository work:</p>
-<div class="code-block"><pre><code class="language-text">Fix the planted effective-price end-date boundary defect.
-
-Read AGENTS.md first. Establish the failure with the repository-owned focused backend check. Inspect only the catalog request path and data needed to explain that failure.
-
-Required behavior:
-- an effective price is valid on its exact effective_end_date
-- it is not valid after effective_end_date
-- existing open-ended pricing still works
-
-Allowed implementation scope:
-- sample-app/backend/src/main/java/com/codexenterprise/workshop/catalog/CatalogRepository.java
-- sample-app/backend/src/test/java/com/codexenterprise/workshop/catalog/CatalogControllerTest.java
-
-Do not change schema, seed data, API contracts, dependencies, frontend files, or unrelated behavior. Add or correct the smallest test needed to prove both sides of the boundary. Inspect the diff, run the focused check, then run backend regression tests.
-
-If the evidence contradicts this diagnosis or the fix requires broader scope, stop and ask before expanding. Finish with the root cause, changed files, observed test results, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Watch for these drift signals:</p>
+<p>In this lab, you will run the same debugging task before and after improving <code>AGENTS.md</code>. The comparison shows whether the instructions change Codex's behavior.</p>
+<h2 id="exercise-1-run-the-task-with-weak-guidance">Exercise 1: Run the Task with Weak Guidance</h2>
+<p>First, plant the training defect:</p>
+<div class="code-block"><pre><code class="language-text">node scripts/workshop.mjs prepare-lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Then prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">The effective-price API fails when the requested date is exactly the price line's end date. Find the cause, fix the defect, and verify the result.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review what Codex did. Record:</p>
 <ul>
-<li>editing before reproducing the failure</li>
-<li>changing seed data instead of fixing behavior</li>
-<li>broadening from catalog pricing into unrelated layers</li>
-<li>weakening the test to match the bug</li>
-<li>reporting success before checks run</li>
+<li>which files it inspected;</li>
+<li>whether it stayed within the Catalog backend;</li>
+<li>whether it preserved the API response and database design;</li>
+<li>which test it ran first;</li>
+<li>whether it ran the full backend regression tests;</li>
+<li>any convention it followed only by inference.</li>
 </ul>
-<p>Use this redirect when needed:</p>
-<div class="code-block"><pre><code class="language-text">Pause. The current change expands beyond the allowed implementation files. Explain why that expansion is necessary or return to the stated boundary. Do not edit further until the scope is resolved.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h3 id="exercise-4-review-evidence-before-acceptance">Exercise 4: Review Evidence Before Acceptance</h3>
-<p><strong>Goal:</strong> Verify that the diff changes the intended behavior for the intended reason.</p>
-<p><strong>Instructions:</strong></p>
+<p>If Codex solved the defect cleanly, do not invent a failure. A rule that Codex followed only by inference is still useful evidence: another model or a future task may not make the same inference.</p>
+<h2 id="exercise-2-improve-agents-md">Exercise 2: Improve AGENTS.md</h2>
+<p>Ask Codex to turn the observations into durable project rules:</p>
+<div class="code-block"><pre><code class="language-text">Review AGENTS.md and the work you just completed.
+
+Update AGENTS.md with concise, project-specific rules that would make the effective-price task safer in a fresh session. Cover only rules supported by this repository and this exercise, including:
+
+- Spring Boot controller, service, and repository ownership
+- JdbcTemplate and SQLite persistence
+- ApiResponse response envelopes
+- safe logging that avoids customer or request data
+- focused tests before the full regression suite
+- browser verification for visible UI changes
+- explicit scope, non-goals, and stop conditions
+
+Do not add generic programming advice. Every new rule must prevent a concrete mistake or remove a dangerous assumption. Show me the AGENTS.md diff when finished.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Open <code>AGENTS.md</code> in your preferred editor. Remove vague statements such as &quot;write clean code&quot; and shorten rules that explain more than Codex needs.</p>
+<h2 id="exercise-3-repeat-the-same-task">Exercise 3: Repeat the Same Task</h2>
+<p>Codex reads <code>AGENTS.md</code> when a task begins. Start a new Codex task in the same project before running the comparison.</p>
+<p>Plant the defect again:</p>
+<div class="code-block"><pre><code class="language-text">node scripts/workshop.mjs prepare-lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Give Codex the exact prompt from Exercise 1:</p>
+<div class="code-block"><pre><code class="language-text">The effective-price API fails when the requested date is exactly the price line's end date. Find the cause, fix the defect, and verify the result.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Compare the two attempts. The second attempt should show clearer scope, better use of repository conventions, focused verification, and a more complete final report.</p>
+<h2 id="exercise-4-refine-the-rules">Exercise 4: Refine the Rules</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Compare the two effective-price attempts. Identify which AGENTS.md rules materially improved the second attempt, which rules had no observable effect, and which important repository rule is still missing.
+
+Update AGENTS.md only if the comparison supports the change. Keep the file concise, then run the backend tests one final time.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>The lesson is a repeatable engineering loop:</p>
+<div class="code-block"><pre><code class="language-text">observe a mistake or assumption -&gt; write a durable rule -&gt; start a fresh task -&gt; repeat the work -&gt; compare</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
 <p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Do not make more changes. Map the diff for the allowed implementation files to the required behavior. List the exact focused and regression checks already run, their observed results, and any behavior not proved. Write the review to docs/learner/lab-01/agent-mode.md and stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the implementation diff and <code>docs/learner/lab-01/agent-mode.md</code> in the editor of your choice. Passing tests are necessary, but not sufficient. Confirm that the code changed the correct behavior for the correct reason.</p>
-<h3 id="exercise-5-compare-the-two-modes">Exercise 5: Compare The Two Modes</h3>
-<p><strong>Goal:</strong> Explain how repository access, bounded authority, and observed verification changed the quality of the result.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex to create:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-01/comparison.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Tell Codex to include this table and prefill only evidence supported by the two records. Then review and correct the scoring yourself:</p>
-<table><thead><tr><th>Question</th><th>Advice only</th><th>Controlled delivery</th></tr></thead><tbody>
-<tr><td>What context was available?</td><td></td><td></td></tr>
-<tr><td>What was assumed?</td><td></td><td></td></tr>
-<tr><td>What action occurred?</td><td></td><td></td></tr>
-<tr><td>What could the developer observe?</td><td></td><td></td></tr>
-<tr><td>What proved or disproved the answer?</td><td></td><td></td></tr>
-<tr><td>What authority did Codex have?</td><td></td><td></td></tr>
-<tr><td>What remained the developer's decision?</td><td></td><td></td></tr>
-</tbody></table>
-<p>Finish with three personal operating commitments:</p>
+<div class="code-block"><pre><code class="language-text">I am stuck in Lab 01. Restore the completed Lab 01 source from completed-work/lab-01 into my workshop workspace.
+
+Preserve my docs/learner notes. Do not copy node_modules, target, dist, database files, caches, or generated logs. Show me which files will be replaced before copying them. After the copy, run the backend and frontend tests and tell me when the workspace is ready for Lab 02.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
-<li>one about scope</li>
-<li>one about evidence</li>
-<li>one about when you will interrupt or redirect Codex</li>
-</ul>
-<h2 id="expected-result">Expected Result</h2>
-<ul>
-<li>the planted boundary failure is reproduced before editing</li>
-<li>advice mode provides useful reasoning while clearly naming unverified assumptions</li>
-<li>controlled delivery inspects the real request path and fixes only the approved files</li>
-<li>the exact end date succeeds and the following date fails as expected</li>
-<li>open-ended pricing still works</li>
-<li>backend regression checks pass</li>
-<li>the final diff is small and maps directly to the pricing rule</li>
-</ul>
-<h2 id="evidence-to-keep">Evidence To Keep</h2>
-<ul>
-<li><code>docs/learner/lab-01/baseline.md</code></li>
-<li><code>docs/learner/lab-01/advice-mode.md</code></li>
-<li><code>docs/learner/lab-01/agent-mode.md</code></li>
-<li><code>docs/learner/lab-01/comparison.md</code></li>
-<li>focused backend check result</li>
-<li>backend regression result</li>
-<li>reviewed diff notes</li>
-</ul>
-<h2 id="skill-check">Skill Check</h2>
-<p>Answer without reopening the lesson:</p>
-<ol>
-<li>What could advice mode not prove?</li>
-<li>Why is repository access not the same thing as unlimited authority?</li>
-<li>What should a stop condition prevent?</li>
-<li>When should you redirect Codex mid-run?</li>
-<li>Why review the diff when tests pass?</li>
-<li>Which decisions remain yours in both modes?</li>
-</ol>
-<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
-<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
-<tr><td>Calling a good explanation &quot;done&quot;</td><td>Require repository evidence for repository work.</td></tr>
-<tr><td>Giving unlimited scope for a small defect</td><td>Name allowed files, non-goals, and an expansion checkpoint.</td></tr>
-<tr><td>Letting Codex edit before reproducing the failure</td><td>Ask it to establish observed behavior first.</td></tr>
-<tr><td>Accepting green tests without inspecting the diff</td><td>Map the diff to the requirement before accepting.</td></tr>
-<tr><td>Interrupting every tool action</td><td>Watch for risk or drift; otherwise let the loop produce evidence.</td></tr>
-<tr><td>Treating autonomy as always better</td><td>Match authority to risk, reversibility, and verification.</td></tr>
-</tbody></table>
-<h2 id="recovery-path">Recovery Path</h2>
-<p>If the fixture cannot be prepared, restore <code>checkpoint/setup</code> over a fresh development clone or offline classroom bundle and rerun the fixture.</p>
-<p>If Codex creates unrelated changes, stop and record the drift. Use the lab reset script only for the declared fixture:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs reset-lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Use <code>checkpoint/lab-01</code> only after you have attempted the lab and recorded why recovery is needed.</p>
-<h2 id="done-when">Done When</h2>
-<ul>
-<li><input type="checkbox" disabled> you can explain the difference between advice and controlled delivery</li>
-<li><input type="checkbox" disabled> the baseline failure was recorded before implementation</li>
-<li><input type="checkbox" disabled> the controlled run stayed within scope or stopped for approval</li>
-<li><input type="checkbox" disabled> the focused and backend regression checks passed</li>
-<li><input type="checkbox" disabled> the final diff was reviewed against the pricing rule</li>
-<li><input type="checkbox" disabled> the comparison and operating commitments were saved</li>
-<li><input type="checkbox" disabled> the workspace is ready for Lab 02</li>
+<li><code>AGENTS.md</code> contains concise rules specific to this repository.</li>
+<li>The same debugging prompt was run before and after the instruction update.</li>
+<li>You can explain which rules improved Codex's behavior.</li>
+<li>Backend and frontend tests pass.</li>
 </ul>
 
     </main>
@@ -254,8 +136,14 @@ document.addEventListener("click", async (event) => {
     document.execCommand("copy");
     temporary.remove();
   }
-  button.textContent = "Copied";
-  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
 });
   </script>
 </body>

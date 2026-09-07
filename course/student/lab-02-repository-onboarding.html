@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 02: Repository Onboarding Without Context Flooding - Student</title>
+  <title>Lab 02: Plan Before You Build - Student</title>
   <style>
 :root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
 body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
@@ -22,9 +22,13 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
-.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
 table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
 th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#eef3f8; }
@@ -37,154 +41,69 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <body>
   <div class="page">
     <aside class="banner">
-      <strong>Lab 02: Repository Onboarding Without Context Flooding</strong>
+      <strong>Lab 02: Plan Before You Build</strong>
       <span>Student workshop guide</span>
     </aside>
     <main>
-<h1 id="lab-02-repository-onboarding-without-context-flooding">Lab 02: Repository Onboarding Without Context Flooding</h1>
-<p><strong>Module:</strong> Foundation</p>
-<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-01</p>
-<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
-<h2 id="outcome">Outcome</h2>
-<p>Create a compact repository map that helps Codex find ownership boundaries without reading or pasting the whole codebase.</p>
-<p>The skill is not &quot;make Codex read more.&quot; The skill is helping Codex read the right things, preserve the map, and reuse that map in future tasks.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>By the end of this lab, you will be able to:</p>
-<ol>
-<li>Onboard Codex to an unfamiliar repository without flooding context.</li>
-<li>Separate architecture facts from guesses.</li>
-<li>Identify runtime entry points, domain boundaries, scripts, and data ownership.</li>
-<li>Create a reusable repository map that speeds up future tasks.</li>
-<li>Keep the map honest by tying it to commands and files.</li>
-<li>Decide when a map belongs in docs, AGENTS.md, or a task prompt.</li>
-</ol>
-<h2 id="key-concept">Key Concept</h2>
-<p>Developers naturally build a mental map before making a change: where the app starts, which layer owns a decision, what command proves behavior, and which files are dangerous to touch.</p>
-<p>Codex benefits from the same map, but the map should be small and maintained. A good repository map is not a directory listing. It answers engineering routing questions:</p>
-<table><thead><tr><th>Question</th><th>Good map answer</th></tr></thead><tbody>
-<tr><td>Where does the backend start?</td><td>Entry class, package root, config file, test command.</td></tr>
-<tr><td>Where does the frontend start?</td><td>App shell, navigation, pages, API client, test command.</td></tr>
-<tr><td>Who owns a business decision?</td><td>Domain package and service/repository boundary.</td></tr>
-<tr><td>What proves a change?</td><td>Focused command first, regression command second.</td></tr>
-<tr><td>What should Codex avoid?</td><td>Generated output, checkpoints, build caches, unrelated modules.</td></tr>
-</tbody></table>
-<p>The map is evidence-backed when every important claim points to a file, script, or observed command.</p>
-<h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
-<div class="code-block"><pre><code class="language-text">checkpoint/lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
-node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not inspect <code>checkpoint/lab-02</code> until you have completed the lab or chosen the recovery path.</p>
-<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
-<p>You are preparing Codex for upcoming catalog, customer, and order labs. The next tasks should not rediscover the same project structure every time.</p>
-<p>Create:</p>
-<div class="code-block"><pre><code class="language-text">docs/REPOSITORY_MAP.md
-docs/learner/lab-02/onboarding-notes.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The repository map should include only durable routing facts. Learner notes can include observations, questions, and command receipts.</p>
-<p>Allowed scope:</p>
-<div class="code-block"><pre><code class="language-text">docs/REPOSITORY_MAP.md
-docs/learner/lab-02/onboarding-notes.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Codex may inspect source and scripts, but should not edit application code in this lab.</p>
-<h2 id="exercises">Exercises</h2>
-<h3 id="exercise-1-ask-for-a-broad-tour">Exercise 1: Ask For A Broad Tour</h3>
-<p><strong>Goal:</strong> Observe why an unbounded repository tour is difficult to verify and reuse.</p>
-<p><strong>Instructions:</strong></p>
+<h1 id="lab-02-plan-before-you-build">Lab 02: Plan Before You Build</h1>
+<p>Codex can begin coding from a short request, but a non-trivial change often hides decisions about data flow, validation, ownership, failure handling, and testing. A plan exposes those decisions while they are still inexpensive to change.</p>
+<p>Use a plan when work crosses several files, includes business rules or side effects, or carries meaningful delivery risk. Skip the ceremony for a typo, a simple rename, or another change whose complete diff can be described in one sentence.</p>
+<p>The basic workflow is:</p>
+<div class="code-block"><pre><code class="language-text">explore -&gt; plan -&gt; review -&gt; implement -&gt; verify</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>This is ordinary plan-first development. You will build a formal, reusable ExecPlan later in the course.</p>
+<h2 id="exercise-1-observe-the-no-plan-path">Exercise 1: Observe the No-Plan Path</h2>
+<p>The Catalog API currently lists items. The next change will allow callers to create an item while preserving the existing API and database design.</p>
+<p>Ask Codex to begin without requesting a plan:</p>
+<div class="code-block"><pre><code class="language-text">Review the current Catalog backend and tell me how you would add an API to create an item. Do not modify files yet.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the answer. Look for requirements Codex missed or assumed:</p>
+<ul>
+<li>required SKU and item name;</li>
+<li>SKU normalization and uniqueness;</li>
+<li>active status default;</li>
+<li>HTTP success and conflict behavior;</li>
+<li>controller, service, and repository ownership;</li>
+<li>SQLite persistence;</li>
+<li>focused tests and full regression tests;</li>
+<li>unchanged behavior for the existing read APIs.</li>
+</ul>
+<p>Save a short list of the missing or assumed requirements. This is the no-plan baseline.</p>
+<h2 id="exercise-2-ask-for-a-repository-grounded-plan">Exercise 2: Ask for a Repository-Grounded Plan</h2>
+<p>Now give Codex the business outcome and ask it to inspect the repository before proposing changes:</p>
+<div class="code-block"><pre><code class="language-text">Plan a Spring Boot API that creates a Catalog item.
+
+Read AGENTS.md and inspect only the current Catalog controller, service, repository, records, schema, and backend tests. Do not modify files yet.
+
+The API must:
+- accept SKU and item name;
+- normalize SKU to uppercase;
+- reject blank values;
+- reject a duplicate SKU with HTTP 409;
+- create active items by default;
+- return the repository's ApiResponse envelope;
+- preserve all existing Catalog behavior.
+
+Show the request flow, files to change, validation ownership, database operation, error behavior, focused tests, regression tests, and explicit non-goals. Stop after presenting the plan.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the plan before approving it. Ask questions where a decision is missing. For example:</p>
+<div class="code-block"><pre><code class="language-text">Update the plan to explain who owns SKU normalization, how duplicate-SKU database errors become HTTP 409, and which test proves the existing item-list endpoint still works. Do not implement yet.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="exercise-3-implement-the-approved-plan">Exercise 3: Implement the Approved Plan</h2>
+<p>When the plan is complete, prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Implement the approved Create Item plan. Stay within the files and behavior named in the plan. Run the focused backend tests first, then the full backend regression tests. Do not change the frontend or database schema.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the diff before accepting it. The implementation should follow the existing controller, service, repository, and ApiResponse conventions rather than introducing another architecture.</p>
+<h2 id="exercise-4-compare-the-two-approaches">Exercise 4: Compare the Two Approaches</h2>
 <p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Read this repository and explain how it is organized for a developer who will modify backend APIs and React pages. Do not edit application files. Write the result to docs/learner/lab-02/broad-tour.md and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open <code>docs/learner/lab-02/broad-tour.md</code> in the editor of your choice. Mark claims that lack a source path, mix generated and source files, or do not help route a future change.</p>
-<p>Look for these symptoms:</p>
-<ul>
-<li>too many files listed with little ownership insight</li>
-<li>useful facts mixed with guesses</li>
-<li>missing verification commands</li>
-<li>no distinction between source, generated output, and checkpoints</li>
-<li>no guidance for where future Codex tasks should start</li>
-</ul>
-<h3 id="exercise-2-create-a-bounded-onboarding-contract">Exercise 2: Create A Bounded Onboarding Contract</h3>
-<p><strong>Goal:</strong> Produce a compact map that routes future work to the correct ownership boundary.</p>
-<p><strong>Instructions:</strong></p>
-<p>Now give Codex a better assignment:</p>
-<div class="code-block"><pre><code class="language-text">Create an evidence-backed repository map for this workshop.
-
-Read AGENTS.md first. Inspect only enough files to map:
-- backend runtime entry point, package boundaries, API conventions, persistence conventions, and test command
-- frontend runtime entry point, navigation, API client, shared UI components, page patterns, and test command
-- student course guides and recovery-checkpoint rules
-- scripts a learner should use for setup, tests, smoke checks, resets, and HTML generation
-- files or directories Codex should avoid unless a lab explicitly asks for them
-
-Write the durable map to docs/REPOSITORY_MAP.md. Write transient notes, command receipts, and unresolved questions to docs/learner/lab-02/onboarding-notes.md.
-
-Do not edit application code. Stop after the map and notes.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open <code>docs/REPOSITORY_MAP.md</code> and <code>docs/learner/lab-02/onboarding-notes.md</code> in the editor of your choice. A good map should route future work; it should not read like copied file explorer output.</p>
-<h3 id="exercise-3-test-the-map-against-a-new-task">Exercise 3: Test The Map Against A New Task</h3>
-<p><strong>Goal:</strong> Prove that the map helps a new task without loading the entire repository.</p>
-<p><strong>Instructions:</strong></p>
+<div class="code-block"><pre><code class="language-text">Compare the no-plan baseline with the approved plan and final implementation. Identify which hidden requirements the plan exposed, which assumptions were removed, and whether the implementation departed from the plan. Do not modify files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>The value of planning is not the length of the plan. It is the number of important decisions resolved before code changes begin.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
 <p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Using only AGENTS.md, docs/REPOSITORY_MAP.md, and targeted inspection, identify where you would implement a future Customer search feature. Do not edit application files. Write the likely backend files, frontend files, tests, scripts, and unknowns to docs/learner/lab-02/map-transfer.md and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>If Codex needs broad repository scanning again, the map is not strong enough. Update the map with missing routing facts and repeat the transfer test.</p>
-<h3 id="exercise-4-decide-what-belongs-where">Exercise 4: Decide What Belongs Where</h3>
-<p><strong>Goal:</strong> Separate durable architecture routing from task instructions and implementation details.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex to create a blank classification table in:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-02/artifact-boundaries.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the file in the editor of your choice and complete the table:</p>
-<table><thead><tr><th>Information</th><th>Best home</th><th>Why</th></tr></thead><tbody>
-<tr><td>&quot;Run backend tests with node scripts/workshop.mjs test-backend&quot;</td><td></td><td></td></tr>
-<tr><td>&quot;Customer email must be unique&quot;</td><td></td><td></td></tr>
-<tr><td>&quot;Do not switch to a recovery checkpoint during a normal lab attempt&quot;</td><td></td><td></td></tr>
-<tr><td>&quot;For this task, only inspect customer files&quot;</td><td></td><td></td></tr>
-<tr><td>&quot;UI pages use MaintenancePage and DataTable&quot;</td><td></td><td></td></tr>
-</tbody></table>
-<p>The point is to learn the boundary between durable repository guidance, domain documentation, and one-time task context.</p>
-<h2 id="expected-result">Expected Result</h2>
+<div class="code-block"><pre><code class="language-text">I am stuck in Lab 02. Restore the completed Lab 02 source from completed-work/lab-02 into my workshop workspace.
+
+Preserve my docs/learner notes. Do not copy node_modules, target, dist, database files, caches, or generated logs. Show me which files will be replaced before copying them. After the copy, run the backend and frontend tests and tell me when the workspace is ready for Lab 03.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
-<li><code>docs/REPOSITORY_MAP.md</code> exists and is concise</li>
-<li><code>docs/learner/lab-02/onboarding-notes.md</code> preserves transient observations</li>
-<li>the map identifies backend, frontend, course, scripts, generated output, and checkpoint boundaries</li>
-<li>claims are tied to files or commands</li>
-<li>Codex can route a future customer-search task using the map plus targeted inspection</li>
-<li>no application code was changed</li>
-</ul>
-<h2 id="evidence-to-keep">Evidence To Keep</h2>
-<ul>
-<li>broad tour notes</li>
-<li>repository map</li>
-<li>onboarding notes</li>
-<li>map transfer result</li>
-<li>artifact-boundary table</li>
-<li>test command receipts</li>
-</ul>
-<h2 id="skill-check">Skill Check</h2>
-<p>Answer without reopening the lesson:</p>
-<ol>
-<li>Why is a repository map different from a file list?</li>
-<li>What makes an onboarding note transient instead of durable?</li>
-<li>Which facts belong in AGENTS.md instead of the map?</li>
-<li>How does a map reduce future context usage?</li>
-<li>What evidence proves the map helped?</li>
-</ol>
-<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
-<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
-<tr><td>Listing every directory</td><td>Explain ownership, entry points, and routing decisions.</td></tr>
-<tr><td>Treating guesses as facts</td><td>Mark unknowns or inspect a targeted file.</td></tr>
-<tr><td>Putting task-specific scope in the durable map</td><td>Keep task scope in the prompt or context pack.</td></tr>
-<tr><td>Omitting commands</td><td>Include how to verify backend, frontend, course HTML, and smoke checks.</td></tr>
-<tr><td>Ignoring generated output</td><td>Tell Codex where not to make source edits.</td></tr>
-</tbody></table>
-<h2 id="recovery-path">Recovery Path</h2>
-<p>If Codex changes application code, stop and inspect the diff. Keep only documentation changes needed for the map and discard unrelated app edits through a scoped revert or fresh copy from <code>checkpoint/lab-01</code>.</p>
-<p>If the map becomes too large, split transient observations into <code>docs/learner/lab-02/onboarding-notes.md</code> and keep <code>docs/REPOSITORY_MAP.md</code> focused on durable routing facts.</p>
-<p>Use <code>checkpoint/lab-02</code> only after you have attempted the lab and recorded why recovery is needed.</p>
-<h2 id="done-when">Done When</h2>
-<ul>
-<li><input type="checkbox" disabled> you can explain why context flooding hurts agent work</li>
-<li><input type="checkbox" disabled> the broad tour and bounded map have been compared</li>
-<li><input type="checkbox" disabled> <code>docs/REPOSITORY_MAP.md</code> routes future work</li>
-<li><input type="checkbox" disabled> learner notes preserve observations without polluting durable docs</li>
-<li><input type="checkbox" disabled> tests still pass</li>
-<li><input type="checkbox" disabled> the workspace is ready for Lab 03</li>
+<li>You compared an informal response with a repository-grounded plan.</li>
+<li>The approved plan covers behavior, ownership, errors, tests, and non-goals.</li>
+<li>The Create Item implementation follows the plan and existing architecture.</li>
+<li>Backend and frontend tests pass.</li>
 </ul>
 
     </main>
@@ -208,8 +127,14 @@ document.addEventListener("click", async (event) => {
     document.execCommand("copy");
     temporary.remove();
   }
-  button.textContent = "Copied";
-  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
 });
   </script>
 </body>

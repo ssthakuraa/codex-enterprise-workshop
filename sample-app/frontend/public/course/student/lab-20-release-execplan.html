@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 20: Use Release ExecPlan - Student</title>
+  <title>Lab 20: Build and Approve a Release ExecPlan - Student</title>
   <style>
 :root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
 body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
@@ -22,9 +22,13 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
-.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
 table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
 th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#eef3f8; }
@@ -37,67 +41,36 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <body>
   <div class="page">
     <aside class="banner">
-      <strong>Lab 20: Use Release ExecPlan</strong>
+      <strong>Lab 20: Build and Approve a Release ExecPlan</strong>
       <span>Student workshop guide</span>
     </aside>
     <main>
-<h1 id="lab-20-use-release-execplan">Lab 20: Use Release ExecPlan</h1>
-<p><strong>Module:</strong> Release Readiness</p>
-<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-19</p>
-<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
-<h2 id="outcome">Outcome</h2>
-<p>Create a release-grade ExecPlan for submit order that names the design gates, work items, skills, verification evidence, review controls, and PR package before implementation begins.</p>
-<p>By default, <code>ExecPlan</code> means release mode. If you want the shorter version from Lab 08, ask for <code>Lightweight ExecPlan</code>.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>By the end of this lab, you will be able to:</p>
-<ol>
-<li>Explain the difference between a lightweight plan and a release ExecPlan.</li>
-<li>Require design review and technical design before coding starts.</li>
-<li>Assign skills to work items so the developer can inspect the plan before execution.</li>
-<li>Include unit tests, manual QA, HAR, JFR, code review, done audit, and PR package as normal gates.</li>
-<li>Define stop conditions that prevent Codex from drifting into unreviewed work.</li>
-<li>Approve, revise, or reject an ExecPlan before implementation.</li>
-</ol>
-<h2 id="key-concept">Key Concept</h2>
-<p>An ExecPlan is not a to-do list. A release ExecPlan is a delivery control:</p>
-<div class="code-block"><pre><code class="language-text">intent -&gt; design review -&gt; technical design -&gt; skill-selected worklist
--&gt; implementation phases -&gt; proof gates -&gt; review -&gt; PR package</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The valuable part is the review moment before execution. If the plan omits a skill, check, or risk, the developer can correct it before Codex spends hours going the wrong direction.</p>
-<h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
-<div class="code-block"><pre><code class="language-text">checkpoint/lab-19</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Confirm:</p>
-<div class="code-block"><pre><code class="language-text">.agents/skills/execplan-builder/SKILL.md
-docs/specs/submit-order.md
-docs/learner/lab-19/eval-fixtures.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not inspect <code>checkpoint/lab-20</code> until you have completed the lab or chosen the recovery path.</p>
-<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
-<p>Plan submit-order delivery without implementing it.</p>
-<p>Create:</p>
-<div class="code-block"><pre><code class="language-text">docs/plans/submit-order-release-execplan.md
-docs/learner/lab-20/plan-review.md
-docs/learner/lab-20/approval-decision.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Allowed scope:</p>
-<div class="code-block"><pre><code class="language-text">docs/plans/*
-docs/learner/lab-20/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not edit backend or frontend source in this lab.</p>
-<h2 id="exercises">Exercises</h2>
-<h3 id="exercise-1-compare-lightweight-and-release-planning">Exercise 1: Compare Lightweight And Release Planning</h3>
-<p><strong>Goal:</strong> Select planning depth based on delivery risk rather than task size alone.</p>
-<p><strong>Instructions:</strong> Ask Codex to write both plans as separate artifacts so their controls can be compared directly.</p>
-<p>Ask:</p>
-<div class="code-block"><pre><code class="language-text">Using docs/specs/submit-order.md, create a Lightweight ExecPlan for submit order and write it to docs/learner/lab-20/lightweight-plan.md. Keep it to the smallest useful plan. Do not edit application source.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Then ask:</p>
-<div class="code-block"><pre><code class="language-text">Use the ExecPlan Builder skill to create the default Release ExecPlan for submit order.
+<h1 id="lab-20-build-and-approve-a-release-execplan">Lab 20: Build and Approve a Release ExecPlan</h1>
+<p>The Lightweight ExecPlan from Lab 08 was enough for a bounded Customer search slice. Submit Order crosses data, API, UI, transaction, idempotency, browser, network, and runtime boundaries. It needs the default Release ExecPlan.</p>
+<p>A Release ExecPlan is more than a task list. It makes design decisions, ordered work, selected skills, quality gates, approvals, and stop conditions reviewable before Codex receives implementation authority.</p>
+<h2 id="exercise-1-create-the-plan">Exercise 1: Create the Plan</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Use the ExecPlan Builder skill to create the Release ExecPlan for Submit Order.
 
-Base it on docs/specs/submit-order.md and docs/learner/lab-19/eval-fixtures.md. Include design review, technical design, worklist, selected skill for each work item, implementation phases, unit test plan, manual QA plan, browser proof, HAR analysis, JFR analysis, code review, done checklist audit, PR package, approvals, and stop conditions.
+Base it on docs/specs/submit-order.md, docs/evals/submit-order-cases.md, AGENTS.md, and the current repository. Do not edit application source.
 
-Write the plan to docs/plans/submit-order-release-execplan.md. Do not edit application source and do not begin implementation.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open both plans in the editor of your choice. Identify the controls present in release mode and explain why submit order requires them.</p>
-<h3 id="exercise-2-inspect-skill-coverage">Exercise 2: Inspect Skill Coverage</h3>
-<p><strong>Goal:</strong> Make skill selection visible enough for a developer to correct before execution.</p>
-<p><strong>Instructions:</strong> Ask Codex to audit every work item and write the coverage table directly.</p>
-<p>In the release ExecPlan, every implementation or review item must name one of these skills when appropriate:</p>
+Include:
+- design review and unresolved business decisions
+- technical design for API, data, transaction, UI, logs, and rollback
+- ordered implementation work items
+- the selected skill for every work item, or a reason no skill applies
+- unit and integration tests
+- manual browser QA
+- HAR and JFR analysis
+- independent code review
+- definition-of-done audit
+- PR review package
+- human approvals and stop conditions
+
+Write the plan to docs/plans/submit-order-release-execplan.md and show me the result.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>By course convention, “ExecPlan” means release mode. Ask explicitly for “Lightweight ExecPlan” when the smaller form is appropriate.</p>
+<h2 id="exercise-2-audit-skill-selection">Exercise 2: Audit Skill Selection</h2>
+<p>Open the plan in your editor and review every work item. The likely skills are:</p>
 <ul>
 <li>REST Service Builder</li>
 <li>UI Builder</li>
@@ -109,100 +82,43 @@ Write the plan to docs/plans/submit-order-release-execplan.md. Do not edit appli
 <li>Done Checklist Auditor</li>
 <li>PR Package Builder</li>
 </ul>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Audit every work item in docs/plans/submit-order-release-execplan.md and create docs/learner/lab-20/skill-coverage.md using this table:
+<p>A work item may need no skill, but that choice must be deliberate. Correct missing or mismatched selections before execution.</p>
+<h2 id="exercise-3-inspect-the-gates">Exercise 3: Inspect the Gates</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Audit the Submit Order Release ExecPlan without editing it.
 
-| Work Item | Selected Skill | Missing Skill? | Decision |
-|---|---|---|---|
-|  |  | yes/no | keep / revise |
+For each design, implementation, test, browser, HAR, JFR, review, done-audit, and PR-package gate, report its owner, required input, pass condition, failure action, and stop condition.
 
-A work item may intentionally use no skill, but the plan must explain why. Do not edit application source.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the coverage table in the editor of your choice. Revise the plan wherever the selected skill does not match the engineering work or proof obligation.</p>
-<h3 id="exercise-3-add-release-gates">Exercise 3: Add Release Gates</h3>
-<p><strong>Goal:</strong> Place quality gates inside the execution plan instead of treating them as optional cleanup.</p>
-<p><strong>Instructions:</strong> Ask Codex to audit and revise the plan against the complete gate table.</p>
-<p>Ask Codex to confirm the plan includes these gates:</p>
-<table><thead><tr><th>Gate</th><th>Required Evidence</th></tr></thead><tbody>
-<tr><td>Design review</td><td>open questions resolved or accepted</td></tr>
-<tr><td>Technical design</td><td>files, endpoints, data changes, rollback notes</td></tr>
-<tr><td>Unit tests</td><td>backend and frontend focused proof</td></tr>
-<tr><td>Manual QA</td><td>visible browser workflow</td></tr>
-<tr><td>HAR</td><td>endpoint timing, status, payload, duplicate-call review</td></tr>
-<tr><td>JFR/runtime</td><td>backend latency, logs, data reconciliation</td></tr>
-<tr><td>Code review</td><td>findings-first review</td></tr>
-<tr><td>Done audit</td><td>definition-of-done checklist</td></tr>
-<tr><td>PR package</td><td>summary, evidence, residual risk</td></tr>
-</tbody></table>
-<p>Ask Codex to revise only the plan if any gate is missing. Each gate must identify its owner, input evidence, pass criteria, failure action, and stop condition.</p>
-<h3 id="exercise-4-review-the-plan-before-execution">Exercise 4: Review The Plan Before Execution</h3>
-<p><strong>Goal:</strong> Challenge scope, sequencing, skill selection, and evidence before implementation begins.</p>
-<p><strong>Instructions:</strong> Use a fresh Codex run to review the plan from an approving developer's perspective.</p>
-<p>Ask:</p>
-<div class="code-block"><pre><code class="language-text">Do not edit source files. Review docs/plans/submit-order-release-execplan.md as the developer approving the work.
+List missing or ceremonial gates first. A gate is ceremonial when it names an activity but provides no observable pass condition.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Ask Codex to apply only the corrections you accept.</p>
+<h2 id="exercise-4-run-an-independent-plan-review">Exercise 4: Run an Independent Plan Review</h2>
+<p>Start a fresh Codex task:</p>
+<div class="code-block"><pre><code class="language-text">Review docs/plans/submit-order-release-execplan.md as the engineer who must approve its execution.
 
-Find missing scope boundaries, missing skills, weak evidence, excessive work, unowned risks, and unclear stop conditions. Findings first. Then recommend exact plan edits.
-
-Write the review to docs/learner/lab-20/plan-review.md. Do not modify the plan or application source.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the findings in the editor of your choice. Select the findings to accept, then ask Codex to apply only those plan edits.</p>
-<h3 id="exercise-5-approve-or-reject">Exercise 5: Approve Or Reject</h3>
-<p><strong>Goal:</strong> Preserve human authority over whether the plan can execute.</p>
-<p><strong>Instructions:</strong> Ask Codex to prepare the decision record without selecting the decision.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Create docs/learner/lab-20/approval-decision.md with fields for:
-
-- approved, approved with changes, or rejected
-- reason
-- unresolved risks
-- implementation phases allowed in Lab 22
-- evidence required before final acceptance
-
-Include reviewer name and date. Leave the decision and reviewer fields unfilled.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the decision record in the editor of your choice. Record <code>APPROVED</code>, <code>APPROVED WITH CHANGES</code>, or <code>REJECTED</code>, complete the rationale and conditions, and sign the record. Lab 22 may begin only after approval.</p>
-<h2 id="expected-result">Expected Result</h2>
+Find missing scope boundaries, unsupported design assumptions, poor sequencing, missing or inappropriate skills, weak proof, unowned risk, and unclear stop conditions. Findings first, ordered by impact. Recommend exact plan changes but do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Resolve accepted findings in the plan.</p>
+<h2 id="exercise-5-approve-or-reject-execution">Exercise 5: Approve or Reject Execution</h2>
+<p>Add an approval section to the plan containing:</p>
 <ul>
-<li>the lightweight plan and release ExecPlan are visibly different</li>
-<li>every major work item names an appropriate skill or explains why none is needed</li>
-<li>release gates are part of the plan, not afterthoughts</li>
-<li>a plan review exists before implementation</li>
-<li>the developer explicitly approves or rejects the plan</li>
+<li>decision: approved, approved with conditions, or rejected</li>
+<li>reviewer and date</li>
+<li>implementation phases authorized</li>
+<li>unresolved risks</li>
+<li>evidence required for final acceptance</li>
 </ul>
-<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<p>Enter the decision yourself. Lab 22 may not implement Submit Order until the plan is approved.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a new Codex task and use this prompt:</p>
+<div class="code-block"><pre><code class="language-text">Restore the completed Lab 20 state from completed-work/lab-20 into my workspace. Copy source, specification, eval, and plan files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, or database files. Confirm that application source is unchanged, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
-<li>lightweight plan</li>
-<li>release ExecPlan</li>
-<li>skill coverage table</li>
-<li>plan review</li>
-<li>approval decision</li>
-</ul>
-<h2 id="skill-check">Skill Check</h2>
-<ol>
-<li>Why is an ExecPlan more than a task list?</li>
-<li>When should you use Lightweight ExecPlan instead?</li>
-<li>Why should each work item name a skill?</li>
-<li>Which gates protect performance risk?</li>
-<li>What does the developer approve before implementation?</li>
-</ol>
-<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
-<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
-<tr><td>Calling a checklist an ExecPlan</td><td>Add design gates, work ownership, skills, evidence, and stop conditions.</td></tr>
-<tr><td>Omitting skills from the worklist</td><td>Add skill selection so the plan can be audited before execution.</td></tr>
-<tr><td>Treating HAR and JFR as optional polish</td><td>Include them as release evidence gates.</td></tr>
-<tr><td>Letting Codex execute before plan approval</td><td>Stop at approval decision in this lab.</td></tr>
-<tr><td>Planning too much product scope</td><td>Keep submit order creation only.</td></tr>
-</tbody></table>
-<h2 id="recovery-path">Recovery Path</h2>
-<p>If Codex starts coding, stop and discard current-lab source edits. This lab produces the plan only.</p>
-<p>If the plan becomes too large, remove fulfillment, payment, shipping, inventory reservation, discounts, and tax. Keep submit order creation.</p>
-<p>Use <code>checkpoint/lab-20</code> only after you have attempted the lab and recorded why recovery is needed.</p>
-<h2 id="done-when">Done When</h2>
-<ul>
-<li><input type="checkbox" disabled> release ExecPlan exists</li>
-<li><input type="checkbox" disabled> skill coverage is reviewed</li>
-<li><input type="checkbox" disabled> release gates are explicit</li>
-<li><input type="checkbox" disabled> plan review is recorded</li>
-<li><input type="checkbox" disabled> approval decision exists</li>
-<li><input type="checkbox" disabled> no source implementation has started</li>
-<li><input type="checkbox" disabled> the workspace is ready for Lab 21</li>
+<li>the plan is grounded in the accepted specification and evals</li>
+<li>design decisions and implementation phases are ordered</li>
+<li>every work item has an appropriate skill decision</li>
+<li>every release gate has observable pass and failure behavior</li>
+<li>a fresh reviewer has challenged the plan</li>
+<li>a human execution decision is recorded</li>
+<li>application source remains unchanged</li>
 </ul>
 
     </main>
@@ -226,8 +142,14 @@ document.addEventListener("click", async (event) => {
     document.execCommand("copy");
     temporary.remove();
   }
-  button.textContent = "Copied";
-  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
 });
   </script>
 </body>

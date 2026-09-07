@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 16: Run Independent Code Review - Student</title>
+  <title>Lab 16: Run an Independent Code Review - Student</title>
   <style>
 :root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
 body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
@@ -22,9 +22,13 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
-.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
 table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
 th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#eef3f8; }
@@ -37,146 +41,62 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <body>
   <div class="page">
     <aside class="banner">
-      <strong>Lab 16: Run Independent Code Review</strong>
+      <strong>Lab 16: Run an Independent Code Review</strong>
       <span>Student workshop guide</span>
     </aside>
     <main>
-<h1 id="lab-16-run-independent-code-review">Lab 16: Run Independent Code Review</h1>
-<p><strong>Module:</strong> Review</p>
-<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-15</p>
-<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
-<h2 id="outcome">Outcome</h2>
-<p>Use a review-oriented pass to find behavioral risk, missing checks, weak logs, and maintainability issues before merge.</p>
-<p>The same Codex run that implemented a change can summarize it, but independent review needs a different stance: look for defects first.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>By the end of this lab, you will be able to:</p>
-<ol>
-<li>Explain why self-review and independent review are different controls.</li>
-<li>Ask Codex for a code-review stance instead of a completion summary.</li>
-<li>Prioritize behavioral regressions, missing tests, weak logs, and accessibility issues.</li>
-<li>Require file and line references for findings when possible.</li>
-<li>Decide which findings block merge and which become follow-up risk.</li>
-<li>Preserve human ownership of the review decision.</li>
-</ol>
-<h2 id="key-concept">Key Concept</h2>
-<p>A review is not a compliment pass. It should lead with findings:</p>
-<div class="code-block"><pre><code class="language-text">behavioral defect -&gt; missing proof -&gt; operational risk
--&gt; maintainability concern -&gt; residual risk</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>If no high-impact issue exists, the reviewer should say that clearly and still name remaining test gaps or residual risk.</p>
-<h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
-<div class="code-block"><pre><code class="language-text">checkpoint/lab-15</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Confirm the skill exists:</p>
-<div class="code-block"><pre><code class="language-text">.agents/skills/code-reviewer/SKILL.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
-node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not inspect <code>checkpoint/lab-16</code> until you have completed the lab or chosen the recovery path.</p>
-<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
-<p>Review the customer service and UI workflow delivered in earlier labs.</p>
-<p>Create:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-16/review-contract.md
-docs/learner/lab-16/review-findings.md
-docs/learner/lab-16/review-decision.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Allowed scope:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-16/*
-sample-app/backend/src/main/java/com/codexenterprise/workshop/customer/*
-sample-app/backend/src/test/java/com/codexenterprise/workshop/customer/*
-sample-app/frontend/src/pages/CustomersPage.tsx
-sample-app/frontend/src/App.test.tsx</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not implement fixes until findings are triaged.</p>
-<h2 id="exercises">Exercises</h2>
-<h3 id="exercise-1-compare-summary-and-review">Exercise 1: Compare Summary And Review</h3>
-<p><strong>Goal:</strong> Experience the difference between an implementation summary and a findings-first code review.</p>
-<p><strong>Instructions:</strong> Use one Codex run for the completion summary and a fresh Codex run for independent review. Writing both artifacts from one run weakens the comparison.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Summarize the customer workflow implementation and say whether it is ready.
+<h1 id="lab-16-run-an-independent-code-review">Lab 16: Run an Independent Code Review</h1>
+<p>An implementation summary explains what changed. A code review tries to prove what may be wrong. Asking the implementation task whether its own work is ready often produces another summary shaped by the same assumptions.</p>
+<p>In this lab, a fresh Codex task will review the completed Customer workflow with a findings-first stance. You will triage the findings and retain the final decision.</p>
+<h2 id="exercise-1-establish-the-difference">Exercise 1: Establish the Difference</h2>
+<p>Ask the current Codex task:</p>
+<div class="code-block"><pre><code class="language-text">Summarize the completed Customer backend and UI work. Include the behavior delivered, files changed, and checks run. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Read the summary, then start a fresh Codex task in the same workspace. Prompt the reviewer:</p>
+<div class="code-block"><pre><code class="language-text">Use the Code Reviewer skill to review the Customer backend and UI.
 
-Write the result to docs/learner/lab-16/completion-summary.md. Do not edit source files.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Start a fresh Codex run so the reviewer approaches the change without relying on the implementing run's conclusions. Then ask:</p>
-<div class="code-block"><pre><code class="language-text">Use the Code Reviewer skill to review the customer workflow implementation.
+Prioritize behavioral defects, data correctness, regressions, missing tests, unsafe or weak logs, accessibility gaps, and maintainability risks. Present findings first, ordered by severity, with file and line references. Then list open questions, test gaps, and residual risk.
 
-Prioritize behavioral defects, regression risks, missing tests, weak logs, accessibility gaps, and maintainability concerns. Findings first, ordered by severity, with file and line references where possible. Then list open questions and residual risk.
-
-Write the review to docs/learner/lab-16/review-findings.md. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h3 id="exercise-2-build-the-review-contract">Exercise 2: Build The Review Contract</h3>
-<p><strong>Goal:</strong> Make the review scope and available proof explicit before accepting its findings.</p>
-<p><strong>Instructions:</strong> Ask the reviewing Codex run to document what it actually examined.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Create docs/learner/lab-16/review-contract.md. Record the scope reviewed, files inspected, commands run, expected behaviors, evidence available, evidence missing, and review stance. Distinguish evidence you inspected from evidence you merely expected to exist.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h3 id="exercise-3-triage-findings">Exercise 3: Triage Findings</h3>
-<p><strong>Goal:</strong> Convert reviewer advice into a developer-owned merge decision.</p>
-<p><strong>Instructions:</strong> Ask Codex to prepare recommendations, then make the disposition decisions yourself.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Create docs/learner/lab-16/review-decision.md from the review findings using this table:
-
-| Finding | Severity | Decision | Reason |
-|---|---|---|---|
-|  | high / medium / low | block / fix now / follow-up / accept |  |
-
-Recommend a decision for each finding but do not edit source files.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the decision table in the editor of your choice. Accept or revise every recommendation. Only block when a finding affects behavior, safety, data correctness, operational diagnosability, accessibility, or release confidence.</p>
-<h3 id="exercise-4-fix-a-blocking-finding">Exercise 4: Fix A Blocking Finding</h3>
-<p><strong>Goal:</strong> Correct one accepted blocker and add proof that would detect its return.</p>
-<p><strong>Instructions:</strong> Let Codex implement only the finding you selected.</p>
-<p>If a blocking finding exists, ask:</p>
-<div class="code-block"><pre><code class="language-text">Fix only the blocking review finding selected in docs/learner/lab-16/review-decision.md.
-
-Use the appropriate skill. Keep scope to the affected files. Add or update the focused test that would have caught it. Run focused checks, then backend/frontend regression as applicable. Stop with changed files, tests run, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>If no blocking finding exists, record why the change is acceptable.</p>
-<h3 id="exercise-5-ask-for-fresh-residual-risk">Exercise 5: Ask For Fresh Residual Risk</h3>
-<p><strong>Goal:</strong> Verify the accepted final diff without reopening the entire implementation.</p>
-<p><strong>Instructions:</strong> Use a fresh Codex run for the final review and have it write the result directly.</p>
-<p>Ask:</p>
-<div class="code-block"><pre><code class="language-text">Do not edit source files. Re-review only the final accepted diff and evidence. Confirm whether any high-impact issue remains and list test gaps or residual risk.
-
-Write the result to docs/learner/lab-16/final-review.md.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h2 id="expected-result">Expected Result</h2>
+Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Compare the two responses. A review that only restates the implementation has not adopted a review stance.</p>
+<h2 id="exercise-2-challenge-the-findings">Exercise 2: Challenge the Findings</h2>
+<p>For each finding, verify:</p>
 <ul>
-<li>completion summary and independent review feel different</li>
-<li>review findings are concrete and severity-ordered</li>
-<li>triage decisions are documented</li>
-<li>any fix is scoped to a finding</li>
-<li>tests are run after accepted fixes</li>
-<li>the developer makes the final review decision</li>
+<li>the cited code exists and supports the claim</li>
+<li>the user or operational impact is clear</li>
+<li>the severity matches the impact</li>
+<li>the recommended correction stays within scope</li>
+<li>a test could detect the defect where practical</li>
 </ul>
-<h2 id="evidence-to-keep">Evidence To Keep</h2>
+<p>Ask the reviewer to withdraw or revise unsupported findings. Do not accept volume as quality.</p>
+<h2 id="exercise-3-triage-before-fixing">Exercise 3: Triage Before Fixing</h2>
+<p>Classify each valid finding:</p>
 <ul>
-<li>completion summary</li>
-<li>review contract</li>
-<li>review findings</li>
-<li>triage decision</li>
-<li>final review</li>
-<li>test receipts</li>
+<li><strong>Block:</strong> behavior, data, security, accessibility, or operability makes the change unsafe</li>
+<li><strong>Fix now:</strong> correction is important and belongs in this work</li>
+<li><strong>Follow-up:</strong> valid but outside the approved scope or evidence</li>
+<li><strong>Accept:</strong> risk is understood and needs no change</li>
 </ul>
-<h2 id="skill-check">Skill Check</h2>
-<ol>
-<li>Why is a summary not a review?</li>
-<li>What makes a review finding actionable?</li>
-<li>Which findings should block merge?</li>
-<li>Why should a fix include a focused test when possible?</li>
-<li>What decision remains human-owned?</li>
-</ol>
-<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
-<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
-<tr><td>Asking &quot;does this look good?&quot;</td><td>Ask for review stance and findings first.</td></tr>
-<tr><td>Accepting broad style feedback as review quality</td><td>Prioritize behavior, tests, logs, and user impact.</td></tr>
-<tr><td>Fixing every suggestion</td><td>Triage by severity and risk.</td></tr>
-<tr><td>Letting the implementing task self-approve</td><td>Use a fresh review pass.</td></tr>
-<tr><td>Omitting residual risk</td><td>Record what remains unproved.</td></tr>
-</tbody></table>
-<h2 id="recovery-path">Recovery Path</h2>
-<p>If the review becomes a rewrite plan, stop and ask Codex to return to findings only.</p>
-<p>If fixes expand beyond the selected finding, pause and narrow the scope before continuing.</p>
-<p>Use <code>checkpoint/lab-16</code> only after you have attempted the lab and recorded why recovery is needed.</p>
-<h2 id="done-when">Done When</h2>
+<p>Record the decisions in <code>docs/learner/lab-16/review-decision.md</code>. Include the finding, decision, reason, and evidence required to close it.</p>
+<h2 id="exercise-4-correct-accepted-findings">Exercise 4: Correct Accepted Findings</h2>
+<p>For each accepted blocker or fix-now item, prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Fix only this accepted review finding from docs/learner/lab-16/review-decision.md: &lt;finding&gt;.
+
+Use the appropriate repository skill. Add or update a focused test that would catch the defect. Run the focused check and the relevant backend or frontend regression suite. Stop with changed files, observed results, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>After all accepted corrections, start another fresh Codex task:</p>
+<div class="code-block"><pre><code class="language-text">Use the Code Reviewer skill to review the final Customer workflow diff and current test results.
+
+Report only remaining findings, test gaps, and residual risk. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a new Codex task and use this prompt:</p>
+<div class="code-block"><pre><code class="language-text">Restore the completed Lab 16 state from completed-work/lab-16 into my workspace. Copy source and configuration files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, or database files. Run backend and frontend tests after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
-<li><input type="checkbox" disabled> independent review findings are recorded</li>
-<li><input type="checkbox" disabled> triage decisions are documented</li>
-<li><input type="checkbox" disabled> blocking findings are fixed or explicitly accepted</li>
-<li><input type="checkbox" disabled> final residual risk is recorded</li>
-<li><input type="checkbox" disabled> checks pass</li>
-<li><input type="checkbox" disabled> the workspace is ready for Lab 17</li>
+<li>a fresh task performs a findings-first review</li>
+<li>every accepted finding is grounded in current code or missing proof</li>
+<li>findings are explicitly triaged before edits begin</li>
+<li>corrected defects have focused regression tests</li>
+<li>the final review states remaining risk</li>
+<li>backend and frontend tests pass</li>
 </ul>
 
     </main>
@@ -200,8 +120,14 @@ document.addEventListener("click", async (event) => {
     document.execCommand("copy");
     temporary.remove();
   }
-  button.textContent = "Copied";
-  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
 });
   </script>
 </body>

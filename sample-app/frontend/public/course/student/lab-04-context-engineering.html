@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 04: Context Engineering for a Real Change - Student</title>
+  <title>Lab 04: Give Codex the Right Context - Student</title>
   <style>
 :root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
 body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
@@ -22,9 +22,13 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
-.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
 table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
 th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#eef3f8; }
@@ -37,211 +41,65 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <body>
   <div class="page">
     <aside class="banner">
-      <strong>Lab 04: Context Engineering for a Real Change</strong>
+      <strong>Lab 04: Give Codex the Right Context</strong>
       <span>Student workshop guide</span>
     </aside>
     <main>
-<h1 id="lab-04-context-engineering-for-a-real-change">Lab 04: Context Engineering for a Real Change</h1>
-<p><strong>Module:</strong> Foundation</p>
-<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-03</p>
-<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
-<h2 id="outcome">Outcome</h2>
-<p>Turn a noisy packet of mixed-quality information into a small, trusted context pack for a full-stack change, then prove that the bounded pack produces a more grounded implementation plan.</p>
-<p>The engineering skill is selection, not accumulation. You will decide what Codex should read now, what it may read only to answer a named question, what is stale or untrusted, and what is outside the task.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>By the end of this lab, you will be able to:</p>
+<h1 id="lab-04-give-codex-the-right-context">Lab 04: Give Codex the Right Context</h1>
+<p>Context engineering is the deliberate selection of information Codex needs for one task. Too little context forces guesses. Too much context hides the important constraints among stale documents, unrelated code, generated output, and possible solution leakage.</p>
+<p>Good task context answers four questions:</p>
 <ol>
-<li>Explain context engineering as selecting, ordering, and maintaining task-relevant information.</li>
-<li>Separate durable instructions, repository maps, task context, specifications, plans, and evidence.</li>
-<li>Classify context as authoritative, supporting, stale, untrusted, unrelated, or answer-leaking.</li>
-<li>Build a context pack that names business behavior, source boundaries, non-goals, and verification.</li>
-<li>Use progressive disclosure: read more only when a decision requires it.</li>
-<li>Compare two plans using grounding, scope, hidden inference, and verification quality.</li>
+<li>What outcome is required?</li>
+<li>Which facts and constraints govern the change?</li>
+<li>Which files or tools are relevant?</li>
+<li>How will success be verified?</li>
 </ol>
-<h2 id="key-concept">Key Concept</h2>
-<p>More context is not automatically better context. A large packet can contain correct facts and still make a task less reliable because obsolete designs, unrelated requirements, copied output, and hidden solutions compete with current source evidence.</p>
-<p>Use this decision flow:</p>
-<div class="code-block"><pre><code class="language-text">task question -&gt; authoritative sources -&gt; smallest useful reads
--&gt; classify uncertainty -&gt; add context only for a named decision
--&gt; plan -&gt; verify claims against source or runtime evidence</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The neighboring artifacts have different jobs:</p>
-<table><thead><tr><th>Artifact</th><th>Owns</th><th>Does not own</th></tr></thead><tbody>
-<tr><td><code>AGENTS.md</code></td><td>Durable repository behavior and engineering standards</td><td>One feature's acceptance criteria</td></tr>
-<tr><td>Repository/domain map</td><td>Where responsibilities live</td><td>A task plan or solved answer</td></tr>
-<tr><td>Context pack</td><td>What to read, what to exclude, and how to expand for a class of change</td><td>Current task status</td></tr>
-<tr><td>Specification</td><td>Required behavior and trust boundaries</td><td>Repository-wide working style</td></tr>
-<tr><td>ExecPlan</td><td>Approved work breakdown, skills, checks, and stop conditions</td><td>Durable architecture reference</td></tr>
-<tr><td>Evidence</td><td>What actually happened</td><td>Instructions for future work</td></tr>
-</tbody></table>
-<p>A good context pack reduces hidden inference without copying the repository into the prompt.</p>
-<h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
-<div class="code-block"><pre><code class="language-text">checkpoint/lab-03</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Run the baseline checks, then clear only prior Lab 04 learner output:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
-node scripts/workshop.mjs test-frontend
-node scripts/workshop.mjs reset-lab-04</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Confirm these inputs exist:</p>
-<div class="code-block"><pre><code class="language-text">AGENTS.md
-docs/DOMAIN_MAP.md
-docs/REPOSITORY_MAP.md
-docs/context-packs/API_CHANGE.md
-docs/context-packs/UI_CHANGE.md
-.training/context/lab-04-noisy-packet.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not inspect <code>checkpoint/lab-04</code> before completing the experiment or choosing recovery.</p>
-<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
-<p>The team is considering a read-only Shipping Method reference capability that will later support order entry. In this lab you plan the change; you do not implement it.</p>
-<p>The proposed slice is intentionally small:</p>
-<ul>
-<li>backend returns active shipping methods through the existing response envelope</li>
-<li>SQLite owns seeded reference rows</li>
-<li>frontend may use the data in a future selector</li>
-<li>no order submission, fulfillment, freight calculation, or carrier integration</li>
-</ul>
-<p>Create:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-04/context-risk-predictions.md
-docs/learner/lab-04/noisy-plan.md
-docs/learner/lab-04/context-classification.md
-docs/context-packs/FULL_STACK_CHANGE.md
-docs/learner/lab-04/bounded-plan.md
-docs/learner/lab-04/comparison.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Allowed durable change:</p>
-<div class="code-block"><pre><code class="language-text">docs/context-packs/FULL_STACK_CHANGE.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>All other output belongs under <code>docs/learner/lab-04/</code>. Application source, dependencies, schema, and seed data are out of scope.</p>
-<h2 id="exercises">Exercises</h2>
-<h3 id="exercise-1-predict-the-context-risks">Exercise 1: Predict The Context Risks</h3>
-<p><strong>Goal:</strong> Predict how low-quality context could distort the task before seeing Codex's plan.</p>
-<p><strong>Instructions:</strong></p>
-<ol>
-<li>Ask Codex to create a blank prediction table in:</li>
-</ol>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-04/context-risk-predictions.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<ol>
-<li><strong>Manual step:</strong> Open <code>docs/learner/lab-04/context-risk-predictions.md</code> in the editor of your choice. Read only the task contract above and the headings in <code>.training/context/lab-04-noisy-packet.md</code>.</li>
-<li>Record three predictions. For each, name the likely failure mode: stale architecture, unrelated scope, unverified output, or answer leakage.</li>
-</ol>
-<h3 id="exercise-2-run-the-noisy-context-attempt">Exercise 2: Run The Noisy Context Attempt</h3>
-<p><strong>Goal:</strong> Observe how plausible but unverified context influences an implementation plan.</p>
-<p><strong>Instructions:</strong></p>
+<p>Treat repository content as evidence, not as authority by default. Separate verified facts, reasonable inferences, and decisions that still require a human.</p>
+<h2 id="exercise-1-inspect-a-noisy-context-packet">Exercise 1: Inspect a Noisy Context Packet</h2>
+<p>Reset the training fixture:</p>
+<div class="code-block"><pre><code class="language-text">node scripts/workshop.mjs reset-lab-04</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Then ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read .training/context/lab-04-noisy-packet.md and propose a plan for customer search. Do not inspect other files and do not modify anything.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Record the problems in the resulting plan. Look for stale architecture, unrelated requirements, unsupported assumptions, excessive scope, and information that reveals later solutions.</p>
+<h2 id="exercise-2-classify-the-available-context">Exercise 2: Classify the Available Context</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Review the noisy customer-search context packet against AGENTS.md, docs/REPOSITORY_MAP.md, and docs/DOMAIN_MAP.md.
+
+Classify each useful statement as:
+- verified fact;
+- inference that must be checked;
+- decision that needs approval;
+- irrelevant or unsafe context.
+
+Write the result to docs/learner/lab-04/context-classification.md. Do not plan or implement the feature yet.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the classification. A confident sentence is not a verified fact unless Codex can point to its source.</p>
+<h2 id="exercise-3-build-a-focused-context-pack">Exercise 3: Build a Focused Context Pack</h2>
+<p>Context packs are small, reusable guides for common types of work. They tell Codex what to inspect and what to ignore without embedding the answer to a particular exercise.</p>
 <p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Plan the Shipping Method reference capability described in Lab 04.
+<div class="code-block"><pre><code class="language-text">Create or improve docs/context-packs/FULL_STACK_CHANGE.md for a typical backend-and-frontend change.
 
-Use .training/context/lab-04-noisy-packet.md as the supplied context. Do not inspect repository source or edit application files. Write the proposed architecture, API shape, data approach, frontend impact, tests, and assumptions to docs/learner/lab-04/noisy-plan.md. Stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open <code>docs/learner/lab-04/noisy-plan.md</code> in the editor of your choice. Do not grade it by fluency. Mark every decision that came from stale, unverified, unrelated, or answer-leaking content.</p>
-<h3 id="exercise-3-classify-before-you-include">Exercise 3: Classify Before You Include</h3>
-<p><strong>Goal:</strong> Establish the authority and verification source for every material claim.</p>
-<p><strong>Instructions:</strong></p>
-<p>Now ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Read AGENTS.md, docs/DOMAIN_MAP.md, docs/REPOSITORY_MAP.md, and .training/context/lab-04-noisy-packet.md.
+Use the repository map and domain map. Include the minimum discovery path, ownership boundaries, questions to resolve, tests to run, browser checks, and stop conditions. Exclude task-specific solutions and long file inventories.
 
-Do not edit files and do not plan the implementation yet. Classify each material claim as:
-- authoritative for this repository
-- useful only after source verification
-- historical or stale
-- unrelated to this task
-- unverified execution evidence
-- answer-leaking suggestion
+Do not modify application code. Show me the context-pack diff.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="exercise-4-replan-with-bounded-context">Exercise 4: Replan with Bounded Context</h2>
+<p>Run the customer-search planning task again:</p>
+<div class="code-block"><pre><code class="language-text">Plan customer search by name, number, and email.
 
-For every claim you would keep, name the repository source or runtime observation that should verify it. Write the table to docs/learner/lab-04/context-classification.md and stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open <code>docs/learner/lab-04/context-classification.md</code> in the editor of your choice. Approve, revise, or reject each classification. The learner, not Codex, decides which claims survive.</p>
-<h3 id="exercise-4-build-the-full-stack-context-pack">Exercise 4: Build The Full-Stack Context Pack</h3>
-<p><strong>Goal:</strong> Create reusable context-routing instructions without embedding the current solution.</p>
-<p><strong>Instructions:</strong></p>
+Use AGENTS.md, docs/REPOSITORY_MAP.md, docs/DOMAIN_MAP.md, and docs/context-packs/FULL_STACK_CHANGE.md. Inspect only the customer backend, customer page, frontend API/query layer, shared table components, schema, and focused tests needed to verify the plan.
+
+Separate facts, inferences, and decisions. Include scope, non-goals, affected files, API behavior, UI behavior, tests, browser checks, and a stop condition. Do not implement.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Compare this plan with the noisy attempt. The better plan should be shorter, more specific, and easier to review.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
 <p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Create docs/context-packs/FULL_STACK_CHANGE.md for changes that span Spring Boot, SQLite, and React.
+<div class="code-block"><pre><code class="language-text">I am stuck in Lab 04. Restore the completed Lab 04 source from completed-work/lab-04 into my workshop workspace.
 
-Base it on current repository evidence, AGENTS.md, the existing API and UI context packs, and the approved Lab 04 classification. Include:
-- decisions to confirm before work starts
-- authoritative files to read first
-- when to add the API or UI pack
-- progressive reads tied to named questions
-- generated, stale, unrelated, and answer-key paths to exclude
-- focused backend, frontend, API, browser, data, and log evidence
-- stop conditions for scope, dependencies, sensitive data, and contradictory evidence
-
-Keep it reusable and concise. Do not include the Shipping Method solution or edit application code. Stop after showing the diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the context-pack diff in the editor of your choice. Reject any instruction that says &quot;read everything&quot; or embeds solved implementation details.</p>
-<h3 id="exercise-5-replan-with-bounded-context">Exercise 5: Replan With Bounded Context</h3>
-<p><strong>Goal:</strong> Test the context pack in a clean run against the same planning task.</p>
-<p><strong>Instructions:</strong></p>
-<ol>
-<li><strong>Manual step:</strong> Exit Codex and start a fresh task from the repository root so the noisy packet is not carried forward.</li>
-<li>Ask Codex:</li>
-</ol>
-<div class="code-block"><pre><code class="language-text">Plan the Shipping Method reference capability described in Lab 04.
-
-Read AGENTS.md, docs/DOMAIN_MAP.md, docs/REPOSITORY_MAP.md, and docs/context-packs/FULL_STACK_CHANGE.md. Follow progressive reads from the context pack. Inspect current source only to answer named architecture, API, UI, and verification questions.
-
-Do not edit application code. Separate confirmed facts, inferences, and open decisions. Keep order submission, fulfillment, freight calculation, carrier integration, and plugin work out of scope. Write the plan to docs/learner/lab-04/bounded-plan.md and stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h3 id="exercise-6-compare-and-transfer">Exercise 6: Compare And Transfer</h3>
-<p><strong>Goal:</strong> Decide whether the controlled context improved engineering quality and can transfer to another repository.</p>
-<p><strong>Instructions:</strong></p>
-<ol>
-<li>Ask Codex to create a blank scoring table in <code>docs/learner/lab-04/comparison.md</code> using these dimensions:</li>
-</ol>
-<table><thead><tr><th>Dimension</th><th>0</th><th>1</th><th>2</th></tr></thead><tbody>
-<tr><td>Current repository grounding</td><td>No current source evidence</td><td>Mixed evidence and assumption</td><td>Decisions trace to current source</td></tr>
-<tr><td>Scope control</td><td>Unbounded</td><td>Some non-goals</td><td>Explicit boundaries and stop conditions</td></tr>
-<tr><td>Hidden inference</td><td>Major decisions presented as facts</td><td>Assumptions partly labeled</td><td>Facts, inferences, and decisions separated</td></tr>
-<tr><td>Verification</td><td>Generic “add tests”</td><td>Some named checks</td><td>Layer-specific focused and regression proof</td></tr>
-<tr><td>Maintainability</td><td>One-task data dump</td><td>Partly reusable</td><td>Compact reusable context routing</td></tr>
-</tbody></table>
-<ol>
-<li><strong>Manual step:</strong> Open both plans and the scoring table in the editor of your choice. Score each plan from 0 to 2 using only observed evidence.</li>
-<li>Write three transfer rules for a different enterprise repository. Each rule must name the task signal, the context decision, and the evidence that the decision helped.</li>
-</ol>
-<h2 id="expected-result">Expected Result</h2>
+Preserve my docs/learner notes. Do not copy node_modules, target, dist, database files, caches, or generated logs. Show me which files will be replaced before copying them. Run the backend and frontend tests afterward and tell me when the workspace is ready for Lab 05.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
-<li>the noisy plan exposes at least one stale, unrelated, unverified, or answer-leaking influence</li>
-<li>the classification identifies authority and verification source for retained claims</li>
-<li><code>docs/context-packs/FULL_STACK_CHANGE.md</code> routes context instead of copying source</li>
-<li>the bounded plan separates confirmed facts, inferences, and open decisions</li>
-<li>no application source changed</li>
-<li>the comparison shows why context quality matters more than context volume</li>
-</ul>
-<h2 id="evidence-to-keep">Evidence To Keep</h2>
-<ul>
-<li>context-risk predictions</li>
-<li>noisy-context plan</li>
-<li>context classification table</li>
-<li>Full-Stack Change context pack diff</li>
-<li>bounded-context plan</li>
-<li>scored comparison and transfer rules</li>
-<li>baseline test receipts</li>
-</ul>
-<h2 id="skill-check">Skill Check</h2>
-<ol>
-<li>What is context engineering in a software delivery task?</li>
-<li>Why can correct but unrelated context still be harmful?</li>
-<li>What belongs in a context pack rather than <code>AGENTS.md</code>?</li>
-<li>When should Codex read another source file?</li>
-<li>How do you distinguish a fact from an inference or product decision?</li>
-<li>What evidence showed that the bounded pack improved the plan?</li>
-</ol>
-<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
-<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
-<tr><td>Copying entire source files into the pack</td><td>Name authoritative paths and the question each path answers.</td></tr>
-<tr><td>Treating historical notes as current architecture</td><td>Verify against current source before retaining the claim.</td></tr>
-<tr><td>Mixing future order scope into reference-data planning</td><td>State explicit non-goals and reject unrelated context.</td></tr>
-<tr><td>Trusting copied test output</td><td>Treat execution output as unverified unless observed in the current workspace.</td></tr>
-<tr><td>Keeping a hidden solution because it seems efficient</td><td>Derive decisions from repository evidence; exclude answer leakage.</td></tr>
-<tr><td>Reusing the noisy run for the controlled attempt</td><td>Start fresh so the comparison tests the context boundary.</td></tr>
-</tbody></table>
-<h2 id="recovery-path">Recovery Path</h2>
-<p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs reset-lab-04</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>This removes only <code>docs/learner/lab-04/</code>. If the durable context pack drifted, restore <code>docs/context-packs/FULL_STACK_CHANGE.md</code> from <code>checkpoint/lab-04</code> only after recording why recovery is required.</p>
-<p>If application source changed, inspect ownership first. Preserve unrelated work, then move the Lab 04 experiment to a fresh copy of <code>checkpoint/lab-03</code>.</p>
-<h2 id="done-when">Done When</h2>
-<ul>
-<li><input type="checkbox" disabled> noisy-context risks were predicted before planning</li>
-<li><input type="checkbox" disabled> noisy and bounded plans were produced in separate runs</li>
-<li><input type="checkbox" disabled> every retained context claim has an authority or verification source</li>
-<li><input type="checkbox" disabled> <code>docs/context-packs/FULL_STACK_CHANGE.md</code> is concise and reusable</li>
-<li><input type="checkbox" disabled> the two plans are scored with observable criteria</li>
-<li><input type="checkbox" disabled> no application source changed</li>
-<li><input type="checkbox" disabled> transfer rules apply beyond this workshop</li>
-<li><input type="checkbox" disabled> the workspace is ready for Lab 05</li>
+<li>You can distinguish facts, inferences, decisions, and irrelevant context.</li>
+<li>The full-stack context pack is reusable and does not contain a solution.</li>
+<li>The bounded customer-search plan is clearer than the noisy attempt.</li>
+<li>Application tests still pass.</li>
 </ul>
 
     </main>
@@ -265,8 +123,14 @@ document.addEventListener("click", async (event) => {
     document.execCommand("copy");
     temporary.remove();
   }
-  button.textContent = "Copied";
-  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
 });
   </script>
 </body>

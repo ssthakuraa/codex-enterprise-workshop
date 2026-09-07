@@ -1,0 +1,48 @@
+{
+  "description": "Quiet Lab 05 hooks: concise context, sanitized local event records, and completed-work protection.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/hooks/record-event.mjs --mode quiet --context",
+            "commandWindows": "node scripts\\hooks\\record-event.mjs --mode quiet --context",
+            "timeout": 5,
+            "statusMessage": "Loading workshop guardrails",
+            "additionalContextLimit": 1000
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/hooks/protect-course-solutions.mjs",
+            "commandWindows": "node scripts\\hooks\\protect-course-solutions.mjs",
+            "timeout": 5,
+            "statusMessage": "Checking answer-key boundary"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/hooks/record-event.mjs --mode quiet",
+            "commandWindows": "node scripts\\hooks\\record-event.mjs --mode quiet",
+            "timeout": 5,
+            "statusMessage": "Recording sanitized hook event"
+          }
+        ]
+      }
+    ]
+  }
+}

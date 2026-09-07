@@ -333,11 +333,9 @@ button {
   cursor: default;
 }
 
-.customer-grid {
+.customer-form {
   display: grid;
-  grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
+  gap: 14px;
 }
 
 .panel {
@@ -428,6 +426,10 @@ button {
 }
 
 .primary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 40px;
   padding: 0 14px;
   border-radius: 6px;
@@ -470,6 +472,14 @@ button {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+.filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .filter-chip {
@@ -572,20 +582,45 @@ button {
 }
 
 .course-table {
-  min-width: 920px;
+  width: 100%;
+  min-width: 780px;
+  table-layout: fixed;
 }
 
-.course-table td {
-  vertical-align: top;
+.course-column-lab {
+  width: 20%;
+}
+
+.course-column-topics {
+  width: 25%;
+}
+
+.course-column-outcome {
+  width: 41%;
+}
+
+.course-column-guide {
+  width: 7%;
+}
+
+.course-column-recovery {
+  width: 7%;
+}
+
+.data-table.course-table th,
+.data-table.course-table td {
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.course-table td:first-child {
-  width: 270px;
+.data-table.course-table td {
+  vertical-align: top;
 }
 
 .course-table td:first-child strong,
-.course-table td:first-child span {
+.course-table td:first-child span,
+.course-topics strong,
+.course-topics span {
   display: block;
 }
 
@@ -595,25 +630,35 @@ button {
   line-height: 1.35;
 }
 
+.course-topics span {
+  margin-top: 4px;
+  color: #5c6a63;
+  line-height: 1.35;
+}
+
+.course-topics span:last-child {
+  font-size: 0.86rem;
+}
+
 .course-link,
 .checkpoint-pill {
   display: inline-flex;
+  justify-content: center;
   align-items: center;
-  gap: 7px;
-  min-height: 30px;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
   font-weight: 700;
 }
 
 .course-link {
+  background: #edf4fb;
   color: #1f5b9d;
 }
 
 .checkpoint-pill {
-  padding: 0 9px;
-  border-radius: 999px;
   background: #eef1ef;
   color: #47554f;
-  font-size: 0.86rem;
 }
 
 .course-note {
@@ -1030,7 +1075,6 @@ button {
     flex-direction: column;
   }
 
-  .customer-grid,
   .form-row,
   .dashboard-grid,
   .operations-grid {
@@ -1057,6 +1101,11 @@ button {
   }
 
   .inline-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .filter-toolbar {
     align-items: stretch;
     flex-direction: column;
   }

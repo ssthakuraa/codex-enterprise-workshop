@@ -1,0 +1,18 @@
+{
+  "name": "enterprise-delivery-workflow",
+  "version": "0.1.0",
+  "description": "Governed engineering skills for planning, implementation, verification, review, and release preparation with Codex.",
+  "author": {
+    "name": "Sanjay Thakur"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Enterprise Delivery Workflow",
+    "shortDescription": "Apply governed enterprise delivery workflows with Codex.",
+    "longDescription": "Enterprise Delivery Workflow packages reviewed skills for service and UI implementation, structured planning, testing, browser and JVM evidence, independent review, definition-of-done auditing, and pull request preparation.",
+    "developerName": "Sanjay Thakur",
+    "category": "Productivity",
+    "capabilities": ["Code", "Review"],
+    "defaultPrompt": "Plan and deliver this change using the applicable enterprise workflow skills, evidence gates, and human approval points."
+  }
+}

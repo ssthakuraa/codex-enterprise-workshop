@@ -56,7 +56,7 @@ For a development clone, the learner machine provides:
 
 - Git
 - Codex desktop app or CLI
-- Java 21 or newer
+- Java 17 or newer
 - Maven 3.9 or newer
 - Node.js 20 or newer
 

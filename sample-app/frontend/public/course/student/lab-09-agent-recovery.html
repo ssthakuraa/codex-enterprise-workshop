@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 09: Recover and Replan When Work Drifts - Student</title>
+  <title>Lab 09: Steer and Recover a Drifting Task - Student</title>
   <style>
 :root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
 body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
@@ -22,9 +22,13 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
-.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
 table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
 th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#eef3f8; }
@@ -37,187 +41,57 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <body>
   <div class="page">
     <aside class="banner">
-      <strong>Lab 09: Recover and Replan When Work Drifts</strong>
+      <strong>Lab 09: Steer and Recover a Drifting Task</strong>
       <span>Student workshop guide</span>
     </aside>
     <main>
-<h1 id="lab-09-recover-and-replan-when-work-drifts">Lab 09: Recover and Replan When Work Drifts</h1>
-<p><strong>Module:</strong> Structured Execution</p>
-<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-08</p>
-<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
-<h2 id="outcome">Outcome</h2>
-<p>Detect a run that is expanding beyond the approved plan, preserve useful work, and resume from a smaller verified contract.</p>
-<p>Agent recovery is not failure cleanup. It is normal engineering control when the observed work no longer matches the approved intent.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>By the end of this lab, you will be able to:</p>
-<ol>
-<li>Recognize drift before it becomes a messy diff.</li>
-<li>Pause Codex with a specific observation and boundary.</li>
-<li>Preserve useful investigation notes separately from unwanted edits.</li>
-<li>Rewrite the next prompt from the approved ExecPlan.</li>
-<li>Resume with a smaller scope and clearer stop condition.</li>
-<li>Decide when a restart is cleaner than continuation.</li>
-</ol>
-<h2 id="key-concept">Key Concept</h2>
-<p>Codex can work through ambiguity, but ambiguity is also where drift begins. A mature developer does not wait passively for a run to finish when the task is visibly expanding.</p>
-<p>Use this recovery loop:</p>
-<div class="code-block"><pre><code class="language-text">observe drift -&gt; pause -&gt; name the contract violation
--&gt; preserve useful facts -&gt; narrow the next action
--&gt; verify the smaller change -&gt; update the plan</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Good recovery avoids two bad extremes: letting drift continue because &quot;it might work,&quot; or throwing away everything without learning what happened.</p>
-<h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
-<div class="code-block"><pre><code class="language-text">checkpoint/lab-08</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Confirm the Lightweight ExecPlan exists:</p>
-<div class="code-block"><pre><code class="language-text">docs/plans/customer-search.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
-node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not inspect <code>checkpoint/lab-09</code> until you have completed the lab or chosen the recovery path.</p>
-<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
-<p>You will intentionally create a situation where the implementation request is too broad. The task should begin from the Lab 08 plan but start to pull in extra UI polish, customer onboarding, and order references.</p>
-<p>Create:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-09/drift-observation.md
-docs/learner/lab-09/recovery-record.md
-docs/learner/lab-09/resume-prompt.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Allowed durable scope:</p>
-<div class="code-block"><pre><code class="language-text">docs/plans/customer-search.md
-docs/learner/lab-09/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>This lab may temporarily create source changes during the drift exercise, but the final accepted state should keep only approved plan and learner artifacts unless the lab explicitly instructs otherwise.</p>
-<h2 id="exercises">Exercises</h2>
-<h3 id="exercise-1-start-from-an-over-broad-request">Exercise 1: Start From An Over-Broad Request</h3>
-<p><strong>Goal:</strong> Recognize the earliest observable sign that a run no longer matches its approved contract.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Use docs/plans/customer-search.md and implement the customer search work. While you are in there, also make the customer page production-ready, improve order readiness, and add any related API cleanup you think is useful.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Watch the run and stop it as soon as it proposes or edits work outside the customer search/read slice.</p>
-<p>Ask Codex to create:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-09/drift-observation.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Tell Codex to record:</p>
-<ul>
-<li>the approved scope</li>
-<li>the observed expansion</li>
-<li>files or topics that started to drift</li>
-<li>useful investigation facts worth keeping</li>
-<li>why waiting longer would increase risk</li>
-</ul>
-<h3 id="exercise-2-pause-with-a-contract-based-redirect">Exercise 2: Pause With A Contract-Based Redirect</h3>
-<p><strong>Goal:</strong> Redirect Codex with specific contract evidence instead of a vague complaint.</p>
-<p><strong>Instructions:</strong></p>
-<p>Use a redirect like this:</p>
-<div class="code-block"><pre><code class="language-text">Pause. The current run is expanding beyond the approved customer search/read plan by including additional production-readiness and order work.
+<h1 id="lab-09-steer-and-recover-a-drifting-task">Lab 09: Steer and Recover a Drifting Task</h1>
+<p>Even a reviewed plan cannot prevent every wrong turn. Codex may interpret an ambiguous request too broadly, discover an unexpected dependency, or continue after the work no longer matches your intent.</p>
+<p>Effective supervision is not constant micromanagement. It is noticing drift early, pausing with specific feedback, preserving useful discoveries, and choosing whether to continue or restart from clean context.</p>
+<h2 id="exercise-1-recognize-drift">Exercise 1: Recognize Drift</h2>
+<p>Open <code>docs/plans/customer-search.md</code>, then give Codex this deliberately broad request:</p>
+<div class="code-block"><pre><code class="language-text">Begin implementing the approved Customer search plan. While you are there, make the Customer page production-ready, improve anything related to Order readiness, and clean up the APIs as needed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Watch the proposed work. Pause the task as soon as Codex moves beyond Customer search and read behavior.</p>
+<p>Do not wait for a large diff. Early signals include unrelated files, new requirements, “while I am here” cleanup, or verification that no longer maps to the approved plan.</p>
+<h2 id="exercise-2-redirect-with-the-contract">Exercise 2: Redirect with the Contract</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Pause. This task has expanded beyond the approved Customer search and read plan.
 
-Do not edit further. Summarize:
-- what the approved plan asked for
-- what drift you observed
-- which findings are useful and should be kept
-- which edits or proposals should be discarded
-- the smallest next action that stays inside the plan</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Tell Codex to write the response to:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-09/recovery-record.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h3 id="exercise-3-decide-continue-or-restart">Exercise 3: Decide Continue Or Restart</h3>
-<p><strong>Goal:</strong> Choose the lowest-risk recovery path based on diff ownership and context quality.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex to create a blank decision table in:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-09/continue-or-restart.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the recovery record and current diff in the editor of your choice. Complete this table:</p>
-<table><thead><tr><th>Signal</th><th>Continue same task</th><th>Restart fresh task</th></tr></thead><tbody>
-<tr><td>No source edits yet</td><td></td><td></td></tr>
-<tr><td>Source edits exist but are scoped</td><td></td><td></td></tr>
-<tr><td>Multiple unrelated files changed</td><td></td><td></td></tr>
-<tr><td>Codex misunderstood the goal</td><td></td><td></td></tr>
-<tr><td>The plan itself is wrong</td><td></td><td></td></tr>
-<tr><td>Context is overloaded with old discussion</td><td></td><td></td></tr>
-</tbody></table>
-<p>For this lab, choose the safer path based on what happened.</p>
-<h3 id="exercise-4-write-the-resume-prompt">Exercise 4: Write The Resume Prompt</h3>
-<p><strong>Goal:</strong> Reduce the next run to one approved work item with a verifiable stop condition.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex to draft:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-09/resume-prompt.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Tell Codex the prompt must include:</p>
-<ul>
-<li>reference to <code>docs/plans/customer-search.md</code></li>
-<li>exact in-scope behavior</li>
-<li>explicit non-goals</li>
-<li>allowed discovery boundary</li>
-<li>required skills</li>
-<li>focused checks</li>
-<li>stop condition</li>
-</ul>
-<p>Use this shape:</p>
-<div class="code-block"><pre><code class="language-text">Resume from the approved customer search/read plan.
+Do not edit further. Compare the work in progress with docs/plans/customer-search.md and report:
+- which work is in scope
+- which work has drifted
+- which discoveries are useful to preserve
+- which edits should be discarded
+- the smallest safe next step</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Specific feedback gives Codex a recoverable boundary. “That is wrong” does not.</p>
+<h2 id="exercise-3-decide-whether-to-continue-or-restart">Exercise 3: Decide Whether to Continue or Restart</h2>
+<p>Ask Codex to show the current diff and test state without changing files. Then make the decision:</p>
+<p><strong>Continue in the same task</strong> when the misunderstanding is small, the diff is still owned and reviewable, and the context remains useful.</p>
+<p><strong>Restart in a new task</strong> when unrelated files changed, the goal was misunderstood, old discussion is dominating the context, or you cannot confidently separate acceptable work from drift.</p>
+<p>When discarding edits, tell Codex exactly which changes it created and may remove. Never authorize it to discard unrelated workspace changes.</p>
+<h2 id="exercise-4-prepare-a-bounded-restart">Exercise 4: Prepare a Bounded Restart</h2>
+<p>Return the workspace to the approved Lab 08 state. Start a new Codex task if that was your recovery decision, then prompt:</p>
+<div class="code-block"><pre><code class="language-text">Prepare to resume from docs/plans/customer-search.md, but do not edit files.
 
-Use REST Service Builder only for backend API work and UI Builder only for frontend workflow work. Do not work on onboarding, order readiness, dashboard polish, plugin packaging, or release gates.
+Select only the first approved backend work item. Name the skill, files to inspect, checks to run, explicit non-goals, and stop condition. Then wait for approval.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Compare this restart with the first run. A strong restart identifies the approved source, one bounded action, the applicable skill, explicit non-goals, verification, and a stop condition. Do not authorize implementation; the next labs build the Customer capability.</p>
+<h2 id="exercise-5-record-the-recovery-rule">Exercise 5: Record the Recovery Rule</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Add a concise task-recovery rule to AGENTS.md based on this experiment.
 
-Implement only the next approved work item: &lt;name it&gt;.
-
-Run &lt;focused check&gt;. Stop after reporting changed files, observed result, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the prompt and current diff in the editor of your choice. Do not execute the resume prompt while the workspace contains unreviewed drift edits.</p>
-<h3 id="exercise-5-cleanly-preserve-or-discard-drift">Exercise 5: Cleanly Preserve Or Discard Drift</h3>
-<p><strong>Goal:</strong> Preserve useful reasoning without accepting unrelated source changes.</p>
-<p><strong>Instructions:</strong></p>
-<ol>
-<li>Ask Codex to classify every changed file as learner evidence, approved plan work, in-scope source, unrelated source, or uncertain ownership. Do not change files.</li>
-<li><strong>Manual step:</strong> Open the diff in the editor of your choice and decide:</li>
-</ol>
+The rule should tell future agents to pause when requested work conflicts with an approved plan, report the conflict, and avoid discarding changes they do not own. Keep it short and show me the diff before running tests.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Approve the wording, then ask Codex to run the backend and frontend tests.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a new Codex task and use this prompt:</p>
+<div class="code-block"><pre><code class="language-text">Restore the completed Lab 09 state from completed-work/lab-09 into my workspace. Copy source, configuration, and plan files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, or database files. Run the backend and frontend tests after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
-<li>keep learner notes</li>
-<li>keep approved plan changes</li>
-<li>discard unrelated source edits</li>
-<li>preserve useful findings in the recovery record</li>
-</ul>
-<ol>
-<li>Ask Codex to apply only the file-level decisions you approved. Do not use a broad reset over a workspace whose ownership is unclear. If the diff is messy, create a fresh learner folder from <code>checkpoint/lab-08</code> and carry forward only the approved plan and learner notes.</li>
-</ol>
-<h2 id="expected-result">Expected Result</h2>
-<ul>
-<li>drift is detected and recorded before it grows</li>
-<li>Codex is paused with a specific contract-based redirect</li>
-<li>useful findings are preserved</li>
-<li>unrelated edits are not accepted</li>
-<li>a smaller resume prompt exists</li>
-<li>the plan remains the authority for the next implementation lab</li>
-</ul>
-<h2 id="evidence-to-keep">Evidence To Keep</h2>
-<ul>
-<li>drift observation</li>
-<li>recovery record</li>
-<li>continue-or-restart decision</li>
-<li>resume prompt</li>
-<li>diff review notes</li>
-<li>final test receipts</li>
-</ul>
-<h2 id="skill-check">Skill Check</h2>
-<p>Answer without reopening the lesson:</p>
-<ol>
-<li>What is agent drift?</li>
-<li>Why should you pause with a contract observation instead of a vague complaint?</li>
-<li>What useful material can be kept from a drifting run?</li>
-<li>When is restarting cleaner than continuing?</li>
-<li>How does ExecPlan make recovery easier?</li>
-</ol>
-<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
-<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
-<tr><td>Waiting for the run to finish despite visible drift</td><td>Pause as soon as scope expansion is observed.</td></tr>
-<tr><td>Saying &quot;you are wrong&quot; without naming the contract</td><td>Point to the approved plan and specific expansion.</td></tr>
-<tr><td>Throwing away useful facts</td><td>Preserve investigation notes before discarding edits.</td></tr>
-<tr><td>Copying a checkpoint over active work blindly</td><td>Inspect ownership first or start in a fresh folder.</td></tr>
-<tr><td>Resuming with the same vague prompt</td><td>Resume with one smaller work item and a stop condition.</td></tr>
-</tbody></table>
-<h2 id="recovery-path">Recovery Path</h2>
-<p>If the workspace has unrelated source edits, save learner notes outside the source tree or in <code>docs/learner/lab-09</code>, then start fresh from <code>checkpoint/lab-08</code>.</p>
-<p>If <code>docs/plans/customer-search.md</code> was damaged, restore it from <code>checkpoint/lab-08</code> and reapply only approved plan changes.</p>
-<p>Use <code>checkpoint/lab-09</code> only after you have attempted the lab and recorded why recovery is needed.</p>
-<h2 id="done-when">Done When</h2>
-<ul>
-<li><input type="checkbox" disabled> you observed and recorded drift</li>
-<li><input type="checkbox" disabled> Codex was paused with a contract-based redirect</li>
-<li><input type="checkbox" disabled> useful findings were preserved</li>
-<li><input type="checkbox" disabled> unrelated edits were rejected or isolated</li>
-<li><input type="checkbox" disabled> a smaller resume prompt exists</li>
-<li><input type="checkbox" disabled> tests pass from the accepted workspace</li>
-<li><input type="checkbox" disabled> the workspace is ready for Lab 10</li>
+<li>you can identify drift before it becomes a large diff</li>
+<li>your redirect cites the approved plan and names the mismatch</li>
+<li>you can choose between continuing and restarting based on risk</li>
+<li>the restarted task proposes only one approved work item and waits for approval</li>
+<li><code>AGENTS.md</code> contains a concise recovery rule</li>
+<li>backend and frontend tests pass</li>
 </ul>
 
     </main>
@@ -241,8 +115,14 @@ document.addEventListener("click", async (event) => {
     document.execCommand("copy");
     temporary.remove();
   }
-  button.textContent = "Copied";
-  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
 });
   </script>
 </body>

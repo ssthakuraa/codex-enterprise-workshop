@@ -28,4 +28,4 @@ utility to discover its implementation early.
 
 Reset commands remove only their named lab's generated fixture or learner state.
 They are not broad workspace rollback commands. Review uncertain source changes
-before recovering from a checkpoint branch.
+before restoring files from a `completed-work` recovery folder.

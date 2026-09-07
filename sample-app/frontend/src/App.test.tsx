@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 
@@ -75,19 +76,18 @@ afterEach(() => {
 
 describe("App", () => {
   it("renders catalog data from the API envelope", async () => {
+    const user = userEvent.setup();
     renderApp();
 
-    fireEvent.click(screen.getByRole("button", { name: "Catalog" }));
+    await user.click(screen.getByRole("button", { name: "Catalog" }));
     expect(screen.getByRole("heading", { name: "Items and Price Lists" })).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText("Arabica Coffee Beans")).toBeInTheDocument();
+      expect(screen.getAllByText("Arabica Coffee Beans")).toHaveLength(2);
     });
 
-    expect(await screen.findByText("$18.99")).toBeInTheDocument();
     expect(await screen.findByText("Standard US Price List (USD)")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Check effective price for SKU-COFFEE-001" }));
+    await user.click(screen.getByRole("button", { name: "Check effective price for SKU-COFFEE-001" }));
     expect(await screen.findByText("Effective Price")).toBeInTheDocument();
     expect(await screen.findAllByText("$18.99")).toHaveLength(2);
   });

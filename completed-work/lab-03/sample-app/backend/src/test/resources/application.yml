@@ -1,0 +1,14 @@
+spring:
+  main:
+    banner-mode: off
+  datasource:
+    url: jdbc:sqlite:file:workshop.db?cache=shared
+    driver-class-name: org.sqlite.JDBC
+  sql:
+    init:
+      mode: always
+
+logging:
+  level:
+    root: warn
+    org.springframework.test.context.support.AnnotationConfigContextLoaderUtils: error

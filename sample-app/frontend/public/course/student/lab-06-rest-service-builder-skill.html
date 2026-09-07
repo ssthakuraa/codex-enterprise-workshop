@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 06: Build the REST Service Builder Skill - Student</title>
+  <title>Lab 06: Build a REST Service Builder Skill - Student</title>
   <style>
 :root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
 body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
@@ -22,9 +22,13 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
-.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
 table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
 th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#eef3f8; }
@@ -37,159 +41,59 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <body>
   <div class="page">
     <aside class="banner">
-      <strong>Lab 06: Build the REST Service Builder Skill</strong>
+      <strong>Lab 06: Build a REST Service Builder Skill</strong>
       <span>Student workshop guide</span>
     </aside>
     <main>
-<h1 id="lab-06-build-the-rest-service-builder-skill">Lab 06: Build the REST Service Builder Skill</h1>
-<p><strong>Module:</strong> Reusable Skills</p>
-<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-05</p>
-<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
-<h2 id="outcome">Outcome</h2>
-<p>Extract the service, repository, validation, logging, and focused-test pattern into a REST Service Builder skill that Codex can reuse.</p>
-<p>This is the first lab where you build a skill. You are not teaching Codex Java from scratch. You are packaging this repository's engineering pattern so future service work starts with the right boundaries.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>By the end of this lab, you will be able to:</p>
-<ol>
-<li>Explain when a repeated workflow should become a skill.</li>
-<li>Distinguish AGENTS.md standards from a task-specific skill.</li>
-<li>Write a skill description that routes only the right work.</li>
-<li>Capture the Spring Boot service pattern without embedding solved code.</li>
-<li>Include validation, idempotency, logging, tests, and stop conditions.</li>
-<li>Test the skill against a planning request before using it to implement a feature.</li>
-</ol>
-<h2 id="key-concept">Key Concept</h2>
-<p>AGENTS.md says how this repository generally expects Codex to behave. A skill says how to perform a recurring kind of work.</p>
-<p>A repository skill lives under <code>.agents/skills/&lt;skill-name&gt;/SKILL.md</code>. The file starts with <code>name</code> and <code>description</code> metadata. Codex initially sees that compact metadata and loads the complete instructions when the skill is selected. The description therefore acts as a routing contract: it must say when the skill applies and be narrow enough to avoid accidental use.</p>
-<p>A skill can be invoked explicitly or selected when the task matches its description. Repository skills are the authoring surface in this lab; plugin packaging for wider distribution comes later.</p>
-<p>For enterprise service delivery, the recurring pattern is not &quot;create a controller.&quot; The real pattern is:</p>
-<div class="code-block"><pre><code class="language-text">contract -&gt; DTOs -&gt; controller boundary -&gt; service ownership
--&gt; repository/persistence -&gt; transaction/idempotency -&gt; logs
--&gt; focused tests -&gt; regression check -&gt; final evidence</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The skill should carry the whole workflow without forcing every future prompt to restate it. The task prompt still owns feature-specific behavior, scope, non-goals, and acceptance evidence.</p>
-<h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
-<div class="code-block"><pre><code class="language-text">checkpoint/lab-05</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not inspect <code>checkpoint/lab-06</code> until you have completed the lab or chosen the recovery path.</p>
-<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
-<p>Upcoming labs will add customer and order services. If every developer writes a giant prompt for controller, service, repository, DTOs, logging, tests, and idempotency, quality will depend on memory.</p>
-<p>Create:</p>
-<div class="code-block"><pre><code class="language-text">.agents/skills/rest-service-builder/SKILL.md
-docs/learner/lab-06/skill-design.md
-docs/learner/lab-06/skill-test.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Allowed scope:</p>
-<div class="code-block"><pre><code class="language-text">.agents/skills/rest-service-builder/SKILL.md
-docs/learner/lab-06/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not implement the customer service in this lab. That comes later, after the skill exists.</p>
-<h2 id="exercises">Exercises</h2>
-<h3 id="exercise-1-find-the-existing-service-pattern">Exercise 1: Find the Existing Service Pattern</h3>
-<p><strong>Goal:</strong> Derive the reusable service workflow from current repository evidence.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Read AGENTS.md and docs/REPOSITORY_MAP.md. Inspect the existing backend catalog package just enough to identify this repository's REST service pattern.
+<h1 id="lab-06-build-a-rest-service-builder-skill">Lab 06: Build a REST Service Builder Skill</h1>
+<p>In Labs 01–05, you improved individual Codex tasks with project instructions, focused context, planning, and hooks. Now you will capture a repeatable engineering workflow as a Codex skill.</p>
+<p>A skill is appropriate when the same kind of work recurs and good execution depends on more than a short project rule. <code>AGENTS.md</code> states standards that apply broadly. A skill teaches Codex how to perform a specific class of work when that capability is needed.</p>
+<p>In this lab, you will derive a REST service workflow from the working Catalog implementation. You will not build the Customer service yet. First establish and test the method, then use it on new work.</p>
+<h2 id="exercise-1-discover-the-existing-pattern">Exercise 1: Discover the Existing Pattern</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read AGENTS.md and docs/REPOSITORY_MAP.md. Inspect the Catalog backend only far enough to understand how this repository implements a REST feature.
 
-Do not edit application files. Write the controller, service, repository, DTO/record, SQL, test, logging, and verification conventions to docs/learner/lab-06/service-pattern-notes.md. Distinguish confirmed conventions from inference and stop.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h3 id="exercise-2-decide-whether-this-should-be-a-skill">Exercise 2: Decide Whether This Should Be a Skill</h3>
-<p><strong>Goal:</strong> Decide whether the workflow is reusable enough to justify a skill.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex to create a blank decision table in:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-06/skill-design.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the file in the editor of your choice and answer:</p>
-<table><thead><tr><th>Question</th><th>Decision</th></tr></thead><tbody>
-<tr><td>What repeated problem does this skill solve?</td><td></td></tr>
-<tr><td>Why is a skill better than adding more AGENTS.md text?</td><td></td></tr>
-<tr><td>What should remain in the task prompt?</td><td></td></tr>
-<tr><td>What must the skill never assume?</td><td></td></tr>
-<tr><td>How will we test whether the skill helps?</td><td></td></tr>
-</tbody></table>
-<h3 id="exercise-3-create-the-skill">Exercise 3: Create the Skill</h3>
-<p><strong>Goal:</strong> Encode the repeatable workflow without embedding feature-specific answers.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Create a repository skill named rest-service-builder.
+Identify the responsibilities of the controller, service, repository, request and response models, validation, SQL, logging, error handling, and tests. Distinguish confirmed conventions from your inferences.
 
-Use the existing catalog backend pattern and the skill design notes. The skill should guide Codex through Spring Boot controller, service, repository, DTO, validation, idempotency, transaction, logging, focused tests, regression checks, and final evidence.
+Do not change application code. Summarize the reusable pattern and point to the files that support each conclusion.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the response. Codex should describe this repository, not a generic Spring Boot architecture.</p>
+<h2 id="exercise-2-decide-what-belongs-in-the-skill">Exercise 2: Decide What Belongs in the Skill</h2>
+<p>Ask Codex to propose the skill before creating it:</p>
+<div class="code-block"><pre><code class="language-text">Based on the Catalog service pattern, propose a REST Service Builder skill for this repository.
 
-Keep it reusable. Do not include solved customer or order code. Do not add placeholder files. Stop after creating .agents/skills/rest-service-builder/SKILL.md.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open <code>.agents/skills/rest-service-builder/SKILL.md</code> in the editor of your choice. A strong skill:</p>
-<ul>
-<li>has a discriminating description</li>
-<li>names when to use it</li>
-<li>explains service boundaries</li>
-<li>includes logging and test expectations</li>
-<li>stops before schema, dependency, or API expansion without approval</li>
-<li>avoids generic advice such as &quot;write clean code&quot;</li>
-</ul>
-<h3 id="exercise-4-forward-test-the-skill">Exercise 4: Forward-Test the Skill</h3>
-<p><strong>Goal:</strong> Test whether the skill produces a complete plan before trusting it during implementation.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Use the rest-service-builder skill to plan, but not implement, a future customer onboarding API.
+Explain when the skill should be used, which decisions it should guide, which project rules should remain in AGENTS.md, which feature requirements must remain in the task prompt, and where the skill must stop and ask for approval.
 
-Write the intended controller, service, repository, DTO, validation, idempotency, logging, tests, verification commands, and decisions that still require human approval to docs/learner/lab-06/skill-test.md. Do not edit application code. Stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>If the plan omits logging, tests, idempotency, or stop conditions, revise the skill and rerun the planning request.</p>
-<h3 id="exercise-5-compare-prompt-memory-and-skill-memory">Exercise 5: Compare Prompt Memory and Skill Memory</h3>
-<p><strong>Goal:</strong> Explain what the skill makes reusable and what must remain task-specific.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex to create a blank comparison table in:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-06/skill-comparison.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the file in the editor of your choice and compare:</p>
-<table><thead><tr><th>Dimension</th><th>One-time prompt</th><th>REST Service Builder skill</th></tr></thead><tbody>
-<tr><td>Reuse across tasks</td><td></td><td></td></tr>
-<tr><td>Risk of forgotten standards</td><td></td><td></td></tr>
-<tr><td>Ease of review</td><td></td><td></td></tr>
-<tr><td>Team ownership</td><td></td><td></td></tr>
-<tr><td>Risk of overfitting</td><td></td><td></td></tr>
-</tbody></table>
-<h2 id="expected-result">Expected Result</h2>
+Do not create or edit files yet.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Reject generic advice such as “write clean code.” Keep instructions that change how Codex discovers, implements, or verifies a service in this repository.</p>
+<h2 id="exercise-3-create-the-skill">Exercise 3: Create the Skill</h2>
+<p>After you approve the proposal, prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Create .agents/skills/rest-service-builder/SKILL.md from the approved proposal and the observed Catalog pattern.
+
+Give the skill valid YAML frontmatter with a concise, discriminating description. Its workflow must cover API contract discovery, controller/service/repository boundaries, DTOs, validation, transactions, idempotency when required, structured logging, focused tests, regression checks, and final verification.
+
+Keep the skill reusable. Do not include completed Customer or Order code. Do not create supporting files unless they are necessary. Validate the skill when finished and show me the result.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Open <code>.agents/skills/rest-service-builder/SKILL.md</code> in your editor. Confirm that it teaches engineering decisions without hard-coding the answer to a future lab.</p>
+<h2 id="exercise-4-test-the-skill-before-using-it">Exercise 4: Test the Skill Before Using It</h2>
+<p>Forward-testing asks a skill to handle a realistic future request without allowing implementation. It exposes missing guidance while changes are still cheap.</p>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Use the REST Service Builder skill to plan, but not implement, a Customer onboarding API.
+
+The API must validate required fields, reject duplicate email addresses, support an idempotency key, write useful logs without exposing customer data, and preserve the existing Catalog behavior.
+
+Show the proposed API contract, affected layers, important decisions, focused tests, regression checks, and approval points. Do not edit application code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>If the plan omits validation, idempotency, safe logging, tests, or stop conditions, improve the skill and repeat the same test.</p>
+<p>Finally, prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Validate all repository skills and run the backend tests. Fix only problems caused by this lab, then summarize the checks you observed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a new Codex task and use this prompt:</p>
+<div class="code-block"><pre><code class="language-text">Restore the completed Lab 06 state from completed-work/lab-06 into my workspace. Copy source and configuration files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, or database files. Run the skill validation and backend tests after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
-<li><code>.agents/skills/rest-service-builder/SKILL.md</code> exists</li>
-<li>the skill focuses on a reusable Spring Boot service workflow</li>
-<li>it includes validation, idempotency, logging, tests, verification, and stop conditions</li>
-<li>it does not contain solved feature code</li>
-<li>the forward-test shows a stronger service plan than a generic prompt</li>
-<li>backend tests still pass</li>
-</ul>
-<h2 id="evidence-to-keep">Evidence To Keep</h2>
-<ul>
-<li>service pattern notes</li>
-<li>skill design table</li>
-<li>skill file diff</li>
-<li>forward-test result</li>
-<li>comparison table</li>
-<li>backend test receipt</li>
-</ul>
-<h2 id="skill-check">Skill Check</h2>
-<p>Answer without reopening the lesson:</p>
-<ol>
-<li>Why is REST Service Builder a skill and not just AGENTS.md text?</li>
-<li>What belongs in the task prompt even when the skill exists?</li>
-<li>Which service concerns must the skill always remind Codex to handle?</li>
-<li>How do you prevent a skill from becoming a solved answer?</li>
-<li>What evidence shows that the skill improved future work?</li>
-</ol>
-<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
-<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
-<tr><td>Naming the skill after one feature</td><td>Name the recurring work pattern: REST Service Builder.</td></tr>
-<tr><td>Embedding customer solution code</td><td>Keep the skill procedural and reusable.</td></tr>
-<tr><td>Omitting logging or idempotency</td><td>Treat operational behavior as part of service delivery.</td></tr>
-<tr><td>Making the description too broad</td><td>Route only Spring Boot REST service work to this skill.</td></tr>
-<tr><td>Skipping forward-testing</td><td>Test the skill against a planning request before relying on it.</td></tr>
-</tbody></table>
-<h2 id="recovery-path">Recovery Path</h2>
-<p>If the skill becomes too specific, delete the solved-code sections and return to the service pattern notes.</p>
-<p>If the workspace drifts into customer implementation, stop. Keep only <code>.agents/skills/rest-service-builder/SKILL.md</code> and learner notes, then restart from <code>checkpoint/lab-05</code>.</p>
-<p>Use <code>checkpoint/lab-06</code> only after you have attempted the lab and recorded why recovery is needed.</p>
-<h2 id="done-when">Done When</h2>
-<ul>
-<li><input type="checkbox" disabled> you can explain why this workflow deserves a skill</li>
-<li><input type="checkbox" disabled> <code>.agents/skills/rest-service-builder/SKILL.md</code> exists</li>
-<li><input type="checkbox" disabled> the skill includes service boundaries, logging, idempotency, tests, and stop conditions</li>
-<li><input type="checkbox" disabled> the skill was forward-tested without implementing the feature</li>
-<li><input type="checkbox" disabled> backend tests pass</li>
-<li><input type="checkbox" disabled> the workspace is ready for Lab 07</li>
+<li>the skill is grounded in the repository’s working service pattern</li>
+<li>its description makes clear when Codex should use it</li>
+<li>the workflow covers implementation and verification without embedding solved feature code</li>
+<li>a forward-test produces a credible Customer API plan</li>
+<li>skill validation and backend tests pass</li>
 </ul>
 
     </main>
@@ -213,8 +117,14 @@ document.addEventListener("click", async (event) => {
     document.execCommand("copy");
     temporary.remove();
   }
-  button.textContent = "Copied";
-  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
 });
   </script>
 </body>

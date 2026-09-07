@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 19: Specify and Evaluate Order Entry - Student</title>
+  <title>Lab 19: Specify Submit Order and Its Evals - Student</title>
   <style>
 :root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
 body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
@@ -22,9 +22,13 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
-.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
 table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
 th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#eef3f8; }
@@ -37,160 +41,70 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <body>
   <div class="page">
     <aside class="banner">
-      <strong>Lab 19: Specify and Evaluate Order Entry</strong>
+      <strong>Lab 19: Specify Submit Order and Its Evals</strong>
       <span>Student workshop guide</span>
     </aside>
     <main>
-<h1 id="lab-19-specify-and-evaluate-order-entry">Lab 19: Specify and Evaluate Order Entry</h1>
-<p><strong>Module:</strong> Release Readiness</p>
-<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-18</p>
-<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
-<h2 id="outcome">Outcome</h2>
-<p>Turn submit-order from a feature idea into an executable release contract: business rules, trust boundaries, negative cases, API shape, data model, and eval fixtures.</p>
-<p>This lab is intentionally before implementation. The engineering habit is to make risk inspectable before Codex starts writing code.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>By the end of this lab, you will be able to:</p>
-<ol>
-<li>Convert an ambiguous feature request into acceptance criteria another engineer can test.</li>
-<li>Separate client-owned input from server-owned decisions such as price and totals.</li>
-<li>Define order header and order line behavior without designing a full ERP.</li>
-<li>Add negative cases for validation, pricing, duplicate submit, and unavailable items.</li>
-<li>Create eval fixtures that Codex can use to judge implementation output later.</li>
-<li>Stop implementation until the release contract is reviewable.</li>
-</ol>
-<h2 id="key-concept">Key Concept</h2>
-<p>An enterprise feature should not begin as &quot;build order entry.&quot; It should begin as a contract:</p>
-<div class="code-block"><pre><code class="language-text">business rule -&gt; trust boundary -&gt; observable behavior
--&gt; negative case -&gt; eval fixture -&gt; implementation constraint</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The eval is not only a test file. It is a shared definition of what correct means before the code exists.</p>
-<h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
-<div class="code-block"><pre><code class="language-text">checkpoint/lab-18</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
-node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not inspect <code>checkpoint/lab-19</code> until you have completed the lab or chosen the recovery path.</p>
-<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
-<p>Specify a submit-order workflow using the existing catalog, price list, and customer capabilities.</p>
-<p>Create:</p>
-<div class="code-block"><pre><code class="language-text">docs/specs/submit-order.md
-docs/learner/lab-19/eval-fixtures.md
-docs/learner/lab-19/spec-review.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Allowed scope:</p>
-<div class="code-block"><pre><code class="language-text">docs/specs/*
-docs/learner/lab-19/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not edit backend or frontend source in this lab.</p>
-<h2 id="exercises">Exercises</h2>
-<h3 id="exercise-1-compare-feature-request-and-release-contract">Exercise 1: Compare Feature Request And Release Contract</h3>
-<p><strong>Goal:</strong> Show how much ambiguity remains when Codex receives only a feature request.</p>
-<p><strong>Instructions:</strong> Ask Codex to preserve the baseline and the stronger contract as separate artifacts. Do not allow implementation to begin.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">For the existing workshop app, sketch what &quot;build submit order&quot; might mean. Keep it brief, list every assumption, and write the result to docs/learner/lab-19/feature-request-baseline.md. Do not edit application source.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Then ask:</p>
-<div class="code-block"><pre><code class="language-text">Turn &quot;build submit order&quot; into an executable release contract and write it to docs/specs/submit-order.md.
+<h1 id="lab-19-specify-submit-order-and-its-evals">Lab 19: Specify Submit Order and Its Evals</h1>
+<p>“Build order entry” is enough to start a conversation, but not enough to authorize implementation. It leaves pricing, transactions, duplicate submissions, errors, and release proof to inference.</p>
+<p>In this lab, you will turn that request into an executable specification: observable behavior, trust boundaries, negative cases, and eval fixtures defined before code exists.</p>
+<h2 id="exercise-1-expose-the-ambiguity">Exercise 1: Expose the Ambiguity</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Without inspecting the repository, describe what “build submit order” might require. Keep it brief and list every assumption. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Then ask Codex to inspect the existing Catalog, pricing, and Customer capabilities. Compare the repository facts with its assumptions.</p>
+<h2 id="exercise-2-write-the-release-contract">Exercise 2: Write the Release Contract</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Create docs/specs/submit-order.md as an executable specification for Submit Order.
 
-Use the existing catalog, price list, and customer capabilities. Include order header fields, order line fields, server-owned pricing rules, validation rules, transaction behavior, duplicate-submit behavior, error mapping, audit/log expectations, API contract, UI obligations, negative cases, and evidence required before release. Mark unresolved decisions as open questions rather than inventing requirements. Do not edit application source.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open both artifacts in the editor of your choice. Highlight assumptions that disappeared without becoming explicit decisions in the release contract.</p>
-<h3 id="exercise-2-define-trust-boundaries">Exercise 2: Define Trust Boundaries</h3>
-<p><strong>Goal:</strong> Prevent the client from controlling price, totals, status, or audit data.</p>
-<p><strong>Instructions:</strong> Ask Codex to add a concrete trust-boundary section to the specification.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Add a Trust Boundaries section to docs/specs/submit-order.md. Incorporate and explain these decisions:
+Use the existing Catalog, price-list, Customer, and application patterns. Cover the API request and response, order header and lines, validation, atomic persistence, idempotency by client request ID, error mapping, safe logs and audit fields, UI obligations, and evidence required before release.
 
-- UI may send item, quantity, customer, requested date, and client request id
-- backend calculates unit price, line total, order total, status, and audit fields
-- backend rejects stale or missing price list coverage
-- backend treats duplicate client request id as idempotent retry
-- logs must include order id or request id, not sensitive customer details
+Keep payment, tax, discounts, inventory allocation, shipping, fulfillment, and approval workflows out of scope. Mark unresolved business decisions as open questions instead of inventing answers. Do not edit application source.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Open the specification in your editor. Every requirement should describe behavior another engineer can test.</p>
+<h2 id="exercise-3-protect-the-trust-boundaries">Exercise 3: Protect the Trust Boundaries</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Review docs/specs/submit-order.md and add explicit trust boundaries.
 
-For each boundary, name the validation point, expected failure behavior, and evidence that will prove enforcement. Do not edit application source.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h3 id="exercise-3-write-eval-fixtures">Exercise 3: Write Eval Fixtures</h3>
-<p><strong>Goal:</strong> Make the most important business and failure cases testable before code exists.</p>
-<p><strong>Instructions:</strong> Ask Codex to draft the fixtures from the specification, then add one case from your own environment.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Create docs/learner/lab-19/eval-fixtures.md from the submit-order specification. Include concrete inputs, expected HTTP result, expected persisted state, expected audit or log evidence, and the risk covered for at least these six cases:
+The client may send customer ID, item ID, quantity, requested date, and client request ID. The backend must select the effective price and calculate unit price, line totals, order total, initial status, and audit fields.
 
-| Case | Input | Expected HTTP result | Expected persisted state | Expected audit/log evidence | Risk covered |
-|---|---|---|---|---|---|
-| valid single-line order |  | order accepted with server price |  |  | pricing trust |
-| valid multi-line order |  | totals reconcile |  |  | arithmetic |
-| missing customer |  | validation error | no order written |  | required field |
-| inactive item |  | validation error | no order written |  |  | catalog state |
-| no active price |  | pricing error | no order written |  |  | price coverage |
-| duplicate request id |  | same order returned | one order only |  | idempotency |
+For each boundary, define the validation point, failure response, persisted-state expectation, and proof required. Reject inactive customers, inactive items, nonpositive quantities, and missing effective price coverage without writing a partial order.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Server-owned calculations prevent a stale, defective, or hostile client from becoming the source of truth.</p>
+<h2 id="exercise-4-create-evals-before-code">Exercise 4: Create Evals Before Code</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Create docs/evals/submit-order-cases.md from the specification.
 
-Do not edit application source.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the fixture file in the editor of your choice. Add one case from your own enterprise environment and explain why it belongs in the release gate.</p>
-<h3 id="exercise-4-review-the-spec-before-coding">Exercise 4: Review The Spec Before Coding</h3>
-<p><strong>Goal:</strong> Find ambiguity while corrections are still documentation changes rather than code rework.</p>
-<p><strong>Instructions:</strong> Use a fresh Codex run for a findings-first review, then accept only changes that improve testability.</p>
-<p>Ask:</p>
-<div class="code-block"><pre><code class="language-text">Do not edit source files. Review docs/specs/submit-order.md and docs/learner/lab-19/eval-fixtures.md as a release contract.
+For each case, provide concrete input, expected HTTP result, expected order header and line state, expected log or audit signal, and the risk covered.
 
-Find ambiguity, missing negative cases, weak trust boundaries, untestable statements, and implementation risks. Findings first. Then recommend the smallest spec edits needed before implementation.
+Include at least:
+- valid single-line order
+- valid multi-line order with reconciled totals
+- missing or inactive customer
+- inactive item
+- nonpositive quantity
+- no effective price
+- duplicate client request ID with the same request
+- reused client request ID with a different request
+- one invalid line in a multi-line order with no partial write
 
-Write the review to docs/learner/lab-19/spec-review.md. Do not edit source files or the reviewed documents.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the findings in the editor of your choice. Select the findings that improve testability, then ask Codex to apply only those spec and fixture edits.</p>
-<h3 id="exercise-5-create-the-implementation-stop-condition">Exercise 5: Create The Implementation Stop Condition</h3>
-<p><strong>Goal:</strong> Require an explicit human decision before Codex receives implementation authority.</p>
-<p><strong>Instructions:</strong> Ask Codex to add the readiness checklist; then record the human decision yourself.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Add an Implementation May Start When section to docs/specs/submit-order.md. Include these requirements:
+Do not edit application source.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Add one negative case from your own engineering experience. Good evals target failures that plausible implementations may contain, not merely examples the happy path already passes.</p>
+<h2 id="exercise-5-review-and-accept-the-contract">Exercise 5: Review and Accept the Contract</h2>
+<p>Start a fresh Codex task:</p>
+<div class="code-block"><pre><code class="language-text">Review docs/specs/submit-order.md and docs/evals/submit-order-cases.md as an implementation contract.
 
-- API contract has required fields and error responses
-- server-owned fields are identified
-- eval fixtures cover happy path and negative path
-- audit/log expectations are stated
-- browser, HAR, JFR, tests, review, and done audit evidence are named
-- human reviewer accepts the contract
-
-Add a place for reviewer name, decision, date, unresolved risks, and conditions. Do not mark it accepted.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Review the completed specification and eval fixtures. Record <code>ACCEPTED</code>, <code>ACCEPTED WITH CONDITIONS</code>, or <code>REJECTED</code>, together with your name and rationale. Codex must not implement the feature in this lab.</p>
-<h2 id="expected-result">Expected Result</h2>
+Find ambiguous behavior, missing negative cases, weak trust boundaries, untestable statements, and conflicts with the current repository. Findings first, ordered by impact. Do not edit files or begin implementation.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Resolve accepted findings. Add an approval section to the specification with decision, reviewer, date, conditions, and unresolved risks. Record your own decision; Codex must not approve its own specification.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a new Codex task and use this prompt:</p>
+<div class="code-block"><pre><code class="language-text">Restore the completed Lab 19 state from completed-work/lab-19 into my workspace. Copy source, specification, and eval files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, or database files. Confirm that application source is unchanged, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
-<li>the vague feature request is visibly weaker than the release contract</li>
-<li>submit-order rules are testable before implementation</li>
-<li>server-owned pricing and totals are protected</li>
-<li>negative cases are explicit</li>
-<li>eval fixtures are ready for Lab 20 and Lab 22</li>
-<li>no application source code changed</li>
-</ul>
-<h2 id="evidence-to-keep">Evidence To Keep</h2>
-<ul>
-<li>feature request baseline</li>
-<li>submit-order spec</li>
-<li>eval fixtures</li>
-<li>spec review</li>
-<li>accepted implementation stop condition</li>
-</ul>
-<h2 id="skill-check">Skill Check</h2>
-<ol>
-<li>Why should price and totals be server-owned?</li>
-<li>What makes a spec executable instead of merely descriptive?</li>
-<li>Which negative case is most likely to catch a real implementation mistake?</li>
-<li>Why review the spec before coding?</li>
-<li>What evidence tells you implementation is allowed to start?</li>
-</ol>
-<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
-<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
-<tr><td>Writing a prose-only spec</td><td>Add inputs, outputs, errors, negative cases, and eval fixtures.</td></tr>
-<tr><td>Letting the UI provide price</td><td>Require backend price calculation from trusted data.</td></tr>
-<tr><td>Treating idempotency as optional</td><td>Define duplicate-submit behavior before coding.</td></tr>
-<tr><td>Starting implementation during the spec lab</td><td>Stop at reviewable contract.</td></tr>
-<tr><td>Leaving acceptance criteria vague</td><td>Rewrite each criterion as observable behavior.</td></tr>
-</tbody></table>
-<h2 id="recovery-path">Recovery Path</h2>
-<p>If Codex starts editing source files, stop and revert only those current-lab edits. Return to the spec artifacts.</p>
-<p>If the spec becomes too large, narrow it to submit order creation only: no fulfillment, payment, shipping, tax, discounts, inventory allocation, or approval workflow.</p>
-<p>Use <code>checkpoint/lab-19</code> only after you have attempted the lab and recorded why recovery is needed.</p>
-<h2 id="done-when">Done When</h2>
-<ul>
-<li><input type="checkbox" disabled> submit-order spec exists</li>
-<li><input type="checkbox" disabled> trust boundaries are explicit</li>
-<li><input type="checkbox" disabled> eval fixtures cover happy and negative paths</li>
-<li><input type="checkbox" disabled> spec review is recorded</li>
-<li><input type="checkbox" disabled> no source implementation has started</li>
-<li><input type="checkbox" disabled> the workspace is ready for Lab 20</li>
+<li>Submit Order has a testable specification</li>
+<li>server-owned price, totals, status, and audit fields are explicit</li>
+<li>failure cases require atomic behavior</li>
+<li>evals cover happy paths and plausible defects</li>
+<li>a fresh review resolves important ambiguity</li>
+<li>a human acceptance decision is recorded</li>
+<li>application source remains unchanged</li>
 </ul>
 
     </main>
@@ -214,8 +128,14 @@ document.addEventListener("click", async (event) => {
     document.execCommand("copy");
     temporary.remove();
   }
-  button.textContent = "Copied";
-  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
 });
   </script>
 </body>

@@ -17,75 +17,75 @@ const labs: LabEntry[] = [
   {
     id: "setup",
     group: "Prepare",
-    title: "Reliable Workspace and First Run",
+    title: "Prepare and Run the Workshop",
     html: "/course/student/setup.html",
-    checkpoint: "checkpoint/setup",
+    checkpoint: "completed-work/setup",
     principle: "Reproducible local execution",
-    capability: "Repository bootstrap and verification",
-    practice: "starter runtime",
-    outcome: "Prove that the cloned workspace can run tests, start the app, and be discarded without depending on a developer's global machine setup."
+    capability: "Codex-assisted environment setup",
+    practice: "Build, start, and smoke-test the starter app",
+    outcome: "Use Codex to prepare missing tools, build the application, start both services, and verify the starter dashboard."
   },
   {
     id: "01",
     group: "Foundation",
-    title: "From AI Assistance to Controlled Delivery",
+    title: "AGENTS.md, Your Project Constitution",
     html: "/course/student/lab-01-agentic-foundations.html",
-    checkpoint: "checkpoint/lab-01",
-    principle: "Scope, authority, and definition of done",
-    capability: "Bounded Codex execution",
-    practice: "effective pricing defect",
-    outcome: "Deliver one small code correction with explicit scope, observed failure, focused verification, diff review, and a clear stop condition."
+    checkpoint: "completed-work/lab-01",
+    principle: "Durable project instructions improve every task",
+    capability: "AGENTS.md design and validation",
+    practice: "Repeat a pricing fix before and after guidance",
+    outcome: "Observe Codex with weak guidance, strengthen AGENTS.md with repository standards, and repeat the same task to measure the improvement."
   },
   {
     id: "02",
     group: "Foundation",
-    title: "Repository Onboarding Without Context Flooding",
+    title: "Plan Before You Build",
     html: "/course/student/lab-02-repository-onboarding.html",
-    checkpoint: "checkpoint/lab-02",
-    principle: "Architecture discovery before implementation",
-    capability: "Evidence-backed repository mapping",
-    practice: "catalog, pricing, and UI routes",
-    outcome: "Create a compact repository map that helps Codex find ownership boundaries without reading or pasting the whole codebase."
+    checkpoint: "completed-work/lab-02",
+    principle: "Review the approach before authorizing edits",
+    capability: "Repository-grounded implementation planning",
+    practice: "Create Catalog Item API",
+    outcome: "Compare immediate coding with a repository-grounded plan, correct the plan, and implement only the approved work."
   },
   {
     id: "03",
     group: "Foundation",
-    title: "AGENTS.md as Engineering Standards",
+    title: "Onboard Codex to an Unfamiliar Repository",
     html: "/course/student/lab-03-agents.html",
-    checkpoint: "checkpoint/lab-03",
-    principle: "Durable team instructions beat repeated prompt reminders",
-    capability: "Project instruction design and testing",
-    practice: "logging, naming, docs, and test expectations",
-    outcome: "Compare Codex output before and after AGENTS.md standards so learners can see how repository instructions improve consistency and reviewability."
+    checkpoint: "completed-work/lab-03",
+    principle: "Bounded discovery beats repository-wide context",
+    capability: "Evidence-backed repository mapping",
+    practice: "Map ownership and test it on Customer search",
+    outcome: "Create a compact repository map that lets Codex locate architecture, ownership, and verification paths without repeatedly scanning the entire codebase."
   },
   {
     id: "04",
     group: "Foundation",
-    title: "Context Engineering for a Real Change",
+    title: "Give Codex the Right Context",
     html: "/course/student/lab-04-context-engineering.html",
-    checkpoint: "checkpoint/lab-04",
+    checkpoint: "completed-work/lab-04",
     principle: "Give enough context to decide, not enough noise to drift",
     capability: "Task-specific context pack creation",
-    practice: "noisy versus bounded shipping-method context",
-    outcome: "Compare noisy and bounded context for the same change, then create a task-specific context pack with business rules, ownership boundaries, verification commands, and non-goals."
+    practice: "Noisy versus bounded Customer context",
+    outcome: "Separate facts, decisions, inferences, and noise, then build a focused context pack that improves the Customer search plan."
   },
   {
     id: "05",
     group: "Foundation",
-    title: "Guardrails for Safe Local Agent Work",
+    title: "Add Deterministic Guardrails with Hooks",
     html: "/course/student/lab-05-hooks-guardrails.html",
-    checkpoint: "checkpoint/lab-05",
+    checkpoint: "completed-work/lab-05",
     principle: "Automation should prevent obvious mistakes while humans own judgment",
-    capability: "Hooks, permissions, and recovery scripts",
-    practice: "course solution protection and smoke checks",
-    outcome: "Add lightweight guardrails that protect lab assets, preserve learner work, and make repeated verification safer."
+    capability: "Hook configuration and trust review",
+    practice: "Compare noisy and focused hook profiles",
+    outcome: "Experience noisy automation, replace it with focused hooks, and decide which rules belong in deterministic checks."
   },
   {
     id: "06",
     group: "Reusable Skills",
     title: "Build the REST Service Builder Skill",
     html: "/course/student/lab-06-rest-service-builder-skill.html",
-    checkpoint: "checkpoint/lab-06",
+    checkpoint: "completed-work/lab-06",
     principle: "Reusable delivery patterns belong near the repository",
     capability: "Codex skill authoring",
     practice: "Spring Boot resource pattern",
@@ -96,7 +96,7 @@ const labs: LabEntry[] = [
     group: "Reusable Skills",
     title: "Build the UI Builder Skill",
     html: "/course/student/lab-07-ui-builder-skill.html",
-    checkpoint: "checkpoint/lab-07",
+    checkpoint: "completed-work/lab-07",
     principle: "Consistent UI comes from reusable patterns, not screenshots alone",
     capability: "Skill-guided frontend implementation",
     practice: "enterprise maintenance page template",
@@ -105,9 +105,9 @@ const labs: LabEntry[] = [
   {
     id: "08",
     group: "Structured Execution",
-    title: "Plan with a Lightweight ExecPlan",
+    title: "Plan Cross-Layer Work with an ExecPlan",
     html: "/course/student/lab-08-lightweight-execplan.html",
-    checkpoint: "checkpoint/lab-08",
+    checkpoint: "completed-work/lab-08",
     principle: "Reviewed task breakdown prevents drift",
     capability: "ExecPlan Builder in lightweight mode",
     practice: "customer search/read slice",
@@ -118,7 +118,7 @@ const labs: LabEntry[] = [
     group: "Structured Execution",
     title: "Recover and Replan When Work Drifts",
     html: "/course/student/lab-09-agent-recovery.html",
-    checkpoint: "checkpoint/lab-09",
+    checkpoint: "completed-work/lab-09",
     principle: "Recovery is an engineering control, not an apology",
     capability: "Pause, summarize, narrow, and resume",
     practice: "drifting customer change",
@@ -127,9 +127,9 @@ const labs: LabEntry[] = [
   {
     id: "10",
     group: "Structured Execution",
-    title: "Deliver a Full Customer Service Slice",
+    title: "Build the Customer Service",
     html: "/course/student/lab-10-customer-service-slice.html",
-    checkpoint: "checkpoint/lab-10",
+    checkpoint: "completed-work/lab-10",
     principle: "Use skills to enforce service consistency",
     capability: "REST Service Builder application",
     practice: "customer onboarding API",
@@ -138,9 +138,9 @@ const labs: LabEntry[] = [
   {
     id: "11",
     group: "Structured Execution",
-    title: "Deliver a Full Customer UI Slice",
+    title: "Build the Customer Workspace",
     html: "/course/student/lab-11-customer-ui-slice.html",
-    checkpoint: "checkpoint/lab-11",
+    checkpoint: "completed-work/lab-11",
     principle: "User workflows need visible states and reviewable behavior",
     capability: "UI Builder application",
     practice: "customer maintenance page",
@@ -149,9 +149,9 @@ const labs: LabEntry[] = [
   {
     id: "12",
     group: "Tooling",
-    title: "Design Least-Privilege Tool Contracts",
+    title: "Give Codex a Least-Privilege Data Tool",
     html: "/course/student/lab-12-tool-contracts.html",
-    checkpoint: "checkpoint/lab-12",
+    checkpoint: "completed-work/lab-12",
     principle: "Tools should expose narrow authority and useful evidence",
     capability: "MCP tool contract design",
     practice: "SQLite read-only inspector",
@@ -160,9 +160,9 @@ const labs: LabEntry[] = [
   {
     id: "13",
     group: "Tooling",
-    title: "Use Browser Verification as a Development Gate",
+    title: "Verify the Application in a Browser",
     html: "/course/student/lab-13-browser-verification-gate.html",
-    checkpoint: "checkpoint/lab-13",
+    checkpoint: "completed-work/lab-13",
     principle: "Passing tests do not prove the user experience",
     capability: "Browser-driven manual QA",
     practice: "catalog and customer workflows",
@@ -171,9 +171,9 @@ const labs: LabEntry[] = [
   {
     id: "14",
     group: "Tooling",
-    title: "Analyze HAR Evidence",
+    title: "Analyze the Browser Network with HAR",
     html: "/course/student/lab-14-har-analysis.html",
-    checkpoint: "checkpoint/lab-14",
+    checkpoint: "completed-work/lab-14",
     principle: "Network proof catches issues tests often miss",
     capability: "HAR Analyzer",
     practice: "UI/API timing and payload review",
@@ -182,9 +182,9 @@ const labs: LabEntry[] = [
   {
     id: "15",
     group: "Tooling",
-    title: "Analyze JFR and Runtime Data",
+    title: "Analyze Backend Runtime Behavior with JFR",
     html: "/course/student/lab-15-jfr-runtime-analysis.html",
-    checkpoint: "checkpoint/lab-15",
+    checkpoint: "completed-work/lab-15",
     principle: "Backend performance evidence belongs in normal delivery",
     capability: "JFR Analyzer and SQLite reconciliation",
     practice: "customer/order service runtime",
@@ -195,7 +195,7 @@ const labs: LabEntry[] = [
     group: "Review",
     title: "Run Independent Code Review",
     html: "/course/student/lab-16-independent-review.html",
-    checkpoint: "checkpoint/lab-16",
+    checkpoint: "completed-work/lab-16",
     principle: "Fresh review is different from self-confirmation",
     capability: "Code Reviewer skill",
     practice: "customer slice review",
@@ -204,9 +204,9 @@ const labs: LabEntry[] = [
   {
     id: "17",
     group: "Review",
-    title: "Use Specialist Review Skills",
+    title: "Use Specialist Skills as a Review Team",
     html: "/course/student/lab-17-specialist-review-skills.html",
-    checkpoint: "checkpoint/lab-17",
+    checkpoint: "completed-work/lab-17",
     principle: "Specialists improve coverage when integration remains owned",
     capability: "Unit Test Builder, Manual QA Tester, Done Checklist Auditor",
     practice: "reviewing a customer workflow",
@@ -215,9 +215,9 @@ const labs: LabEntry[] = [
   {
     id: "18",
     group: "Review",
-    title: "Parallelize Safely with Worktrees",
+    title: "Isolate Parallel Work with Git Worktrees",
     html: "/course/student/lab-18-worktrees.html",
-    checkpoint: "checkpoint/lab-18",
+    checkpoint: "completed-work/lab-18",
     principle: "Parallel work needs isolation and integration ownership",
     capability: "Worktree-based task isolation",
     practice: "customer UI polish plus backend validation",
@@ -226,9 +226,9 @@ const labs: LabEntry[] = [
   {
     id: "19",
     group: "Release Readiness",
-    title: "Specify and Evaluate Order Entry",
+    title: "Specify Submit Order and Its Evals",
     html: "/course/student/lab-19-order-entry-spec-evals.html",
-    checkpoint: "checkpoint/lab-19",
+    checkpoint: "completed-work/lab-19",
     principle: "Risk must be made executable before release work starts",
     capability: "Executable specification, trust boundaries, and eval cases",
     practice: "order entry contract",
@@ -237,9 +237,9 @@ const labs: LabEntry[] = [
   {
     id: "20",
     group: "Release Readiness",
-    title: "Use Release ExecPlan",
+    title: "Build and Approve a Release ExecPlan",
     html: "/course/student/lab-20-release-execplan.html",
-    checkpoint: "checkpoint/lab-20",
+    checkpoint: "completed-work/lab-20",
     principle: "Release work needs explicit gates across design, code, proof, and review",
     capability: "ExecPlan Builder in release mode",
     practice: "submit order feature plan",
@@ -248,9 +248,9 @@ const labs: LabEntry[] = [
   {
     id: "21",
     group: "Release Readiness",
-    title: "Package Skills into an Enterprise Plugin",
+    title: "Package the Enterprise Delivery Plugin",
     html: "/course/student/lab-21-enterprise-plugin.html",
-    checkpoint: "checkpoint/lab-21",
+    checkpoint: "completed-work/lab-21",
     principle: "Central teams should distribute proven workflows as governed assets",
     capability: "Plugin packaging, validation, and governed distribution",
     practice: "course delivery plugin",
@@ -259,9 +259,9 @@ const labs: LabEntry[] = [
   {
     id: "22",
     group: "Capstone",
-    title: "Deliver Submit Order as a Release Candidate",
+    title: "Deliver Submit Order",
     html: "/course/student/lab-22-submit-order-capstone.html",
-    checkpoint: "checkpoint/lab-22",
+    checkpoint: "completed-work/lab-22",
     principle: "The developer owns the release decision",
     capability: "End-to-end Codex delivery workflow",
     practice: "order header, lines, pricing, UI, and release package",
@@ -286,7 +286,7 @@ export function CourseGuidePage() {
       <PageHeader
         eyebrow="Learning path"
         title="Course Guide"
-        description="Use this page as the student navigation layer for lab instructions, checkpoints, and recovery points while the application pages stay focused on business workflows."
+        description="Open each lab from this guide. If you get stuck, use its recovery folder to restore the completed source and continue."
       />
 
       <div className="course-summary-grid" aria-label="Course structure">
@@ -320,19 +320,24 @@ export function CourseGuidePage() {
           <section className="panel course-group" key={group}>
             <div className="panel-heading">
               <h2>{group}</h2>
-              <span>{groupLabs.length} labs</span>
+              <span>{groupLabs.length} {groupLabs.length === 1 ? "lab" : "labs"}</span>
             </div>
             <div className="course-table-wrap">
               <table className="data-table course-table">
+                <colgroup>
+                  <col className="course-column-lab" />
+                  <col className="course-column-topics" />
+                  <col className="course-column-outcome" />
+                  <col className="course-column-guide" />
+                  <col className="course-column-recovery" />
+                </colgroup>
                 <thead>
                   <tr>
                     <th>Lab</th>
-                    <th>Engineering Principle</th>
-                    <th>Codex Capability</th>
-                    <th>Engineering Practice</th>
+                    <th>Topics Covered</th>
                     <th>Outcome</th>
-                    <th>Student Guide</th>
-                    <th>Checkpoint</th>
+                    <th>Guide</th>
+                    <th>Recovery</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -342,9 +347,11 @@ export function CourseGuidePage() {
                         <strong>{lab.id === "setup" ? "Setup" : `Lab ${lab.id}`}</strong>
                         <span>{lab.title}</span>
                       </td>
-                      <td>{lab.principle}</td>
-                      <td>{lab.capability}</td>
-                      <td>{lab.practice}</td>
+                      <td className="course-topics">
+                        <strong>{lab.capability}</strong>
+                        <span>{lab.principle}</span>
+                        <span>{lab.practice}</span>
+                      </td>
                       <td>{lab.outcome}</td>
                       <td>
                         <a
@@ -353,15 +360,19 @@ export function CourseGuidePage() {
                           href={lab.html}
                           target="_blank"
                           rel="noreferrer"
+                          title={`Open ${lab.id === "setup" ? "Setup" : `Lab ${lab.id}`} guide`}
                         >
                           <ExternalLink aria-hidden="true" size={15} />
-                          <span>Open HTML</span>
                         </a>
                       </td>
                       <td>
-                        <span className="checkpoint-pill">
+                        <span
+                          aria-label={`Recovery folder ${lab.checkpoint}`}
+                          className="checkpoint-pill"
+                          role="img"
+                          title={lab.checkpoint}
+                        >
                           <FolderOpen aria-hidden="true" size={15} />
-                          {lab.checkpoint}
                         </span>
                       </td>
                     </tr>

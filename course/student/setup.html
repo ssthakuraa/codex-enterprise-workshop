@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Setup: Reliable Workspace and First Run - Student</title>
+  <title>Setup: Prepare and Run the Workshop - Student</title>
   <style>
 :root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
 body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
@@ -22,9 +22,13 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
-.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
 table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
 th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#eef3f8; }
@@ -37,253 +41,59 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <body>
   <div class="page">
     <aside class="banner">
-      <strong>Setup: Reliable Workspace and First Run</strong>
+      <strong>Setup: Prepare and Run the Workshop</strong>
       <span>Student workshop guide</span>
     </aside>
     <main>
-<h1 id="setup-reliable-workspace-and-first-run">Setup: Reliable Workspace and First Run</h1>
-<p><strong>Module:</strong> Prepare and Understand</p>
-<p><strong>Builds on:</strong> A fresh clone or offline classroom bundle</p>
-<p><strong>Validation status:</strong> Windows execution validated; native macOS and Linux execution pending</p>
-<h2 id="outcome">Outcome</h2>
-<p>You will create one recorded learner workspace, prove that Codex and the cross-platform repository commands are ready, start the Spring Boot and React application, inspect real browser and API behavior, and create a machine-readable readiness receipt. When setup is complete, every later failure can be treated as an engineering signal instead of an unknown environment problem.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>By the end of Setup, you will be able to:</p>
-<ol>
-<li>Create and record one disposable workspace under your home training directory.</li>
-<li>Explain why a training repository should own runtime versions and commands.</li>
-<li>Distinguish source dependencies from an offline classroom bundle.</li>
-<li>Ask Codex to diagnose setup without permitting product-code changes.</li>
-<li>Verify backend, frontend, API, and browser readiness with observed evidence.</li>
-<li>Identify first-run downloads, caches, ports, and SQLite lifecycle.</li>
-<li>Produce a readiness receipt another instructor can audit.</li>
-</ol>
-<h2 id="the-key-concept">The Key Concept</h2>
-<p>Agentic development amplifies the state of the environment. A reliable workspace lets Codex reproduce, test, and verify. An ambiguous workspace encourages accidental fixes to product code, global installations, and “works on my machine” conclusions.</p>
-<p>This workshop separates two deliverables:</p>
-<table><thead><tr><th>Deliverable</th><th>Purpose</th></tr></thead><tbody>
-<tr><td>Development repository</td><td>Source, pinned dependency declarations, wrappers, labs, tests, and bundle-building instructions.</td></tr>
-<tr><td>Offline classroom bundle</td><td>The repository plus pinned Java, Maven, Node, SQLite, and populated dependency caches.</td></tr>
-</tbody></table>
-<p>Large runtime binaries and package caches do not belong in ordinary Git history. They make clones slow and maintenance opaque. The generated offline bundle gives a classroom the disposable-folder experience: clone or unzip, learn, then remove the folder.</p>
-<p>The repository scripts prefer bundle-local tools when present and otherwise use compatible tools already available on the machine. In either case, learners use the same commands.</p>
-<div class="code-block"><pre><code class="language-text">inspect -&gt; verify prerequisites -&gt; resolve repository runtime
--&gt; test -&gt; start -&gt; smoke test -&gt; record readiness</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Setup evidence must describe what ran. A plan, a clean terminal, or a process that remains open is not by itself proof that the application works.</p>
-<h2 id="create-the-learner-workspace">Create The Learner Workspace</h2>
-<p>Use one workspace for the entire course. On Windows PowerShell:</p>
-<div class="code-block"><pre><code class="language-powershell">$TrainingRoot = Join-Path $HOME &quot;training&quot;
-New-Item -ItemType Directory -Force -Path $TrainingRoot | Out-Null
-Set-Location $TrainingRoot
+<h1 id="setup-prepare-and-run-the-workshop">Setup: Prepare and Run the Workshop</h1>
+<p>In this chapter, you will use Codex to prepare the required development tools, build and start the workshop application, and confirm that the frontend, backend, API, and SQLite database are working.</p>
+<p>Use one workspace for the entire workshop. You need Git, Codex, Node.js 20 or newer, and an internet connection for the first setup. Codex can install Java 17 and Maven 3.9 locally in the repository when they are not already available.</p>
+<h2 id="1-create-your-workshop-workspace">1. Create Your Workshop Workspace</h2>
+<p>Use the following commands in Windows PowerShell to create a <code>training</code> directory in your Windows user home and clone the workshop repository.</p>
+<div class="code-block"><pre><code class="language-powershell">New-Item -ItemType Directory -Force -Path &quot;$env:USERPROFILE\training&quot;
+Set-Location &quot;$env:USERPROFILE\training&quot;
 git clone https://github.com/ssthakuraa/codex-enterprise-workshop.git
-Set-Location .\codex-enterprise-workshop
-node scripts/workshop.mjs initialize</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>On macOS or Linux:</p>
+Set-Location codex-enterprise-workshop</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>On macOS or Linux, run:</p>
 <div class="code-block"><pre><code class="language-bash">mkdir -p &quot;$HOME/training&quot;
 cd &quot;$HOME/training&quot;
 git clone https://github.com/ssthakuraa/codex-enterprise-workshop.git
-cd codex-enterprise-workshop
-node scripts/workshop.mjs initialize</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The repository is private during course development. Complete GitHub authentication through the platform credential manager if prompted; never put a personal access token in a command, prompt, screenshot, or repository file.</p>
-<p>The initializer creates ignored <code>.workshop/workspace.json</code>. That record is the persistent absolute workspace location. <code>CODEX_WORKSHOP_HOME</code> may exist for a single process, but later labs must not depend on a session-only environment variable.</p>
-<p>Before continuing, identify the delivery mode. A development clone requires compatible Java 21 or newer, Maven 3.9 or newer, and Node.js 20 or newer on the machine; its first verification may download dependencies. An offline classroom bundle supplies the application runtimes and dependency caches under <code>tools/</code>. If a source clone reports Java or Maven as <code>BLOCKED</code>, stop at preflight and resolve that prerequisite or switch to the verified offline bundle. Do not diagnose a missing machine prerequisite as an application defect.</p>
-<p>Open <code>$HOME/training/codex-enterprise-workshop</code> in the Codex app or start Codex CLI from that directory. Confirm Codex is authenticated by asking:</p>
-<div class="code-block"><pre><code class="language-text">Confirm that you can work in this repository. Read .workshop/workspace.json and
-report the absolute workspace root, but do not edit files or run tests.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>If Codex is not installed, authenticated, or attached to this repository, stop and resolve that prerequisite before continuing.</p>
-<h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>From the recorded repository root, confirm these paths exist:</p>
-<div class="code-block"><pre><code class="language-text">AGENTS.md
-course/course-manifest.json
-docs/RUNTIME_STRATEGY.md
-sample-app/backend/
-sample-app/frontend/
-scripts/</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>If you received an offline bundle, also expect a <code>tools/</code> directory. Its absence in a development clone is normal.</p>
-<p>Do not install global packages or edit application code during Setup.</p>
-<p>To resolve an exact learner file location at any point, run:</p>
-<div class="code-block"><pre><code class="language-text">node scripts/workshop.mjs workspace-path --relative &lt;repository-relative-path&gt;</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h2 id="setup-contract">Setup Contract</h2>
-<p>The ready workspace must provide:</p>
-<ul>
-<li>backend tests through <code>node scripts/workshop.mjs test-backend</code></li>
-<li>frontend tests and production build through <code>node scripts/workshop.mjs test-frontend</code></li>
-<li>Spring Boot on <code>http://localhost:8080</code></li>
-<li>React on <code>http://localhost:5173</code></li>
-<li>health response from <code>GET /api/health</code></li>
-<li>dashboard shell with module navigation in the browser</li>
-<li>catalog data in the browser</li>
-<li>SQLite data stored inside the learner workspace</li>
-<li>no unresolved warning that could invalidate later evidence</li>
-</ul>
-<p>Allowed changes are limited to generated caches, build output, the local database, and <code>docs/learner/setup/</code>. A genuine script or documentation defect may be corrected only after it is diagnosed and reviewed. Product behavior is out of scope.</p>
-<h2 id="exercise-1-inspect-runtime-ownership">Exercise 1: Inspect Runtime Ownership</h2>
-<p><strong>Goal:</strong> Understand which runtime capabilities the repository owns before allowing any installation or repair.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Read AGENTS.md, docs/RUNTIME_STRATEGY.md, scripts/README.md, and the README files under sample-app.
+cd codex-enterprise-workshop</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Open the cloned <code>codex-enterprise-workshop</code> directory as a local project in the Codex app.</p>
+<h2 id="2-ask-codex-to-prepare-the-environment">2. Ask Codex to Prepare the Environment</h2>
+<p>Start a new Codex task in the workshop project and paste this prompt:</p>
+<div class="code-block"><pre><code class="language-text">Prepare this computer to run the Codex Enterprise Workshop.
 
-Create docs/learner/setup/runtime-inventory.md with a setup decision table containing:
-- required capability
-- repository-owned command
-- preferred repository-local runtime or fallback
-- generated files or caches
-- expected port or output
-- proof of readiness
+Read README.md and scripts/workshop.mjs. Run the workspace initialization and preflight checks. Inspect all prerequisites before making changes.
 
-Record whether this is a development clone or an offline bundle and which tools resolve from the repository or the machine. Do not install or execute anything. Identify every assumption that still requires inspection. Stop after showing the file diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Ask Codex to run <code>node scripts/workshop.mjs workspace-path --relative docs/learner/setup/runtime-inventory.md</code> and give you the resulting absolute path. Open that file in the editor of your choice. Review the table against the adapter itself. When documentation and implementation disagree, ask Codex to inspect the relevant command; executable behavior wins, and the documentation discrepancy becomes a finding.</p>
-<h2 id="exercise-2-run-preflight-without-repairing-product-code">Exercise 2: Run Preflight Without Repairing Product Code</h2>
-<p><strong>Goal:</strong> Classify environment readiness without masking an environment defect as a product-code change.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Run the repository preflight. Do not install global software and do not edit application code.
+Use compatible tools already installed on the computer. If Java or Maven is missing, prefer a repository-local installation under tools/ so the workshop remains isolated. Ask before making a machine-wide change. Do not modify application source code.
 
-For each check, report PASS, WARN, or BLOCKED with the observed version or path. Distinguish:
-- missing runtime
-- dependency cache not yet populated
-- port conflict
-- filesystem permission issue
-- repository defect
-
-Stop before any corrective action that changes the machine or broadens beyond the repository.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The repository command Codex should run is:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs preflight</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Review Codex's PASS, WARN, and BLOCKED classifications. Approve a corrective action only when the evidence supports the classification and the proposed change stays inside the repository.</p>
-<p>On a development clone, missing package-cache entries may mean the first test run needs network access. In an offline bundle, such a miss is a bundle defect and must not be hidden by downloading silently.</p>
-<h2 id="exercise-3-verify-backend-and-frontend">Exercise 3: Verify Backend and Frontend</h2>
-<p><strong>Goal:</strong> Establish a clean automated baseline for both application layers.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Run the repository-owned backend and frontend verification commands. Do not edit files.
-
-Report the exact commands, observed test totals, production-build result, warnings, and any evidence that remains uncollected. If either command fails, classify the failure before proposing a correction. Stop after the verification summary.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Codex should run:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
-node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The frontend command must run both tests and a production build. The backend command must execute the Spring test suite against a disposable SQLite database.</p>
-<p>If a command fails, use this diagnostic prompt:</p>
-<div class="code-block"><pre><code class="language-text">Diagnose the failed repository check from observed output.
-
-Do not edit product code. Classify the failure as runtime resolution, dependency availability, port/process state, generated-file permission, test behavior, or repository script defect. Show the evidence for the classification and propose one smallest reversible correction. Stop for approval before applying it.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>After any approved correction, rerun the failed focused check first. Do not rerun everything until the failure is understood.</p>
-<h2 id="exercise-4-start-services-and-prove-runtime-behavior">Exercise 4: Start Services and Prove Runtime Behavior</h2>
-<p><strong>Goal:</strong> Prove that the tested application also works as a running API and browser experience.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex to start the backend and frontend with the repository scripts and keep both processes available for verification:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs start-backend
-node scripts/workshop.mjs start-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Ask Codex to run the smoke test after both services report ready:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs smoke-test</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open <code>http://localhost:5173/</code> in a visible browser and verify:</p>
-<ul>
-<li>the dashboard shell renders without a permanent loading indicator</li>
-<li>Catalog is available from the dashboard and primary navigation</li>
-<li>Items show the seeded catalog records</li>
-<li>Price Lists show both seeded US lists</li>
-<li>choosing a price list updates Price List Lines</li>
-<li>Effective Price accepts an item, price list, and date</li>
-<li>no unhandled error appears in the browser console</li>
-</ul>
-<p>The browser check is required even when API smoke tests pass. It proves the built frontend can call and render the backend contract.</p>
-<h2 id="exercise-5-locate-disposable-state">Exercise 5: Locate Disposable State</h2>
-<p><strong>Goal:</strong> Distinguish disposable workshop state from state that remains on the developer's machine.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Without changing files, identify every generated directory, dependency cache, runtime directory, process, port, and SQLite file created or used by Setup.
-
-Classify each as:
-- source controlled
-- generated and safe to recreate
-- supplied by the offline bundle
-- external machine state
-
-Explain what remains after the workshop folder is removed. Cite the script or configuration behind each conclusion. Write the result to docs/learner/setup/generated-state-inventory.md and stop after showing the diff.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The intended result is that application state, optional runtimes, and caches can live under the workshop folder. Git credentials and the Codex application remain outside it; do not claim otherwise.</p>
-<h2 id="exercise-6-create-a-readiness-receipt">Exercise 6: Create a Readiness Receipt</h2>
-<p><strong>Goal:</strong> Produce an auditable handoff that separates observed readiness from missing evidence.</p>
-<p><strong>Instructions:</strong></p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Create docs/learner/setup/readiness.json and docs/learner/setup/readiness.md from the evidence observed in Setup.
-
-Include:
-- timestamp and workspace type
-- resolved Java, Maven, Node, package-manager, and SQLite strategy
-- backend and frontend verification commands and outcomes
-- service URLs and process identifiers when available
-- health and smoke-test outcomes
-- browser checks completed
-- warnings, downloads, or cache misses
-- generated-state locations
-- final status READY or NOT_READY
-
-Use null for evidence not collected. Do not invent versions or report planned checks as executed. Stop after showing both diffs.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>The JSON receipt supports automated classroom checks. The Markdown receipt is the learner-readable explanation. Their status and results must agree.</p>
-<h2 id="expected-result">Expected Result</h2>
-<ul>
-<li>preflight identifies the actual runtime path and readiness of both ports</li>
-<li>backend tests pass against disposable SQLite state</li>
-<li>frontend tests and production build pass</li>
-<li>health and catalog API smoke checks pass</li>
-<li>the browser renders catalog behavior without unhandled console errors</li>
-<li>generated state and first-run downloads are explicitly recorded</li>
-<li>readiness receipts say <code>READY</code></li>
-</ul>
-<h2 id="evidence-to-keep">Evidence To Keep</h2>
-<ul>
-<li>runtime inventory</li>
-<li><code>.workshop/workspace.json</code> path and Codex authentication result</li>
-<li>preflight receipt</li>
-<li>backend test summary</li>
-<li>frontend test and build summary</li>
-<li>smoke-test response summary</li>
-<li>browser observations and console result</li>
-<li>generated-state inventory</li>
-<li>JSON and Markdown readiness receipts</li>
-</ul>
-<h2 id="skill-check">Skill Check</h2>
-<ol>
-<li>Why is committing all runtimes and caches directly to Git a weak distribution strategy?</li>
-<li>What does the offline bundle add without changing learner commands?</li>
-<li>Why should a setup failure not be “fixed” by changing product code?</li>
-<li>Which evidence proves more than a successful compilation?</li>
-<li>What state remains outside the folder after the workshop is deleted?</li>
-<li>When is a dependency download acceptable, and when is it a bundle defect?</li>
-</ol>
-<h2 id="common-mistakes-and-corrections">Common Mistakes And Corrections</h2>
-<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
-<tr><td>Installing global tools immediately</td><td>Inspect repository-local resolution and preflight evidence first.</td></tr>
-<tr><td>Treating a long first run as a hang</td><td>Observe download or cache activity and record it.</td></tr>
-<tr><td>Editing tests to make environment failures disappear</td><td>Diagnose runtime and script layers before product behavior.</td></tr>
-<tr><td>Declaring readiness after the build</td><td>Verify API and browser behavior as well.</td></tr>
-<tr><td>Leaving ports occupied without recording processes</td><td>Include process and shutdown information in the receipt.</td></tr>
-<tr><td>Claiming the folder is fully self-contained in a development clone</td><td>Distinguish source checkout from generated offline bundle.</td></tr>
+Install the frontend dependencies, run the backend tests, and run the frontend tests and production build. Diagnose and retry setup failures. If you cannot continue, report the exact blocker and the action I need to take.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Codex should run these repository commands as part of setup:</p>
+<div class="code-block"><pre><code class="language-text">node scripts/workshop.mjs initialize
+node scripts/workshop.mjs preflight
+node scripts/workshop.mjs test-backend
+node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>If Codex changes <code>PATH</code> or <code>JAVA_HOME</code>, fully exit and reopen Codex before continuing. This allows the new process to see the updated environment.</p>
+<h2 id="3-start-and-test-the-application">3. Start and Test the Application</h2>
+<p>After the backend and frontend tests pass, paste:</p>
+<div class="code-block"><pre><code class="language-text">Start the workshop backend and frontend with the repository commands. Run the API and browser smoke checks, keep both services running, and give me the local URLs. Do not modify application source code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Codex should start:</p>
+<table><thead><tr><th>Service</th><th>Address</th></tr></thead><tbody>
+<tr><td>Workshop application</td><td><code>http://localhost:5173</code></td></tr>
+<tr><td>Backend API</td><td><code>http://localhost:8080</code></td></tr>
 </tbody></table>
-<h2 id="recovery-path">Recovery Path</h2>
-<p>If preflight or verification is blocked:</p>
-<ol>
-<li>Preserve the exact command, output, resolved runtime path, and classification.</li>
-<li>Stop both workshop services if they partially started.</li>
-<li>Apply only the approved smallest correction.</li>
-<li>Rerun preflight and then the failed focused check.</li>
-<li>Mark the receipt <code>NOT_READY</code> if the blocker remains.</li>
-</ol>
-<p>If the development machine cannot download a missing dependency, switch to a verified offline classroom bundle. Do not copy an unverified package cache from an unrelated project.</p>
-<p>If the repository was changed during setup, create a fresh workspace from the source distribution; Setup has no earlier checkpoint to preserve.</p>
-<h2 id="done-when">Done When</h2>
+<p>Open <code>http://localhost:5173</code> in your browser. Confirm that the Workshop Dashboard appears, then open Catalog and confirm that item and price-list data is displayed.</p>
+<h2 id="4-if-setup-fails">4. If Setup Fails</h2>
+<p>Paste this prompt into the same Codex task:</p>
+<div class="code-block"><pre><code class="language-text">Diagnose the setup failure shown above. Determine whether it is caused by a missing tool, dependency download, occupied port, or application test. Make only the smallest setup repair required. Do not change product behavior to make a setup check pass. Rerun the failed check and show me the result.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>When the dashboard and Catalog page load, you are ready for Lab 01.</p>
+<h2 id="you-are-ready-when">You Are Ready When</h2>
 <ul>
-<li><input type="checkbox" disabled> runtime ownership and fallback behavior are understood</li>
-<li><input type="checkbox" disabled> the repository is under the learner's home <code>training</code> directory</li>
-<li><input type="checkbox" disabled> <code>.workshop/workspace.json</code> records the exact current repository root</li>
-<li><input type="checkbox" disabled> Codex is authenticated and attached to that recorded workspace</li>
-<li><input type="checkbox" disabled> preflight records actual paths, versions, ports, and cache state</li>
-<li><input type="checkbox" disabled> backend tests pass</li>
-<li><input type="checkbox" disabled> frontend tests and production build pass</li>
-<li><input type="checkbox" disabled> both services start through repository commands</li>
-<li><input type="checkbox" disabled> API and browser smoke checks pass</li>
-<li><input type="checkbox" disabled> generated and external state are distinguished</li>
-<li><input type="checkbox" disabled> matching JSON and Markdown receipts report <code>READY</code></li>
-<li><input type="checkbox" disabled> the workspace can begin Lab 01 without an unresolved environment warning</li>
+<li>The repository is available under your home <code>training</code> directory.</li>
+<li>Backend and frontend tests pass.</li>
+<li>Both services start successfully.</li>
+<li>The dashboard and Catalog page open in a browser.</li>
 </ul>
 
     </main>
@@ -307,8 +117,14 @@ document.addEventListener("click", async (event) => {
     document.execCommand("copy");
     temporary.remove();
   }
-  button.textContent = "Copied";
-  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
 });
   </script>
 </body>

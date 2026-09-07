@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 18: Parallelize Safely with Worktrees - Student</title>
+  <title>Lab 18: Isolate Parallel Work with Git Worktrees - Student</title>
   <style>
 :root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
 body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
@@ -22,9 +22,13 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
-.copy-code { position:absolute; right:10px; bottom:10px; min-width:68px; border:1px solid #526078; border-radius:5px; background:#1e293b; color:#f8fafc; padding:6px 10px; font:600 .82rem "Aptos","Segoe UI",Arial,sans-serif; cursor:pointer; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
 table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
 th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#eef3f8; }
@@ -37,157 +41,57 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <body>
   <div class="page">
     <aside class="banner">
-      <strong>Lab 18: Parallelize Safely with Worktrees</strong>
+      <strong>Lab 18: Isolate Parallel Work with Git Worktrees</strong>
       <span>Student workshop guide</span>
     </aside>
     <main>
-<h1 id="lab-18-parallelize-safely-with-worktrees">Lab 18: Parallelize Safely with Worktrees</h1>
-<p><strong>Module:</strong> Review</p>
-<p><strong>Previous recovery checkpoint:</strong> checkpoint/lab-17</p>
-<p><strong>Validation status:</strong> Content reviewed; execution validation pending</p>
-<h2 id="outcome">Outcome</h2>
-<p>Split independent work into isolated workspaces, compare outputs, and merge only the changes that satisfy the shared contract.</p>
-<p>Parallel Codex work is powerful when tasks are genuinely separable. It becomes risky when multiple runs edit the same ownership boundary without integration control.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>By the end of this lab, you will be able to:</p>
-<ol>
-<li>Decide when work is safe to parallelize.</li>
-<li>Use worktrees or isolated tasks to keep diffs separate.</li>
-<li>Give each task a narrow contract and verification target.</li>
-<li>Compare outputs before merging.</li>
-<li>Resolve conflicts with developer-owned integration judgment.</li>
-<li>Avoid accepting parallel work just because it completed.</li>
-</ol>
-<h2 id="key-concept">Key Concept</h2>
-<p>Parallelism is an engineering design choice:</p>
-<div class="code-block"><pre><code class="language-text">split by ownership -&gt; isolate workspace -&gt; verify each result
--&gt; compare diffs -&gt; integrate intentionally -&gt; run full checks</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not parallelize tightly coupled files unless the exercise is specifically about conflict handling.</p>
-<h2 id="starting-checkpoint">Starting Checkpoint</h2>
-<p>Continue in the workspace where you completed the previous lab. If recovery is required, follow the repository README and create a separate clean workspace from:</p>
-<div class="code-block"><pre><code class="language-text">checkpoint/lab-17</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Run:</p>
-<div class="code-block"><pre><code class="language-powershell">node scripts/workshop.mjs test-backend
-node scripts/workshop.mjs test-frontend</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Do not inspect <code>checkpoint/lab-18</code> until you have completed the lab or chosen the recovery path.</p>
-<h2 id="scenario-or-experiment-contract">Scenario or Experiment Contract</h2>
-<p>Split two small improvements:</p>
-<ul>
-<li>frontend task: polish customer table state and browser checklist notes</li>
-<li>backend task: review customer validation test coverage and add one missing focused test if needed</li>
-</ul>
-<p>Create:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-18/parallel-plan.md
-docs/learner/lab-18/frontend-task.md
-docs/learner/lab-18/backend-task.md
-docs/learner/lab-18/integration-record.md</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Allowed scope:</p>
-<div class="code-block"><pre><code class="language-text">docs/learner/lab-18/*
-sample-app/frontend/src/pages/CustomersPage.tsx
-sample-app/frontend/src/App.test.tsx
-sample-app/backend/src/test/java/com/codexenterprise/workshop/customer/*</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h2 id="exercises">Exercises</h2>
-<h3 id="exercise-1-decide-whether-the-work-can-split">Exercise 1: Decide Whether The Work Can Split</h3>
-<p><strong>Goal:</strong> Determine whether the proposed tasks are independent enough for parallel execution.</p>
-<p><strong>Instructions:</strong> Ask Codex to analyze ownership and integration risk before creating worktrees.</p>
-<p>Ask:</p>
-<div class="code-block"><pre><code class="language-text">Review the customer workflow and propose two independent worktree tasks: one frontend-facing and one backend-test-facing.
+<h1 id="lab-18-isolate-parallel-work-with-git-worktrees">Lab 18: Isolate Parallel Work with Git Worktrees</h1>
+<p>Parallel agents are useful only when their work is genuinely separable. Git worktrees give each task its own files, branch, diff, and test state while sharing one repository history.</p>
+<p>In this lab, you will split a frontend improvement from a backend test improvement, run them in separate worktrees, review both results, and integrate only accepted work.</p>
+<h2 id="exercise-1-test-whether-the-work-can-split">Exercise 1: Test Whether the Work Can Split</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Inspect the Customer workflow and propose two small, independent tasks:
 
-Do not edit source files. For each task, include scope, non-goals, files allowed, skill to use, focused check, and integration risk.
+1. a frontend task that improves one Customer table state
+2. a backend task that adds one missing Customer validation test
 
-Write the result to docs/learner/lab-18/parallel-plan.md.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the plan in the editor of your choice. Reject the split if both tasks need the same source files or the same unresolved design decision.</p>
-<h3 id="exercise-2-create-isolated-task-contracts">Exercise 2: Create Isolated Task Contracts</h3>
-<p><strong>Goal:</strong> Give each isolated Codex task an enforceable scope and proof obligation.</p>
-<p><strong>Instructions:</strong> Ask Codex to write both contracts from the approved split.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Create docs/learner/lab-18/frontend-task.md and backend-task.md from the approved parallel plan. Each contract must include its outcome, allowed files, non-goals, required skill, verification command, expected evidence, and stop condition. Make the contracts independent and do not edit source files.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h3 id="exercise-3-run-the-tasks-in-worktrees">Exercise 3: Run The Tasks In Worktrees</h3>
-<p><strong>Goal:</strong> Execute genuinely isolated work and preserve separate diffs.</p>
-<p><strong>Instructions:</strong> Create two Git worktrees from the same approved starting commit. Use one Codex task per worktree.</p>
-<p>Ask Codex in the primary workspace:</p>
-<div class="code-block"><pre><code class="language-text">Create two Git worktrees from the current commit for the Lab 18 frontend and backend tasks. Use descriptive branch and folder names. Do not make source changes in the primary workspace. Report each absolute worktree path and branch.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open one Codex task in each reported worktree. Give each task only its corresponding prompt below.</p>
-<p>Frontend prompt:</p>
-<div class="code-block"><pre><code class="language-text">Use the UI Builder skill. Complete only the frontend task in docs/learner/lab-18/frontend-task.md. Do not edit backend files. Run the focused frontend check and stop with changed files, evidence, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p>Backend prompt:</p>
-<div class="code-block"><pre><code class="language-text">Use the Unit Test Builder skill. Complete only the backend task in docs/learner/lab-18/backend-task.md. Do not edit frontend files. Run the focused backend check and stop with changed files, evidence, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h3 id="exercise-4-compare-outputs-before-integration">Exercise 4: Compare Outputs Before Integration</h3>
-<p><strong>Goal:</strong> Evaluate each isolated result before allowing it into the primary branch.</p>
-<p><strong>Instructions:</strong> Ask Codex in the primary workspace to inspect both worktree diffs and create the integration record. Do not merge yet.</p>
-<p>Ask Codex:</p>
-<div class="code-block"><pre><code class="language-text">Inspect the frontend and backend worktree diffs and test receipts. Create docs/learner/lab-18/integration-record.md using this table:
+For each task, name the outcome, allowed files, non-goals, skill, focused check, and likely integration risk. Do not edit files or create worktrees yet.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Reject the split if both tasks need the same files or an unresolved shared design decision.</p>
+<h2 id="exercise-2-create-the-worktrees">Exercise 2: Create the Worktrees</h2>
+<p>After approving both task contracts, prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Create two Git worktrees from the current commit for the approved Lab 18 frontend and backend tasks. Use descriptive branch and folder names.
 
-| Task | Files changed | Checks run | Keep? | Reason |
-|---|---|---|---|---|
-| frontend |  |  | yes/no |  |
-| backend |  |  | yes/no |  |
+Do not make source changes in the primary workspace. Report each absolute worktree path, branch, task contract, and cleanup command.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Open one Codex task in each worktree.</p>
+<p>Frontend worktree prompt:</p>
+<div class="code-block"><pre><code class="language-text">Use the UI Builder skill. Complete only the approved Lab 18 frontend task. Do not edit backend files. Run the focused frontend test and stop with changed files, test result, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Backend worktree prompt:</p>
+<div class="code-block"><pre><code class="language-text">Use the Unit Test Builder skill. Complete only the approved Lab 18 backend test task. Do not edit frontend files. Run the focused backend test and stop with changed files, test result, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="exercise-3-review-before-integration">Exercise 3: Review Before Integration</h2>
+<p>Return to the primary workspace and prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Inspect both Lab 18 worktree diffs and their test results. Do not merge.
 
-Also record conflicts, duplicated work, missing evidence, integration edits required, and final checks to run. Do not merge either branch.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<p><strong>Manual step:</strong> Open the integration record and both diffs in the review interface of your choice. Decide which result to keep; a completed task without adequate proof should not be selected.</p>
-<p>Also record:</p>
-<ul>
-<li>conflicts</li>
-<li>duplicated work</li>
-<li>missing evidence</li>
-<li>integration edits required</li>
-<li>final checks to run</li>
-</ul>
-<h3 id="exercise-5-integrate-and-verify">Exercise 5: Integrate And Verify</h3>
-<p><strong>Goal:</strong> Integrate only approved work and verify the combined state.</p>
-<p><strong>Instructions:</strong> Ask Codex to integrate the selected commits, resolve only reviewed conflicts, and run the complete checks.</p>
-<p>Ask:</p>
-<div class="code-block"><pre><code class="language-text">Integrate only the worktree results approved in `docs/learner/lab-18/integration-record.md`. Resolve conflicts only when the reviewed record explains the intended result. Run `node scripts/workshop.mjs test-backend` and `node scripts/workshop.mjs test-frontend`.
+For each result, report contract compliance, files changed, checks run, unsupported claims, conflicts, and integration risk. Recommend keep or reject, with the reason.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review each diff yourself. A completed task without adequate proof does not have to be integrated.</p>
+<h2 id="exercise-4-integrate-and-verify">Exercise 4: Integrate and Verify</h2>
+<p>Tell Codex exactly which result or results you approved:</p>
+<div class="code-block"><pre><code class="language-text">Integrate only these approved Lab 18 worktree results: &lt;branches or commits&gt;.
 
-Then review the integrated diff against the parallel plan and both task contracts. Append the commands, results, rejected work, and residual integration risk to docs/learner/lab-18/integration-record.md.</code></pre><button class="copy-code" type="button" aria-label="Copy code or prompt to clipboard">Copy</button></div>
-<h2 id="expected-result">Expected Result</h2>
+Do not include rejected work. Resolve a conflict only when the approved task contracts make the intended result clear. Run the complete backend and frontend test suites, then review the integrated diff against both contracts.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>After verification, ask Codex to remove the temporary worktrees and their local branches. Keep branches that contain work you still need to review.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Worktree paths differ by machine. Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Diagnose the current Lab 18 worktree state without deleting or discarding work. Show each worktree, branch, uncommitted diff, and safe next action. Wait for my decision before cleanup.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>To restore the integrated course state:</p>
+<div class="code-block"><pre><code class="language-text">Restore the completed Lab 18 state from completed-work/lab-18 into my primary workspace. Copy source and configuration files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, database files, or Git metadata. Run backend and frontend tests after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
-<li>parallel plan explains why the split is safe</li>
-<li>each task has a narrow contract</li>
-<li>task outputs are compared before integration</li>
-<li>only approved changes are kept</li>
-<li>full backend and frontend checks pass after integration</li>
-<li>residual integration risk is recorded</li>
-</ul>
-<h2 id="evidence-to-keep">Evidence To Keep</h2>
-<ul>
-<li>parallel plan</li>
-<li>frontend task contract</li>
-<li>backend task contract</li>
-<li>task outputs</li>
-<li>integration record</li>
-<li>final check receipts</li>
-</ul>
-<h2 id="skill-check">Skill Check</h2>
-<ol>
-<li>When is work safe to parallelize?</li>
-<li>What should each parallel task own?</li>
-<li>Why compare outputs before integration?</li>
-<li>What should block merging a parallel result?</li>
-<li>Who owns final integration?</li>
-</ol>
-<h2 id="common-mistakes-and-corrections">Common Mistakes and Corrections</h2>
-<table><thead><tr><th>Mistake</th><th>Correction</th></tr></thead><tbody>
-<tr><td>Parallelizing coupled work</td><td>Split by ownership boundary.</td></tr>
-<tr><td>Giving each task vague scope</td><td>Name files, non-goals, checks, and stop condition.</td></tr>
-<tr><td>Merging every completed result</td><td>Compare diffs and evidence first.</td></tr>
-<tr><td>Forgetting final regression checks</td><td>Run full checks after integration.</td></tr>
-<tr><td>Letting agents own integration</td><td>Developer makes the final merge decision.</td></tr>
-</tbody></table>
-<h2 id="recovery-path">Recovery Path</h2>
-<p>If task outputs overlap unexpectedly, stop and decide which work owns the shared file. Do not merge both versions blindly.</p>
-<p>If the environment cannot create actual worktrees, record the blocker and practice contract design only. A simulation does not complete the worktree competency or pass this lab.</p>
-<p>If integration becomes confusing, return to the last clean checkpoint and apply one selected task at a time.</p>
-<p>Use <code>checkpoint/lab-18</code> only after you have attempted the lab and recorded why recovery is needed.</p>
-<h2 id="done-when">Done When</h2>
-<ul>
-<li><input type="checkbox" disabled> parallel split is justified</li>
-<li><input type="checkbox" disabled> isolated task contracts exist</li>
-<li><input type="checkbox" disabled> two actual worktrees preserve separate diffs</li>
-<li><input type="checkbox" disabled> outputs were compared before integration</li>
-<li><input type="checkbox" disabled> final checks pass</li>
-<li><input type="checkbox" disabled> integration record is complete</li>
-<li><input type="checkbox" disabled> the workspace is ready for Lab 19</li>
+<li>the two tasks have separate ownership and files</li>
+<li>each task runs in its own worktree and branch</li>
+<li>both diffs are reviewed before integration</li>
+<li>only approved work is integrated</li>
+<li>full tests pass in the combined workspace</li>
+<li>temporary worktrees are cleaned up without losing unreviewed work</li>
 </ul>
 
     </main>
@@ -211,8 +115,14 @@ document.addEventListener("click", async (event) => {
     document.execCommand("copy");
     temporary.remove();
   }
-  button.textContent = "Copied";
-  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
 });
   </script>
 </body>

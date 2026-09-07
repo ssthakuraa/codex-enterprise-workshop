@@ -1,0 +1,14 @@
+{
+  "name": "@codex-enterprise-workshop/sqlite-inspector-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Least-privilege SQLite inspector used by the Codex Enterprise Workshop Lab 12.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "init-db": "node src/server.mjs init_fixture"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

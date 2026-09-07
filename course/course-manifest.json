@@ -5,57 +5,57 @@
                     {
                         "id":  "setup",
                         "module":  "Prepare",
-                        "title":  "Reliable Workspace and First Run",
+                        "title":  "Prepare and Run the Workshop",
                         "guide":  "course/student/setup.html",
-                        "recoveryCheckpoint":  "checkpoint/setup",
-                        "outcome":  "Create one recorded learner workspace, verify Codex and the cross-platform runtime, run tests, start the app, and produce an auditable readiness receipt."
+                        "recoveryCheckpoint":  "completed-work/setup",
+                        "outcome":  "Use Codex to prepare missing tools, build the application, start both services, and verify the starter dashboard."
                     },
                     {
                         "id":  "01",
                         "module":  "Foundation",
-                        "title":  "From AI Assistance to Controlled Delivery",
+                        "title":  "AGENTS.md, Your Project Constitution",
                         "guide":  "course/student/lab-01-agentic-foundations.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-01",
-                        "outcome":  "Deliver one small code correction with explicit scope, observed failure, focused verification, diff review, and a clear stop condition."
+                        "recoveryCheckpoint":  "completed-work/lab-01",
+                        "outcome":  "Observe how Codex works with weak guidance, strengthen AGENTS.md with repository standards, and repeat the same task to measure the improvement."
                     },
                     {
                         "id":  "02",
                         "module":  "Foundation",
-                        "title":  "Repository Onboarding Without Context Flooding",
+                        "title":  "Plan Before You Build",
                         "guide":  "course/student/lab-02-repository-onboarding.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-02",
-                        "outcome":  "Create a compact repository map that helps Codex find ownership boundaries without reading or pasting the whole codebase."
+                        "recoveryCheckpoint":  "completed-work/lab-02",
+                        "outcome":  "Compare an immediate coding request with a repository-grounded plan, correct the plan, and implement only the approved work."
                     },
                     {
                         "id":  "03",
                         "module":  "Foundation",
-                        "title":  "AGENTS.md as Engineering Standards",
+                        "title":  "Onboard Codex to an Unfamiliar Repository",
                         "guide":  "course/student/lab-03-agents.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-03",
-                        "outcome":  "Compare Codex output before and after AGENTS.md standards so learners can see how repository instructions improve consistency and reviewability."
+                        "recoveryCheckpoint":  "completed-work/lab-03",
+                        "outcome":  "Create a compact repository map that lets Codex locate architecture, ownership, and verification paths without repeatedly scanning the entire codebase."
                     },
                     {
                         "id":  "04",
                         "module":  "Foundation",
-                        "title":  "Context Engineering for a Real Change",
+                        "title":  "Give Codex the Right Context",
                         "guide":  "course/student/lab-04-context-engineering.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-04",
-                        "outcome":  "Compare noisy and bounded context for the same change, then create a task-specific context pack with business rules, ownership boundaries, verification commands, and non-goals."
+                        "recoveryCheckpoint":  "completed-work/lab-04",
+                        "outcome":  "Separate facts, decisions, inferences, and noise, then build a focused context pack that improves the Customer search plan."
                     },
                     {
                         "id":  "05",
                         "module":  "Foundation",
-                        "title":  "Guardrails for Safe Local Agent Work",
+                        "title":  "Add Deterministic Guardrails with Hooks",
                         "guide":  "course/student/lab-05-hooks-guardrails.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-05",
-                        "outcome":  "Add lightweight guardrails that protect lab assets, preserve learner work, and make repeated verification safer."
+                        "recoveryCheckpoint":  "completed-work/lab-05",
+                        "outcome":  "Experience noisy automation, replace it with focused hooks, and decide which rules belong in deterministic checks rather than prose."
                     },
                     {
                         "id":  "06",
                         "module":  "Reusable Skills",
                         "title":  "Build the REST Service Builder Skill",
                         "guide":  "course/student/lab-06-rest-service-builder-skill.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-06",
+                        "recoveryCheckpoint":  "completed-work/lab-06",
                         "outcome":  "Extract the service, repository, validation, logging, and focused-test pattern into a REST Service Builder skill that Codex can reuse."
                     },
                     {
@@ -63,71 +63,71 @@
                         "module":  "Reusable Skills",
                         "title":  "Build the UI Builder Skill",
                         "guide":  "course/student/lab-07-ui-builder-skill.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-07",
+                        "recoveryCheckpoint":  "completed-work/lab-07",
                         "outcome":  "Create a UI Builder skill that uses the shared page, search, filters, table toolbar, modal, and browser-check pattern for future screens."
                     },
                     {
                         "id":  "08",
                         "module":  "Structured Execution",
-                        "title":  "Plan with a Lightweight ExecPlan",
+                        "title":  "Plan Cross-Layer Work with an ExecPlan",
                         "guide":  "course/student/lab-08-lightweight-execplan.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-08",
-                        "outcome":  "Use an ExecPlan to list work items, selected skills, affected files, checks, and human approval points before Codex edits code."
+                        "recoveryCheckpoint":  "completed-work/lab-08",
+                        "outcome":  "Create and review a Lightweight ExecPlan whose work items name the right skills, affected areas, proof, decisions, and stop conditions."
                     },
                     {
                         "id":  "09",
                         "module":  "Structured Execution",
                         "title":  "Recover and Replan When Work Drifts",
                         "guide":  "course/student/lab-09-agent-recovery.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-09",
+                        "recoveryCheckpoint":  "completed-work/lab-09",
                         "outcome":  "Detect a run that is expanding beyond the approved plan, preserve useful work, and resume from a smaller verified contract."
                     },
                     {
                         "id":  "10",
                         "module":  "Structured Execution",
-                        "title":  "Deliver a Full Customer Service Slice",
+                        "title":  "Build the Customer Service",
                         "guide":  "course/student/lab-10-customer-service-slice.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-10",
+                        "recoveryCheckpoint":  "completed-work/lab-10",
                         "outcome":  "Build a transactional customer onboarding service with validation, idempotency, useful errors, logging, and focused tests."
                     },
                     {
                         "id":  "11",
                         "module":  "Structured Execution",
-                        "title":  "Deliver a Full Customer UI Slice",
+                        "title":  "Build the Customer Workspace",
                         "guide":  "course/student/lab-11-customer-ui-slice.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-11",
+                        "recoveryCheckpoint":  "completed-work/lab-11",
                         "outcome":  "Build a customer maintenance page with search, filters, realistic table data, form validation, API states, and browser-visible proof."
                     },
                     {
                         "id":  "12",
                         "module":  "Tooling",
-                        "title":  "Design Least-Privilege Tool Contracts",
+                        "title":  "Give Codex a Least-Privilege Data Tool",
                         "guide":  "course/student/lab-12-tool-contracts.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-12",
+                        "recoveryCheckpoint":  "completed-work/lab-12",
                         "outcome":  "Build and test a repository-owned SQLite inspection tool that lets Codex verify data without giving it broad database power."
                     },
                     {
                         "id":  "13",
                         "module":  "Tooling",
-                        "title":  "Use Browser Verification as a Development Gate",
+                        "title":  "Verify the Application in a Browser",
                         "guide":  "course/student/lab-13-browser-verification-gate.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-13",
+                        "recoveryCheckpoint":  "completed-work/lab-13",
                         "outcome":  "Run visible browser checks that prove layout, search, filtering, modal behavior, and error states from a user\u0027s point of view."
                     },
                     {
                         "id":  "14",
                         "module":  "Tooling",
-                        "title":  "Analyze HAR Evidence",
+                        "title":  "Analyze the Browser Network with HAR",
                         "guide":  "course/student/lab-14-har-analysis.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-14",
+                        "recoveryCheckpoint":  "completed-work/lab-14",
                         "outcome":  "Capture and inspect HAR evidence for unnecessary requests, slow calls, failed responses, and payload mistakes before calling UI work done."
                     },
                     {
                         "id":  "15",
                         "module":  "Tooling",
-                        "title":  "Analyze JFR and Runtime Data",
+                        "title":  "Analyze Backend Runtime Behavior with JFR",
                         "guide":  "course/student/lab-15-jfr-runtime-analysis.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-15",
+                        "recoveryCheckpoint":  "completed-work/lab-15",
                         "outcome":  "Connect API behavior, logs, database rows, and JFR findings so backend delivery includes performance and diagnostic evidence."
                     },
                     {
@@ -135,55 +135,55 @@
                         "module":  "Review",
                         "title":  "Run Independent Code Review",
                         "guide":  "course/student/lab-16-independent-review.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-16",
+                        "recoveryCheckpoint":  "completed-work/lab-16",
                         "outcome":  "Use a review-oriented pass to find behavioral risk, missing checks, weak logs, and maintainability issues before merge."
                     },
                     {
                         "id":  "17",
                         "module":  "Review",
-                        "title":  "Use Specialist Review Skills",
+                        "title":  "Use Specialist Skills as a Review Team",
                         "guide":  "course/student/lab-17-specialist-review-skills.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-17",
+                        "recoveryCheckpoint":  "completed-work/lab-17",
                         "outcome":  "Run focused specialist reviews and reconcile their findings into one developer-owned change plan."
                     },
                     {
                         "id":  "18",
                         "module":  "Review",
-                        "title":  "Parallelize Safely with Worktrees",
+                        "title":  "Isolate Parallel Work with Git Worktrees",
                         "guide":  "course/student/lab-18-worktrees.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-18",
+                        "recoveryCheckpoint":  "completed-work/lab-18",
                         "outcome":  "Split independent work into isolated workspaces, compare outputs, and merge only the changes that satisfy the shared contract."
                     },
                     {
                         "id":  "19",
                         "module":  "Release Readiness",
-                        "title":  "Specify and Evaluate Order Entry",
+                        "title":  "Specify Submit Order and Its Evals",
                         "guide":  "course/student/lab-19-order-entry-spec-evals.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-19",
+                        "recoveryCheckpoint":  "completed-work/lab-19",
                         "outcome":  "Turn order-entry risks into acceptance criteria, negative cases, evaluation fixtures, and implementation boundaries."
                     },
                     {
                         "id":  "20",
                         "module":  "Release Readiness",
-                        "title":  "Use Release ExecPlan",
+                        "title":  "Build and Approve a Release ExecPlan",
                         "guide":  "course/student/lab-20-release-execplan.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-20",
+                        "recoveryCheckpoint":  "completed-work/lab-20",
                         "outcome":  "Create a release-grade ExecPlan that includes design review, technical design, skills, coding, tests, HAR, JFR, review, done audit, and PR package."
                     },
                     {
                         "id":  "21",
                         "module":  "Release Readiness",
-                        "title":  "Package Skills into an Enterprise Plugin",
+                        "title":  "Package the Enterprise Delivery Plugin",
                         "guide":  "course/student/lab-21-enterprise-plugin.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-21",
+                        "recoveryCheckpoint":  "completed-work/lab-21",
                         "outcome":  "Package the repository skills and tool contracts into a plugin-style asset with review checks, ownership notes, and rollout guidance."
                     },
                     {
                         "id":  "22",
                         "module":  "Capstone",
-                        "title":  "Deliver Submit Order as a Release Candidate",
+                        "title":  "Deliver Submit Order",
                         "guide":  "course/student/lab-22-submit-order-capstone.html",
-                        "recoveryCheckpoint":  "checkpoint/lab-22",
+                        "recoveryCheckpoint":  "completed-work/lab-22",
                         "outcome":  "Deliver submit order through the full workflow: plan, design, implementation, tests, browser proof, HAR/JFR, data reconciliation, review, done audit, and PR-ready summary."
                     }
                 ]
