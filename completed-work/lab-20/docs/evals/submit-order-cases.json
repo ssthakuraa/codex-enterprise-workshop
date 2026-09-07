@@ -1,0 +1,16 @@
+{
+  "contract": "docs/specs/submit-order.md",
+  "cases": [
+    { "id": "ORDER-001", "name": "valid single line", "expectedStatus": 201, "expectedLines": 1, "risk": "server-owned pricing" },
+    { "id": "ORDER-002", "name": "valid multiple lines", "expectedStatus": 201, "expectedLines": 2, "risk": "total reconciliation" },
+    { "id": "ORDER-003", "name": "missing customer", "expectedStatus": 404, "expectedWrites": 0, "risk": "referential validation" },
+    { "id": "ORDER-004", "name": "inactive customer", "expectedStatus": 400, "expectedWrites": 0, "risk": "customer eligibility" },
+    { "id": "ORDER-005", "name": "inactive item", "expectedStatus": 400, "expectedWrites": 0, "risk": "catalog eligibility" },
+    { "id": "ORDER-006", "name": "nonpositive quantity", "expectedStatus": 400, "expectedWrites": 0, "risk": "input validation" },
+    { "id": "ORDER-007", "name": "missing effective price", "expectedStatus": 400, "expectedWrites": 0, "risk": "pricing coverage" },
+    { "id": "ORDER-008", "name": "matching replay", "expectedStatus": 201, "expectedOrders": 1, "risk": "idempotent retry" },
+    { "id": "ORDER-009", "name": "mismatched replay", "expectedStatus": 409, "expectedOrders": 1, "risk": "idempotency misuse" },
+    { "id": "ORDER-010", "name": "invalid line in multiple-line order", "expectedStatus": 400, "expectedWrites": 0, "risk": "atomic rollback" },
+    { "id": "ORDER-011", "name": "duplicate item lines", "expectedStatus": 400, "expectedWrites": 0, "risk": "ambiguous totals" }
+  ]
+}

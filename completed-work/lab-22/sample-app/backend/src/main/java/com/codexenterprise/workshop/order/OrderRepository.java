@@ -62,13 +62,13 @@ public class OrderRepository {
         return orders.stream().findFirst();
     }
 
-    public boolean activeCustomerExists(long customerId) {
-        Integer count = jdbcTemplate.queryForObject(
-                "select count(*) from customers where customer_id = ? and status = 'ACTIVE'",
-                Integer.class,
+    public Optional<String> customerStatus(long customerId) {
+        List<String> statuses = jdbcTemplate.query(
+                "select status from customers where customer_id = ?",
+                (rs, rowNum) -> rs.getString("status"),
                 customerId
         );
-        return count != null && count == 1;
+        return statuses.stream().findFirst();
     }
 
     public Optional<String> priceListCurrency(long priceListId) {

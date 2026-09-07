@@ -13,12 +13,22 @@ import {
 } from "./policy.mjs";
 
 const toolDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const repoRoot = resolve(toolDir, "..", "..");
+const repoRoot = findWorkspaceRoot(toolDir);
 const bridgeSource = join(toolDir, "java", "SqliteInspectorCli.java");
 const bridgeClassDir = join(toolDir, "build", "classes");
 const bridgeClass = join(bridgeClassDir, "SqliteInspectorCli.class");
 const defaultDb = join(repoRoot, ".training", "mcp", "workshop-inspector.db");
 const sqliteVersion = "3.46.1.3";
+
+function findWorkspaceRoot(start) {
+  let candidate = resolve(process.env.WORKSHOP_ROOT || start);
+  while (true) {
+    if (existsSync(join(candidate, "sample-app", "backend"))) return candidate;
+    const parent = dirname(candidate);
+    if (parent === candidate) throw new Error("Workshop root was not found above the SQLite inspector.");
+    candidate = parent;
+  }
+}
 
 function javaCommand(name) {
   const executable = process.platform === "win32" ? `${name}.exe` : name;

@@ -1,0 +1,10 @@
+[mcp_servers.sqlite_inspector]
+command = "node"
+args = ["tools/sqlite-inspector-mcp/src/mcp-server.mjs"]
+cwd = "."
+enabled_tools = ["find_customer_by_email", "get_order_by_number", "count_records"]
+startup_timeout_sec = 20
+tool_timeout_sec = 30
+
+[mcp_servers.sqlite_inspector.env]
+SQLITE_INSPECTOR_DB = "sample-app/backend/workshop.db"

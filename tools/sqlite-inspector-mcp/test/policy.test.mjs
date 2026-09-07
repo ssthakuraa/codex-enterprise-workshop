@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { resolve } from "node:path";
 import { describe, it } from "node:test";
 import { callTool, initFixture, listTools } from "../src/server.mjs";
 import { classifyReadonlySql, normalizeMaxRows } from "../src/policy.mjs";
+
+process.env.SQLITE_INSPECTOR_DB = resolve("build", "policy.db");
 
 describe("SQLite inspector policy", () => {
   it("exposes only the three declared tools with closed schemas", () => {

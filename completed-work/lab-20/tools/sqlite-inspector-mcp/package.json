@@ -5,10 +5,18 @@
   "type": "module",
   "description": "Least-privilege SQLite inspector used by the Codex Enterprise Workshop Lab 12.",
   "scripts": {
+    "start": "node src/mcp-server.mjs",
     "test": "node --test test/*.test.mjs",
     "init-db": "node src/server.mjs init_fixture"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.0.0",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.0.0"
   }
 }

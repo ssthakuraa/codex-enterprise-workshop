@@ -53,6 +53,7 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <ul>
 <li><code>docs/specs/submit-order.md</code></li>
 <li><code>docs/evals/submit-order-cases.md</code></li>
+<li><code>docs/evals/submit-order-cases.json</code></li>
 <li><code>docs/plans/submit-order-release-execplan.md</code></li>
 </ul>
 <p>Prompt Codex:</p>
@@ -63,7 +64,7 @@ Confirm the approved implementation phases, allowed scope, selected skills, requ
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Execute only the approved Submit Order backend phase using the REST Service Builder skill.
 
-Implement order header and lines, atomic SQLite persistence, server-owned effective pricing and totals, validation, idempotency by client request ID, safe logs, audit fields, and focused tests. Follow docs/specs/submit-order.md and docs/evals/submit-order-cases.md.
+Implement order header and lines, atomic SQLite persistence, server-owned effective pricing and totals, validation, idempotency by client request ID, safe logs, audit fields, and focused tests. Follow the specification and both eval files. Map each automated test to its eval case ID and identify cases that require browser or log inspection.
 
 Do not edit frontend files or add payment, tax, discounts, inventory allocation, shipping, fulfillment, or approvals. Run focused tests and the full backend suite. Stop at the backend review gate with changed files, requirement-to-test mapping, observed results, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Review the diff. Confirm that the client cannot supply authoritative price or totals and that any failed line leaves no partial order.</p>
@@ -110,6 +111,8 @@ Recommend READY FOR HUMAN REVIEW only when every required gate passes. Otherwise
 <div class="code-block"><pre><code class="language-text">Restore the completed Lab 21 state from completed-work/lab-21 into my workspace. Copy source, configuration, specification, eval, plan, and plugin files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, database files, HAR files, or JFR files. Run backend, frontend, skill, and plugin checks after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>To inspect the finished reference implementation after you have attempted the capstone:</p>
 <div class="code-block"><pre><code class="language-text">Compare my workspace with completed-work/lab-22. Do not copy anything yet. Explain the smallest source and configuration differences that prevent the Submit Order checks from passing, then wait for my approval.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>After reviewing that comparison, use this prompt to accept the recovery:</p>
+<div class="code-block"><pre><code class="language-text">Apply the approved source and configuration files from completed-work/lab-22. Preserve my learner notes and do not copy build output, dependency caches, logs, database files, HAR files, or JFR files. Run the complete workshop validation and report any remaining failure.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
 <li>backend pricing, totals, idempotency, and atomic persistence satisfy the specification</li>

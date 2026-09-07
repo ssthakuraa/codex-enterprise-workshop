@@ -47,7 +47,7 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
     <main>
 <h1 id="lab-12-give-codex-a-least-privilege-data-tool">Lab 12: Give Codex a Least-Privilege Data Tool</h1>
 <p>The Customer workflow now writes to SQLite. API tests prove application behavior, but sometimes an engineer must inspect stored data directly. Giving an agent arbitrary SQL access would solve that need by creating a larger risk.</p>
-<p>In this lab, you will define and test a narrow SQLite Inspector tool. The lesson applies to MCP servers and every other agent tool: useful access should expose the smallest capability needed for the task, with denied behavior tested as carefully as allowed behavior.</p>
+<p>In this lab, you will turn a broad SQLite query tool into a least-privilege MCP server. MCP is the protocol Codex uses to discover a tool's schema and call it. A passing helper script is not enough: the finished service must negotiate MCP over standard input and output, appear in Codex, and enforce the same policy at the protocol boundary.</p>
 <h2 id="exercise-1-define-the-authority-boundary">Exercise 1: Define the Authority Boundary</h2>
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Inspect the Customer data model, the planned Order verification needs, and the starter SQLite Inspector tool. Do not edit files.
@@ -58,14 +58,15 @@ The finished contract should support exact Customer lookup, Order lookup, and co
 <p>Review the proposal. The starter accepts bounded read-only SQL so you can see why “read only” is not enough. Replace that broad surface with named operations; do not merely add more SQL filters.</p>
 <h2 id="exercise-2-implement-and-test-the-contract">Exercise 2: Implement and Test the Contract</h2>
 <p>Prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Replace the starter contract in tools/sqlite-inspector-mcp with the approved named operations.
+<div class="code-block"><pre><code class="language-text">Replace the starter contract in tools/sqlite-inspector-mcp with the approved named operations. Implement a real STDIO MCP server with locked SDK dependencies. Add .codex/config.toml so a trusted Codex project registers the server against sample-app/backend/workshop.db.
 
 Keep the tool portable across Windows, macOS, and Linux. It must locate repository-owned or standard runtime dependencies without hard-coded user paths. Add contract tests for every allowed operation and for denied arbitrary SQL, mutation, unapproved tables, alternate database files, and paths outside the repository.
 
-Do not change application behavior. Run node scripts/workshop.mjs test-sqlite-inspector and stop with the contract, changed files, test result, and residual risks.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+Add an MCP client integration test that negotiates the protocol, lists the tools, calls an allowed operation, and proves arbitrary SQL is absent. Do not change application behavior. Run node scripts/workshop.mjs test-sqlite-inspector and stop with the contract, changed files, test result, and residual risks.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Review both the implementation and the denied-operation tests. A friendly error must explain the boundary without revealing sensitive paths or internals.</p>
 <p>Use a disposable test fixture for the planned Order lookup. The fixture may define the minimum Order tables needed to test the tool contract, but this lab must not add those tables to the application schema; the application gains Order persistence in the capstone.</p>
-<h2 id="exercise-3-verify-customer-data">Exercise 3: Verify Customer Data</h2>
+<h2 id="exercise-3-connect-codex-and-verify-customer-data">Exercise 3: Connect Codex and Verify Customer Data</h2>
+<p>Fully exit and reopen Codex so it loads the new project MCP configuration. Open the workshop project, enter <code>/mcp</code>, and confirm that <code>sqlite_inspector</code> is connected with only the three approved operations.</p>
 <p>Create a Customer through the API, then prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Use the approved SQLite Inspector operations to find the customer I just created and its billing address.
 
@@ -85,6 +86,8 @@ Explain whether it should remain repository-owned or be distributed by a central
 <li>the tool exposes exact Customer lookup, Order lookup, and approved entity counts</li>
 <li>arbitrary SQL, mutation, alternate databases, and outside paths are denied</li>
 <li>allowed and denied behavior have executable tests</li>
+<li>the MCP client test completes initialization, tool discovery, and a tool call</li>
+<li><code>/mcp</code> shows <code>sqlite_inspector</code> after Codex restarts</li>
 <li>runtime discovery works without a hard-coded user path</li>
 <li>Codex can reconcile an API result with stored Customer data</li>
 <li>application behavior remains unchanged</li>

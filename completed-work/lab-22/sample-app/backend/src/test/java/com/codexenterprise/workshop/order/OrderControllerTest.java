@@ -48,6 +48,8 @@ class OrderControllerTest {
         jdbcTemplate.update("delete from customer_events");
         jdbcTemplate.update("delete from customer_addresses");
         jdbcTemplate.update("delete from customers");
+        jdbcTemplate.update("delete from price_list_lines where item_id >= 9000");
+        jdbcTemplate.update("delete from items where item_id >= 9000");
         jdbcTemplate.update("""
                 insert into customers (customer_id, customer_number, display_name, email, status)
                 values (1, 'CUST-00001', 'Northstar Coffee', 'buyer@northstar.example', 'ACTIVE')
@@ -187,6 +189,77 @@ class OrderControllerTest {
 
         assertThat(rowCount("order_headers")).isZero();
         assertThat(rowCount("order_lines")).isZero();
+    }
+
+    @Test
+    void rejectsMissingAndInactiveCustomersWithoutWritingOrderRows() throws Exception {
+        submit("order-submit-missing-customer", 404, 99, 1001, 1);
+
+        jdbcTemplate.update("""
+                insert into customers (customer_id, customer_number, display_name, email, status)
+                values (2, 'CUST-00002', 'Paused Buyer', 'paused@example.test', 'ON_HOLD')
+                """);
+        submit("order-submit-inactive-customer", 400, 2, 1001, 1);
+
+        assertNoOrderState();
+    }
+
+    @Test
+    void rejectsInactiveItemAndMissingPriceWithoutWritingOrderRows() throws Exception {
+        jdbcTemplate.update("insert into items (item_id, sku, item_name, active) values (9001, 'SKU-INACTIVE', 'Inactive Item', 0)");
+        submit("order-submit-inactive-item", 400, 1, 9001, 1);
+
+        jdbcTemplate.update("insert into items (item_id, sku, item_name, active) values (9002, 'SKU-NO-PRICE', 'Unpriced Item', 1)");
+        submit("order-submit-missing-price", 400, 1, 9002, 1);
+
+        assertNoOrderState();
+    }
+
+    @Test
+    void rejectsNonpositiveQuantityWithoutWritingOrderRows() throws Exception {
+        submit("order-submit-zero-quantity", 400, 1, 1001, 0);
+        assertNoOrderState();
+    }
+
+    @Test
+    void rollsBackEveryRowWhenOneLineIsInvalid() throws Exception {
+        mockMvc.perform(post("/api/orders")
+                        .header("Idempotency-Key", "order-submit-atomic")
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "customerId": 1,
+                                  "priceListId": 2001,
+                                  "lines": [
+                                    { "itemId": 1001, "quantity": 1 },
+                                    { "itemId": 9999, "quantity": 1 }
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        assertNoOrderState();
+    }
+
+    private void submit(String idempotencyKey, int expectedStatus, long customerId, long itemId, int quantity) throws Exception {
+        mockMvc.perform(post("/api/orders")
+                        .header("Idempotency-Key", idempotencyKey)
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "customerId": %d,
+                                  "priceListId": 2001,
+                                  "lines": [{ "itemId": %d, "quantity": %d }]
+                                }
+                                """.formatted(customerId, itemId, quantity)))
+                .andExpect(status().is(expectedStatus));
+    }
+
+    private void assertNoOrderState() {
+        assertThat(rowCount("order_headers")).isZero();
+        assertThat(rowCount("order_lines")).isZero();
+        assertThat(rowCount("order_events")).isZero();
+        assertThat(rowCount("order_idempotency_records")).isZero();
     }
 
     private int rowCount(String tableName) {

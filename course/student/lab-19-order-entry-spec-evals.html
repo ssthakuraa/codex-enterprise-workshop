@@ -47,14 +47,14 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
     <main>
 <h1 id="lab-19-specify-submit-order-and-its-evals">Lab 19: Specify Submit Order and Its Evals</h1>
 <p>“Build order entry” is enough to start a conversation, but not enough to authorize implementation. It leaves pricing, transactions, duplicate submissions, errors, and release proof to inference.</p>
-<p>In this lab, you will turn that request into an executable specification: observable behavior, trust boundaries, negative cases, and eval fixtures defined before code exists.</p>
+<p>In this lab, you will turn that request into a testable specification: observable behavior, trust boundaries, negative cases, and machine-readable eval cases defined before code exists.</p>
 <h2 id="exercise-1-expose-the-ambiguity">Exercise 1: Expose the Ambiguity</h2>
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Without inspecting the repository, describe what “build submit order” might require. Keep it brief and list every assumption. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Then ask Codex to inspect the existing Catalog, pricing, and Customer capabilities. Compare the repository facts with its assumptions.</p>
 <h2 id="exercise-2-write-the-release-contract">Exercise 2: Write the Release Contract</h2>
 <p>Prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Create docs/specs/submit-order.md as an executable specification for Submit Order.
+<div class="code-block"><pre><code class="language-text">Create docs/specs/submit-order.md as a testable specification for Submit Order.
 
 Use the existing Catalog, price-list, Customer, and application patterns. Cover the API request and response, order header and lines, validation, atomic persistence, idempotency by client request ID, error mapping, safe logs and audit fields, UI obligations, and evidence required before release.
 
@@ -70,9 +70,9 @@ For each boundary, define the validation point, failure response, persisted-stat
 <p>Server-owned calculations prevent a stale, defective, or hostile client from becoming the source of truth.</p>
 <h2 id="exercise-4-create-evals-before-code">Exercise 4: Create Evals Before Code</h2>
 <p>Prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Create docs/evals/submit-order-cases.md from the specification.
+<div class="code-block"><pre><code class="language-text">Create docs/evals/submit-order-cases.md for human review and docs/evals/submit-order-cases.json as the machine-readable case inventory.
 
-For each case, provide concrete input, expected HTTP result, expected order header and line state, expected log or audit signal, and the risk covered.
+Give every case a stable ID. For each case, provide concrete input, expected HTTP result, expected order header and line state, expected log or audit signal, and the risk covered. Keep the Markdown and JSON inventories aligned so the capstone can map tests to case IDs.
 
 Include at least:
 - valid single-line order
@@ -102,6 +102,7 @@ Find ambiguous behavior, missing negative cases, weak trust boundaries, untestab
 <li>server-owned price, totals, status, and audit fields are explicit</li>
 <li>failure cases require atomic behavior</li>
 <li>evals cover happy paths and plausible defects</li>
+<li>each eval has a stable ID in a machine-readable inventory</li>
 <li>a fresh review resolves important ambiguity</li>
 <li>a human acceptance decision is recorded</li>
 <li>application source remains unchanged</li>

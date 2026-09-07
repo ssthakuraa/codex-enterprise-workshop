@@ -493,13 +493,19 @@ function validatePlugin() {
 function testSqliteInspector() {
   const toolDir = path.join(toolsDir, "sqlite-inspector-mcp");
   if (!existsSync(toolDir)) throw new Error("SQLite inspector has not been implemented yet.");
+  const npm = resolveNpm();
+  if (!npm) throw new Error("npm is unavailable. Supply the offline bundle or install a compatible Node.js runtime.");
+  if (!existsSync(path.join(toolDir, "node_modules", "@modelcontextprotocol", "server"))) {
+    console.log("SQLite Inspector dependencies are absent; installing the locked dependency graph with npm ci.");
+    run(npm.command, [...npm.prefix, "ci"], { cwd: toolDir, env: npmEnvironment(), label: "SQLite Inspector npm install" });
+  }
   const dbDir = path.join(repoRoot, ".training", "mcp");
   const dbPath = path.join(dbDir, "workshop-inspector.db");
   mkdirSync(dbDir, { recursive: true });
   rmSync(dbPath, { force: true });
   const env = { ...process.env, SQLITE_INSPECTOR_DB: dbPath };
   run(process.execPath, ["src/server.mjs", "init_fixture"], { cwd: toolDir, env, label: "SQLite fixture initialization" });
-  run(process.execPath, ["--test", "test/policy.test.mjs"], { cwd: toolDir, env, label: "SQLite inspector tests" });
+  run(process.execPath, ["--test", "test/*.test.mjs"], { cwd: toolDir, env, label: "SQLite inspector tests" });
   console.log("SQLite inspector contract tests passed.");
 }
 

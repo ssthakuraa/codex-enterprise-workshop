@@ -54,8 +54,10 @@ public class OrderService {
     }
 
     private void validateRequest(SubmitOrderRequest request) {
-        if (!orderRepository.activeCustomerExists(request.customerId())) {
-            throw new ResponseStatusException(BAD_REQUEST, "Customer must exist and be active.");
+        String customerStatus = orderRepository.customerStatus(request.customerId())
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Customer was not found."));
+        if (!"ACTIVE".equals(customerStatus)) {
+            throw new ResponseStatusException(BAD_REQUEST, "Customer must be active.");
         }
         Set<Long> itemIds = new HashSet<>();
         for (SubmitOrderLineRequest line : request.lines()) {
