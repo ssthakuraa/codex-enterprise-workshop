@@ -187,7 +187,7 @@ const labs: LabEntry[] = [
     checkpoint: "completed-work/lab-15",
     principle: "Backend performance evidence belongs in normal delivery",
     capability: "JFR Analyzer and SQLite reconciliation",
-    practice: "customer/order service runtime",
+    practice: "Customer service runtime",
     outcome: "Connect API behavior, logs, database rows, and JFR findings so backend delivery includes performance and diagnostic evidence."
   },
   {
