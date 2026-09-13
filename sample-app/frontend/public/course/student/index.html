@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex Enterprise Workshop Course Guide - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+</style>
+</head>
+<body>
+  <div class="page">
+    <aside class="banner">
+      <strong>Codex Enterprise Workshop Course Guide</strong>
+      <span>Student workshop guide</span>
+    </aside>
+    <main>
+<h1>Codex Enterprise Workshop</h1>
+<p>Follow the course in order, starting with <a href="setup.html">Setup</a>. Each chapter adds an engineering practice, capability, or release gate to the same workshop application.</p>
+<nav aria-label="Workshop chapters">
+<h2>Prepare</h2>
+<ol>
+<li><a href="setup.html">Setup: Prepare and Run the Workshop</a></li>
+</ol>
+<h2>Foundation</h2>
+<ol>
+<li><a href="lab-01-agentic-foundations.html">Lab 01: AGENTS.md, Your Project Constitution</a></li>
+<li><a href="lab-02-repository-onboarding.html">Lab 02: Plan Before You Build</a></li>
+<li><a href="lab-03-agents.html">Lab 03: Onboard Codex to an Unfamiliar Repository</a></li>
+<li><a href="lab-04-context-engineering.html">Lab 04: Give Codex the Right Context</a></li>
+<li><a href="lab-05-hooks-guardrails.html">Lab 05: Add Deterministic Guardrails with Hooks</a></li>
+</ol>
+<h2>Reusable Skills</h2>
+<ol>
+<li><a href="lab-06-rest-service-builder-skill.html">Lab 06: Build a REST Service Builder Skill</a></li>
+<li><a href="lab-07-ui-builder-skill.html">Lab 07: Build a UI Builder Skill</a></li>
+</ol>
+<h2>Structured Execution</h2>
+<ol>
+<li><a href="lab-08-lightweight-execplan.html">Lab 08: Plan Cross-Layer Work with an ExecPlan</a></li>
+<li><a href="lab-09-agent-recovery.html">Lab 09: Steer and Recover a Drifting Task</a></li>
+<li><a href="lab-10-customer-service-slice.html">Lab 10: Build the Customer Service</a></li>
+<li><a href="lab-11-customer-ui-slice.html">Lab 11: Build the Customer Workspace</a></li>
+</ol>
+<h2>Tooling</h2>
+<ol>
+<li><a href="lab-12-tool-contracts.html">Lab 12: Give Codex a Least-Privilege Data Tool</a></li>
+<li><a href="lab-13-browser-verification-gate.html">Lab 13: Verify the Application in a Browser</a></li>
+<li><a href="lab-14-har-analysis.html">Lab 14: Analyze the Browser Network with HAR</a></li>
+<li><a href="lab-15-jfr-runtime-analysis.html">Lab 15: Analyze Backend Runtime Behavior with JFR</a></li>
+</ol>
+<h2>Review</h2>
+<ol>
+<li><a href="lab-16-independent-review.html">Lab 16: Run an Independent Code Review</a></li>
+<li><a href="lab-17-specialist-review-skills.html">Lab 17: Use Specialist Skills as a Review Team</a></li>
+<li><a href="lab-18-worktrees.html">Lab 18: Isolate Parallel Work with Git Worktrees</a></li>
+</ol>
+<h2>Release Readiness</h2>
+<ol>
+<li><a href="lab-19-order-entry-spec-evals.html">Lab 19: Specify Submit Order and Its Evals</a></li>
+<li><a href="lab-20-release-execplan.html">Lab 20: Build and Approve a Release ExecPlan</a></li>
+<li><a href="lab-21-enterprise-plugin.html">Lab 21: Package the Enterprise Delivery Plugin</a></li>
+</ol>
+<h2>Capstone</h2>
+<ol>
+<li><a href="lab-22-submit-order-capstone.html">Lab 22: Deliver Submit Order</a></li>
+</ol>
+</nav>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>
