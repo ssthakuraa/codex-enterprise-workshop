@@ -75,6 +75,7 @@ Keep the skill reusable. Do not include completed Customer or Order code. Do not
 <p>Open <code>.agents/skills/rest-service-builder/SKILL.md</code> in your editor. Confirm that it teaches engineering decisions without hard-coding the answer to a future lab.</p>
 <h2 id="exercise-4-test-the-skill-before-using-it">Exercise 4: Test the Skill Before Using It</h2>
 <p>Forward-testing asks a skill to handle a realistic future request without allowing implementation. It exposes missing guidance while changes are still cheap.</p>
+<p>Start a fresh Codex task in this repository after creating or changing the skill. Confirm that the new task can discover the saved skill before running the prompt; do not rely on the conversation that created it.</p>
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Use the REST Service Builder skill to plan, but not implement, a Customer onboarding API.
 

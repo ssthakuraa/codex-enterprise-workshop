@@ -66,6 +66,8 @@ Confirm the approved implementation phases, allowed scope, selected skills, requ
 
 Implement order header and lines, atomic SQLite persistence, server-owned effective pricing and totals, validation, idempotency by client request ID, safe logs, audit fields, and focused tests. Follow the specification and both eval files. Map each automated test to its eval case ID and identify cases that require browser or log inspection.
 
+Align the SQLite Inspector's fixed Order queries with this approved schema instead of leaving them tied to Lab 12's disposable prototype tables. Preserve the existing named operations, closed inputs, read-only policy, and approved Order header/line output fields. Add protocol tests that reconcile a committed application Order, its lines, server prices, and totals. Do not add arbitrary SQL or database-selection authority.
+
 Do not edit frontend files or add payment, tax, discounts, inventory allocation, shipping, fulfillment, or approvals. Run focused tests and the full backend suite. Stop at the backend review gate with changed files, requirement-to-test mapping, observed results, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Review the diff. Confirm that the client cannot supply authoritative price or totals and that any failed line leaves no partial order.</p>
 <h2 id="phase-2-build-the-ui">Phase 2: Build the UI</h2>

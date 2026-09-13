@@ -51,7 +51,7 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <h2 id="exercise-1-expose-the-ambiguity">Exercise 1: Expose the Ambiguity</h2>
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Without inspecting the repository, describe what “build submit order” might require. Keep it brief and list every assumption. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>Then ask Codex to inspect the existing Catalog, pricing, and Customer capabilities. Compare the repository facts with its assumptions.</p>
+<p>Then ask Codex to inspect the existing Catalog, pricing, and Customer capabilities, <code>course/contracts/order-read.md</code>, and the <code>smoke-submit-order</code> command in <code>scripts/workshop.mjs</code>. Compare the repository facts with its assumptions. The read contract and smoke request are existing integration constraints, not hidden answer keys. Resolve any conflict with those constraints explicitly before approving the specification.</p>
 <h2 id="exercise-2-write-the-release-contract">Exercise 2: Write the Release Contract</h2>
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Create docs/specs/submit-order.md as a testable specification for Submit Order.
@@ -64,7 +64,7 @@ Keep payment, tax, discounts, inventory allocation, shipping, fulfillment, and a
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Review docs/specs/submit-order.md and add explicit trust boundaries.
 
-The client may send customer ID, item ID, quantity, requested date, and client request ID. The backend must select the effective price and calculate unit price, line totals, order total, initial status, and audit fields.
+The client may send customer ID, selected price list ID, item ID, quantity, requested date, and client request ID. Validate the selected price list; the backend must select the effective price and calculate unit price, line totals, order total, initial status, and audit fields. Keep the request shape and idempotency header compatible with the existing smoke command, or explicitly resolve and review a proposed contract change before implementation.
 
 For each boundary, define the validation point, failure response, persisted-state expectation, and proof required. Reject inactive customers, inactive items, nonpositive quantities, and missing effective price coverage without writing a partial order.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Server-owned calculations prevent a stale, defective, or hostile client from becoming the source of truth.</p>

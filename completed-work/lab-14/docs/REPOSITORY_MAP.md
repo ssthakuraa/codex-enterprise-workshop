@@ -29,6 +29,7 @@ sample-app/backend/
     WorkshopApplication.java
     api/          HTTP controllers
     catalog/      Items, price lists, and price list lines
+    customer/     Customer onboarding, search, and detail API
     common/       Shared API response types
     reference/    Small read-only reference APIs
   src/main/resources/
@@ -53,7 +54,7 @@ sample-app/frontend/
   src/
     api/          API client and React Query hooks
     components/   App shell and reusable UI components
-    pages/        Page-level workflow surfaces
+    pages/        Page-level workflow surfaces, including Customer directory and detail
 ```
 
 ## Verification Entry Points

@@ -8,13 +8,14 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   statSync,
   writeFileSync
 } from "node:fs";
-import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { nodeRequirement, supportsNode } from "./runtime-requirements.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "..");
@@ -29,8 +30,12 @@ function fail(message) {
 }
 
 function option(name, fallback) {
-  const index = process.argv.indexOf(`--${name}`);
-  return index >= 0 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
+  const flag = `--${name}`;
+  const index = process.argv.findIndex((arg) => arg === flag || arg.startsWith(`${flag}=`));
+  if (index < 0) return fallback;
+  const value = process.argv[index] === flag ? process.argv[index + 1] : process.argv[index].slice(flag.length + 1);
+  if (!value || value.startsWith("--")) throw new Error(`Missing value for ${flag}.`);
+  return value;
 }
 
 function hasFlag(name) {
@@ -178,7 +183,8 @@ function mavenEnvironment() {
 
 function mavenArgs(args) {
   const bundledRepo = path.join(toolsDir, "m2-repository");
-  return existsSync(bundledRepo) ? [...args, `-Dmaven.repo.local=${bundledRepo}`] : args;
+  mkdirSync(bundledRepo, { recursive: true });
+  return [...args, `-Dmaven.repo.local=${bundledRepo}`];
 }
 
 function runMaven(args) {
@@ -256,13 +262,13 @@ function preflight() {
   const npm = resolveNpm();
   const checks = [
     { name: "Repository root", status: existsSync(path.join(backendDir, "pom.xml")) && existsSync(path.join(frontendDir, "package.json")) ? "PASS" : "BLOCKED", detail: repoRoot },
-    { name: "Node.js", status: Number(process.versions.node.split(".")[0]) >= 20 ? "PASS" : "BLOCKED", detail: `${process.execPath} (${process.version})` },
+    { name: "Node.js", status: supportsNode(process.versions.node) ? "PASS" : "BLOCKED", detail: `${process.execPath} (${process.version}); requires ${nodeRequirement}` },
     { name: "Java", status: java ? "PASS" : "BLOCKED", detail: java ? `${java.source}: ${java.command}` : "not found" },
     { name: "Maven", status: maven ? "PASS" : "BLOCKED", detail: maven ? `${maven.source}: ${maven.detail ?? maven.command}` : "not found" },
     { name: "npm", status: npm ? "PASS" : "BLOCKED", detail: npm ? `${npm.source}: ${npm.command}` : "not found" },
     { name: "Git", status: commandAvailable("git") ? "PASS" : "BLOCKED", detail: commandAvailable("git") ? "available on PATH" : "not found" },
     { name: "Frontend dependencies", status: existsSync(path.join(frontendDir, "node_modules")) ? "PASS" : "WARN", detail: existsSync(path.join(frontendDir, "node_modules")) ? "installed" : "first verification will run npm ci" },
-    { name: "Maven dependency cache", status: existsSync(path.join(toolsDir, "m2-repository")) || existsSync(path.join(homedir(), ".m2", "repository")) ? "PASS" : "WARN", detail: existsSync(path.join(toolsDir, "m2-repository")) ? "repository cache available" : existsSync(path.join(homedir(), ".m2", "repository")) ? "user cache available" : "first backend verification may download dependencies" }
+    { name: "Maven dependency cache", status: existsSync(path.join(toolsDir, "m2-repository")) ? "PASS" : "WARN", detail: existsSync(path.join(toolsDir, "m2-repository")) ? "repository cache available" : "first backend verification creates tools/m2-repository and may download dependencies" }
   ];
   const result = {
     checkedAt: new Date().toISOString(),
@@ -309,7 +315,30 @@ function startBackend() {
     mkdirSync(path.dirname(jfrPath), { recursive: true });
     const repository = path.join(repoRoot, "tmp", "jfr-repository");
     mkdirSync(repository, { recursive: true });
-    args.push(`-Dspring-boot.run.jvmArguments=-XX:FlightRecorderOptions=repository=${repository} -XX:StartFlightRecording=filename=${jfrPath},settings=profile,dumponexit=true`);
+    const jfrName = isWindows ? "jfr.exe" : "jfr";
+    const jfrTool = firstExisting([
+      path.join(toolsDir, "jdk", "bin", jfrName),
+      ...(process.env.JAVA_HOME ? [path.join(process.env.JAVA_HOME, "bin", jfrName)] : [])
+    ]) ?? commandOnPath(jfrName);
+    if (!jfrTool) throw new Error("JFR requires a full JDK with the jfr configure command (Java 17+).");
+    const baseProfile = path.resolve(path.dirname(realpathSync(jfrTool)), "..", "lib", "jfr", "profile.jfc");
+    if (!existsSync(baseProfile)) throw new Error(`JDK recording profile is missing: ${baseProfile}`);
+    const safeProfile = path.join(repoRoot, ".workshop", "jfr", "workshop-profile.jfc");
+    mkdirSync(path.dirname(safeProfile), { recursive: true });
+    run(jfrTool, ["configure", "--input", baseProfile, "--output", safeProfile,
+      "jdk.InitialEnvironmentVariable#enabled=false",
+      "jdk.InitialSystemProperty#enabled=false",
+      "jdk.JVMInformation#enabled=false",
+      "jdk.SystemProcess#enabled=false",
+      "jdk.ProcessStart#enabled=false"
+    ], { capture: true, label: "JFR profile preparation" });
+    // Quote each JVM argument for Maven's tokenizer; commas delimit JFR settings.
+    const recordingPath = (value) => {
+      if (/[,"\r\n]/.test(value)) throw new Error("JFR paths cannot contain commas, quotes, or newlines.");
+      return value.split(path.sep).join("/");
+    };
+    args.push(`-Dspring-boot.run.jvmArguments="-XX:FlightRecorderOptions=repository=${recordingPath(repository)}" "-XX:StartFlightRecording=filename=${recordingPath(jfrPath)},settings=${recordingPath(safeProfile)},dumponexit=true"`);
+    console.log("JFR excludes initial environment, system properties, JVM information, and process inventory/start events. Review recordings before sharing.");
     console.log(`JFR recording will be finalized at: ${jfrPath}`);
   }
   runMaven(args);
@@ -321,10 +350,14 @@ function startFrontend() {
 }
 
 async function getJson(url, options) {
+  return (await getJsonResponse(url, options)).body;
+}
+
+async function getJsonResponse(url, options) {
   const response = await fetch(url, { ...options, signal: AbortSignal.timeout(10000) });
   const body = await response.json();
   if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}.`);
-  return body;
+  return { body, response };
 }
 
 async function smokeTest() {
@@ -392,7 +425,7 @@ function setHooks() {
   if (!existsSync(source)) throw new Error(`Missing hook profile: ${source}`);
   mkdirSync(path.dirname(target), { recursive: true });
   cpSync(source, target);
-  console.log(`Installed ${profile} Lab 05 hooks. Restart Codex before testing discovery.`);
+  console.log(`Installed ${profile} Lab 05 hooks. Restart Codex from the repository root, then review and trust the changed hooks before testing native activity.`);
 }
 
 function testHooks() {
@@ -404,6 +437,13 @@ function testHooks() {
   if (allowed) throw new Error("Allowed guide read unexpectedly produced a blocking response.");
   const blocked = execFileSync(process.execPath, [hook], { input: blockedInput, encoding: "utf8" });
   if (!blocked.includes('"permissionDecision":"deny"')) throw new Error("Guide write did not produce the expected denial.");
+  for (const filePath of ["completed-work/lab-05/AGENTS.md", "completed-work\\lab-05\\AGENTS.md"]) {
+    const input = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: filePath, content: "fixture-only" } });
+    const result = JSON.parse(execFileSync(process.execPath, [hook], { input, encoding: "utf8" }));
+    if (result.hookSpecificOutput?.permissionDecision !== "deny") throw new Error("Completed-solution write did not produce the expected denial.");
+  }
+  const applicationInput = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "sample-app/example.txt", content: "fixture-only" } });
+  if (execFileSync(process.execPath, [hook], { input: applicationInput, encoding: "utf8" }).trim()) throw new Error("Application write unexpectedly blocked.");
   const sentinel = "secret-like text should not be recorded in quiet mode";
   const recordInput = JSON.stringify({ hook_event_name: "PostToolUse", tool_name: "Bash", cwd: repoRoot, permission_mode: "default", model: "test-model", tool_input: { command: sentinel } });
   execFileSync(process.execPath, [recorder, "--mode", "quiet"], { input: recordInput, encoding: "utf8" });
@@ -414,18 +454,26 @@ function testHooks() {
 
 async function smokeCustomerOnboarding(baseUrl = option("base-url", "http://localhost:8080")) {
   const key = `smoke-customer-${randomUUID().replaceAll("-", "")}`;
+  const requestId = `smoke-${randomUUID()}`;
   const email = `smoke+${randomUUID().slice(0, 8)}@northstar.example`;
   const request = {
     displayName: "Smoke Test Customer",
     email,
     billingAddress: { line1: "100 Market Street", city: "San Francisco", region: "CA", postalCode: "94105", countryCode: "US" }
   };
-  const options = { method: "POST", headers: { "content-type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(request) };
-  const created = await getJson(`${baseUrl}/api/customers`, options);
+  const options = { method: "POST", headers: { "content-type": "application/json", "Idempotency-Key": key, "X-Request-Id": requestId }, body: JSON.stringify(request) };
+  const createdResponse = await getJsonResponse(`${baseUrl}/api/customers`, options);
+  const created = createdResponse.body;
   if (!created.success || !created.data?.customerNumber || created.data.email !== email) throw new Error("Customer onboarding smoke create failed.");
-  const replayed = await getJson(`${baseUrl}/api/customers`, options);
+  const replayedResponse = await getJsonResponse(`${baseUrl}/api/customers`, options);
+  const replayed = replayedResponse.body;
   if (!replayed.success || replayed.data?.customerNumber !== created.data.customerNumber) throw new Error("Customer onboarding smoke replay failed.");
-  console.log(`Customer onboarding smoke test passed for ${created.data.customerNumber}.`);
+  const correlated = createdResponse.response.headers.get("x-request-id") === requestId
+    && replayedResponse.response.headers.get("x-request-id") === requestId;
+  if (hasFlag("require-request-correlation") && !correlated) {
+    throw new Error("Customer onboarding request ID was not echoed by both responses.");
+  }
+  console.log(`Customer onboarding smoke test passed for ${created.data.customerNumber}; requestId=${requestId}; correlated=${correlated}.`);
 }
 
 async function smokeCustomerUi() {
@@ -476,18 +524,53 @@ function validatePlugin() {
   const manifestPath = path.join(pluginRoot, ".codex-plugin", "plugin.json");
   if (!existsSync(manifestPath)) throw new Error(`Missing plugin manifest: ${manifestPath}`);
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  for (const field of ["name", "version", "description", "author", "interface"]) if (!(field in manifest)) throw new Error(`Plugin manifest missing required field: ${field}`);
+  for (const field of ["name", "version", "description", "author", "interface", "skills"]) if (!(field in manifest)) throw new Error(`Plugin manifest missing required field: ${field}`);
   if (manifest.name !== path.basename(pluginRoot)) throw new Error(`Unexpected plugin name: ${manifest.name}`);
   if (!/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error("Plugin version must be strict semver.");
-  const skillFiles = walkFiles(path.join(pluginRoot, "skills")).filter((file) => path.basename(file) === "SKILL.md");
-  if (!skillFiles.length) throw new Error("Plugin must package at least one skill.");
-  for (const governance of ["governance/OWNERSHIP.md", "governance/ROLLOUT.md"]) if (!existsSync(path.join(pluginRoot, governance))) throw new Error(`Missing governance file: ${governance}`);
+
+  const readRequiredContent = (relativePath, label) => {
+    const file = path.join(pluginRoot, relativePath);
+    if (!existsSync(file)) throw new Error(`Missing ${label}: ${relativePath}`);
+    const content = readFileSync(file, "utf8");
+    if (!content.trim()) throw new Error(`${label} must not be empty: ${relativePath}`);
+    return content;
+  };
+  readRequiredContent("README.md", "plugin README");
+
+  if (typeof manifest.skills !== "string" || !manifest.skills.trim()) throw new Error("Plugin manifest skills must be a non-empty path.");
+  const skillsRoot = path.resolve(pluginRoot, manifest.skills);
+  if (skillsRoot !== pluginRoot && !skillsRoot.startsWith(`${pluginRoot}${path.sep}`)) throw new Error("Plugin skills path must stay inside the plugin package.");
+  if (!existsSync(skillsRoot)) throw new Error(`Missing plugin skills directory: ${manifest.skills}`);
+  const skillDirectories = readdirSync(skillsRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory());
+  if (!skillDirectories.length) throw new Error("Plugin must package at least one skill.");
+
+  const declaredSkillNames = new Map();
+  for (const entry of skillDirectories) {
+    const skillFile = path.join(skillsRoot, entry.name, "SKILL.md");
+    if (!existsSync(skillFile)) throw new Error(`${entry.name}: required SKILL.md is missing`);
+    const content = readFileSync(skillFile, "utf8");
+    const frontMatter = content.match(/^---\s*\r?\n([\s\S]*?)^---\s*$/m);
+    const nameMatch = frontMatter?.[1].match(/^name:\s*([^\r\n]+?)\s*$/m);
+    if (!nameMatch) throw new Error(`${entry.name}: SKILL.md front matter must declare name`);
+    const declaredName = nameMatch[1].trim().replace(/^(?:"([^"]+)"|'([^']+)')$/, "$1$2");
+    const normalizedName = declaredName.toLowerCase();
+    if (declaredSkillNames.has(normalizedName)) {
+      throw new Error(`Packaged skill names must be unique: ${declaredName} is declared by ${declaredSkillNames.get(normalizedName)} and ${entry.name}`);
+    }
+    declaredSkillNames.set(normalizedName, entry.name);
+  }
+
+  for (const governance of ["governance/OWNERSHIP.md", "governance/ROLLOUT.md"]) {
+    readRequiredContent(governance, "governance file");
+  }
   for (const file of walkFiles(pluginRoot)) {
     const content = readFileSync(file, "utf8");
     if (/\[TODO:|TODO placeholder/.test(content)) throw new Error(`Plugin contains unfinished placeholder text: ${file}`);
-    if (file.includes(`${path.sep}docs${path.sep}learner${path.sep}`) || path.extname(file) === ".html") throw new Error(`Plugin contains course-only material: ${file}`);
+    const relativePath = path.relative(pluginRoot, file).split(path.sep).join("/");
+    const forbiddenPath = /(^|\/)(?:course|completed-work|checkpoints?|answers?|answer-key|solutions?|learners?)(\/|$)/i;
+    if (forbiddenPath.test(relativePath) || path.extname(file).toLowerCase() === ".html") throw new Error(`Plugin contains course-only material: ${relativePath}`);
   }
-  console.log(`Plugin validation passed for ${pluginRoot}.`);
+  console.log(`Plugin structural validation passed for ${pluginRoot}. Governance quality still requires human review.`);
 }
 
 function testSqliteInspector() {
@@ -539,7 +622,7 @@ Lab utilities:
   set-hooks --profile quiet|noisy|disabled
   test-hooks
   test-sqlite-inspector
-  smoke-customer-onboarding [--base-url <url>]
+  smoke-customer-onboarding [--base-url <url>] [--require-request-correlation]
   smoke-customer-ui [--backend-url <url>] [--frontend-url <url>]
   smoke-submit-order [--base-url <url>]
   validate-skills

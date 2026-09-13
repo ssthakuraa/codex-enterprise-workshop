@@ -29,6 +29,7 @@ sample-app/backend/
     WorkshopApplication.java
     api/          HTTP controllers
     catalog/      Items, price lists, and price list lines
+    customer/     Customer onboarding, search, and detail API
     common/       Shared API response types
     reference/    Small read-only reference APIs
   src/main/resources/

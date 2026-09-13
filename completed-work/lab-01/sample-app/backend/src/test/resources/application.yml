@@ -2,7 +2,7 @@ spring:
   main:
     banner-mode: off
   datasource:
-    url: jdbc:sqlite:file:workshop.db?cache=shared
+    url: jdbc:sqlite:file:workshop-tests?mode=memory&cache=shared
     driver-class-name: org.sqlite.JDBC
   sql:
     init:

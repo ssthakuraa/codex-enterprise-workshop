@@ -16,7 +16,7 @@ try {
 
 const normalized = JSON.stringify(input).replaceAll("\\\\", "/").toLowerCase();
 const toolName = String(input.tool_name ?? input.toolName ?? "").toLowerCase();
-const targetsCourseGuide = normalized.includes("course/");
+const targetsCourseGuide = normalized.includes("course/") || normalized.includes("completed-work/");
 const directWriteTool = ["apply_patch", "edit", "write"].includes(toolName);
 const shellMutation = /\b(set-content|add-content|out-file|remove-item|move-item|copy-item|rm|mv|cp|sed\s+-i)\b/.test(normalized);
 
@@ -25,7 +25,7 @@ if (targetsCourseGuide && (directWriteTool || shellMutation)) {
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
       permissionDecision: "deny",
-      permissionDecisionReason: "Generated course guides are read-only learner material. Edit learner evidence or application files instead."
+      permissionDecisionReason: "Generated course guides and completed solutions are read-only learner material. Edit learner evidence or application files instead."
     }
   }));
 }

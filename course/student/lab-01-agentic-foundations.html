@@ -94,7 +94,7 @@ Do not add generic programming advice. Every new rule must prevent a concrete mi
 <div class="code-block"><pre><code class="language-text">node scripts/workshop.mjs prepare-lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Give Codex the exact prompt from Exercise 1:</p>
 <div class="code-block"><pre><code class="language-text">The effective-price API fails when the requested date is exactly the price line's end date. Find the cause, fix the defect, and verify the result.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>Compare the two attempts. The second attempt should show clearer scope, better use of repository conventions, focused verification, and a more complete final report.</p>
+<p>Compare scope, use of repository conventions, focused verification, and the final report across both attempts. Record improvement, no observable change, or regression as observed; a successful first attempt is a valid result. Do not claim a causal improvement from a single pair of runs.</p>
 <h2 id="exercise-4-refine-the-rules">Exercise 4: Refine the Rules</h2>
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Compare the two effective-price attempts. Identify which AGENTS.md rules materially improved the second attempt, which rules had no observable effect, and which important repository rule is still missing.
@@ -111,7 +111,7 @@ Preserve my docs/learner notes. Do not copy node_modules, target, dist, database
 <ul>
 <li><code>AGENTS.md</code> contains concise rules specific to this repository.</li>
 <li>The same debugging prompt was run before and after the instruction update.</li>
-<li>You can explain which rules improved Codex's behavior.</li>
+<li>You can explain which rules changed Codex's observed behavior and which had no observable effect.</li>
 <li>Backend and frontend tests pass.</li>
 </ul>
 

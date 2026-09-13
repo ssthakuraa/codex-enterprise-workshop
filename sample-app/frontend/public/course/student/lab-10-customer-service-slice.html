@@ -46,9 +46,10 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
     </aside>
     <main>
 <h1 id="lab-10-build-the-customer-service">Lab 10: Build the Customer Service</h1>
-<p>You now have an approved plan and a REST Service Builder skill derived from this repository. In this lab, you will use both to implement Customer onboarding as a complete backend slice.</p>
+<p>You now have an approved search/read plan and a REST Service Builder skill derived from this repository. Customer code has not been implemented yet. In this lab, you will build the planned search/read backend and add Customer onboarding, providing the API foundation for Lab 11.</p>
 <p>The important lesson is not that Codex can generate Spring Boot code. It is that a reusable skill and an explicit feature contract allow Codex to work with less repeated prompting while you retain control of business decisions.</p>
 <h2 id="customer-onboarding-contract">Customer Onboarding Contract</h2>
+<p>Use <code>course/contracts/customer-onboarding-request.md</code> for the exact endpoint, header, request body, transaction boundary, and response behavior. Ask Codex to resolve its workspace path when opening it outside the editor. The requirements below summarize it; they do not replace it.</p>
 <p>The API must:</p>
 <ul>
 <li>create an active customer with a display name, email, and billing address, including region</li>
@@ -61,19 +62,23 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <li>preserve all existing Catalog behavior</li>
 </ul>
 <p>Do not build the Customer page in this lab.</p>
+<h2 id="search-and-read-boundary">Search And Read Boundary</h2>
+<p>Implement the backend work from <code>docs/plans/customer-search.md</code>: search by name or email, status and region filters, and customer details. Also include customer-number search for Lab 11. Agree on endpoint/query names, matching rules, statuses, region values, and missing-customer behavior before implementation, and record those decisions in the plan. Seed realistic customers that exercise the filters. Suspended customers remain visible; Order implementation stays out of scope.</p>
 <h2 id="exercise-1-confirm-the-backend-plan">Exercise 1: Confirm the Backend Plan</h2>
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Read AGENTS.md, docs/REPOSITORY_MAP.md, docs/plans/customer-search.md, and the REST Service Builder skill.
 
-Inspect the current Customer backend and compare it with the Customer onboarding contract in Lab 10. Do not edit files.
+Read course/contracts/customer-onboarding-request.md and the Lab 10 search/read requirements. Inspect the existing Catalog backend, schema, and test patterns; label new Customer files as proposed, not existing. Do not edit application files.
 
-Propose the smallest backend implementation plan. Name the API contract, affected files, validation and idempotency decisions, logging boundaries, focused tests, regression tests, and anything that needs my approval.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+Propose the smallest backend implementation plan covering search, read, and onboarding. Name the API contract, affected files, validation and idempotency decisions, logging boundaries, focused tests, regression tests, and anything that needs my approval. Explain how the onboarding scope extends the earlier search/read plan and update that plan only after approval.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Correct unsupported assumptions before approving the plan.</p>
 <h2 id="exercise-2-implement-with-the-skill">Exercise 2: Implement with the Skill</h2>
 <p>Prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Implement the approved Customer onboarding plan using the REST Service Builder skill.
+<div class="code-block"><pre><code class="language-text">Implement the approved Customer search, read, and onboarding backend plan using the REST Service Builder skill.
 
 Keep changes within the Customer package, shared API error handling when necessary, SQLite schema and seed data, Customer tests, and the customer onboarding smoke check. Do not edit frontend files or begin Order work.
+
+After implementation, update docs/REPOSITORY_MAP.md and the approved plan to distinguish the Customer backend that now exists from frontend or Order work that remains unimplemented. Preserve unrelated repository facts.
 
 Run focused Customer tests, the customer onboarding smoke check, and the full backend test suite. Stop after summarizing changed files, behavior proved, important log behavior, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Review the diff in Codex. Confirm that:</p>
@@ -104,7 +109,7 @@ Identify any important step the task needed but the skill failed to prompt for. 
 <div class="code-block"><pre><code class="language-text">Restore the completed Lab 10 state from completed-work/lab-10 into my workspace. Copy source and configuration files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, or database files. Run the Customer smoke check and backend tests after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
-<li>the Customer onboarding contract is implemented</li>
+<li>Customer search/read behavior and the onboarding contract are implemented</li>
 <li>service boundaries follow the repository pattern</li>
 <li>idempotency and duplicate email behavior are tested</li>
 <li>useful logs do not expose customer payloads</li>

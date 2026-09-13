@@ -7,6 +7,9 @@ dist/
 coverage/
 test-results/
 playwright-report/
+*.har
+*.jfr
+tmp/
 *.tsbuildinfo
 
 # Repository-local runtime and dependency caches

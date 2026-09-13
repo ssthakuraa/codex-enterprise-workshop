@@ -56,6 +56,7 @@ Include request latency, SQL activity, exceptions, allocation pressure, blocking
 
 Write the checklist to docs/learner/lab-15/jfr-checklist.md. Do not edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="exercise-2-record-a-known-workflow">Exercise 2: Record a Known Workflow</h2>
+<p>Keep raw recordings local and ignored by Git. JFR can contain process metadata, paths, application data, and secrets; a recording is not automatically safe to publish. Review exported summaries before sharing them. Use synthetic workshop traffic only, and do not upload raw recordings to an external analysis service without reviewing their contents and obtaining permission.</p>
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Start the backend with Java Flight Recorder enabled:
 
@@ -65,6 +66,7 @@ Run node scripts/workshop.mjs smoke-customer-onboarding while recording. Preserv
 
 Do not substitute logs or elapsed time for the JFR recording.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>If your terminal is running the backend interactively, stop it with <code>Ctrl+C</code> after the smoke check.</p>
+<p>The smoke command sends and reports an opaque request ID without printing the idempotency key. <code>correlated=false</code> means the responses did not both echo that ID; record the diagnostic gap instead of claiming full correlation. If you add and test request correlation as an accepted diagnostic fix, rerun the smoke with <code>--require-request-correlation</code> to enforce it. Earlier labs do not require this instrumentation to exist already.</p>
 <h2 id="exercise-3-reconcile-the-transaction">Exercise 3: Reconcile the Transaction</h2>
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Reconcile the recorded Customer onboarding request across the API response, service logs, and SQLite data.
@@ -87,7 +89,7 @@ Preserve API behavior. Run focused backend tests, record the same workflow again
 <p>Do not optimize a hypothesis. Record it as a follow-up requiring a better workload.</p>
 <h2 id="exercise-6-add-the-backend-runtime-gate">Exercise 6: Add the Backend Runtime Gate</h2>
 <p>Prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Add a concise backend runtime verification rule to the project’s done criteria.
+<div class="code-block"><pre><code class="language-text">Add a concise backend runtime verification rule to the delivery/done criteria in root AGENTS.md. Preserve existing rules.
 
 Require useful logs and data reconciliation for changed write workflows, and JFR review for meaningful backend units of work. Define what blocks completion, how an unavailable recording is reported, and how measured residual risk is carried into review. Show me the diff.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Approve the rule, then run backend tests.</p>

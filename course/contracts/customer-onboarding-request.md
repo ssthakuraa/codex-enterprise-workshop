@@ -39,6 +39,8 @@
 
 ## Non-Goals
 
+This workshop gate verifies durable sequential replay and atomic writes. It does not establish a production concurrency or load guarantee. Report observed SQLite lock conflicts and untested concurrent-request behavior explicitly; do not infer concurrency safety from passing replay tests or introduce a database/locking redesign without approval.
+
 - authentication and authorization
 - customer update/delete
 - address verification

@@ -47,7 +47,7 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
     <main>
 <h1 id="setup-prepare-and-run-the-workshop">Setup: Prepare and Run the Workshop</h1>
 <p>In this chapter, you will use Codex to prepare the required development tools, build and start the workshop application, and confirm that the frontend, backend, API, and SQLite database are working.</p>
-<p>Use one workspace for the entire workshop. You need Git, Codex, Node.js 20 or newer, and an internet connection for the first setup. Codex can install Java 17 and Maven 3.9 locally in the repository when they are not already available.</p>
+<p>Use one workspace for the entire workshop. You need Git, Codex, a supported Node.js version (22.22.2+ within 22.x, 24.15.0+ within 24.x, or 26+), and an internet connection for the first setup. Older Node versions and Node 23/25 do not satisfy the locked frontend dependencies. Codex can install Java 17 and Maven 3.9 locally in the repository when they are not already available.</p>
 <h2 id="1-create-your-workshop-workspace">1. Create Your Workshop Workspace</h2>
 <p>Use the following commands in Windows PowerShell to create a <code>training</code> directory in your Windows user home and clone the workshop repository.</p>
 <div class="code-block"><pre><code class="language-powershell">New-Item -ItemType Directory -Force -Path &quot;$env:USERPROFILE\training&quot;
@@ -66,7 +66,7 @@ cd codex-enterprise-workshop</code></pre><button class="copy-code" type="button"
 
 Read README.md and scripts/workshop.mjs. Run the workspace initialization and preflight checks. Inspect all prerequisites before making changes.
 
-Use compatible tools already installed on the computer. If Java or Maven is missing, prefer a repository-local installation under tools/ so the workshop remains isolated. Ask before making a machine-wide change. Do not modify application source code.
+Use compatible tools already installed on the computer. If Java or Maven is missing, prefer a repository-local installation under tools/jdk and tools/maven so the workshop remains isolated. Download from official sources, verify the published checksums, and keep archives in the ignored tools/_downloads directory. Ask before making a machine-wide change. Do not modify application source code.
 
 Install the frontend dependencies, run the backend tests, and run the frontend tests and production build. Diagnose and retry setup failures. If you cannot continue, report the exact blocker and the action I need to take.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Codex should run these repository commands as part of setup:</p>

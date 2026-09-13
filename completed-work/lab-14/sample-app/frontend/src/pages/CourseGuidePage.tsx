@@ -34,7 +34,7 @@ const labs: LabEntry[] = [
     principle: "Durable project instructions improve every task",
     capability: "AGENTS.md design and validation",
     practice: "Repeat a pricing fix before and after guidance",
-    outcome: "Observe Codex with weak guidance, strengthen AGENTS.md with repository standards, and repeat the same task to measure the improvement."
+    outcome: "Observe Codex with weak guidance, strengthen AGENTS.md with repository standards, and repeat the same task to compare observed behavior."
   },
   {
     id: "02",
@@ -133,7 +133,7 @@ const labs: LabEntry[] = [
     principle: "Use skills to enforce service consistency",
     capability: "REST Service Builder application",
     practice: "customer onboarding API",
-    outcome: "Build a transactional customer onboarding service with validation, idempotency, useful errors, logging, and focused tests."
+    outcome: "Build Customer search and read APIs plus transactional onboarding with validation, idempotency, useful errors, logging, and focused tests."
   },
   {
     id: "11",

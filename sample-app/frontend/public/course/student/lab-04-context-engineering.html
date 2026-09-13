@@ -85,10 +85,10 @@ Do not modify application code. Show me the context-pack diff.</code></pre><butt
 <p>Run the customer-search planning task again:</p>
 <div class="code-block"><pre><code class="language-text">Plan customer search by name, number, and email.
 
-Use AGENTS.md, docs/REPOSITORY_MAP.md, docs/DOMAIN_MAP.md, and docs/context-packs/FULL_STACK_CHANGE.md. Inspect only the customer backend, customer page, frontend API/query layer, shared table components, schema, and focused tests needed to verify the plan.
+Use AGENTS.md, docs/REPOSITORY_MAP.md, docs/DOMAIN_MAP.md, and docs/context-packs/FULL_STACK_CHANGE.md. Customers are not implemented yet. Inspect only the existing Catalog backend/page, frontend API/query layer, shared table components, schema, and focused tests needed to establish reusable patterns. Clearly separate these verified sources from proposed new Customer files and schema changes; do not use completed-work to fill in missing implementation.
 
 Separate facts, inferences, and decisions. Include scope, non-goals, affected files, API behavior, UI behavior, tests, browser checks, and a stop condition. Do not implement.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>Compare this plan with the noisy attempt. The better plan should be shorter, more specific, and easier to review.</p>
+<p>Compare this plan with the noisy attempt for specificity, unsupported assumptions, relevance, and reviewability. A better-grounded plan may be longer because it identifies missing decisions. Record the observed tradeoff instead of treating brevity as proof of quality; note that earlier reads may still influence a comparison in the same task.</p>
 <h2 id="if-you-get-stuck">If You Get Stuck</h2>
 <p>Ask Codex:</p>
 <div class="code-block"><pre><code class="language-text">I am stuck in Lab 04. Restore the completed Lab 04 source from completed-work/lab-04 into my workshop workspace.

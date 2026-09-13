@@ -75,7 +75,7 @@ Keep the map concise and link to source paths instead of describing every file. 
 <div class="code-block"><pre><code class="language-text">Using AGENTS.md and docs/REPOSITORY_MAP.md, identify the files and tests that would be relevant to adding customer search by name, number, and email.
 
 Separate verified facts from assumptions. Do not inspect unrelated modules, do not use completed-work, and do not modify files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>The answer should lead quickly to the customer API, persistence, frontend query, page, shared UI components, and focused tests. If the map sends Codex into unrelated areas, correct the map and run the transfer test again.</p>
+<p>Customers are not implemented at this stage. The answer should identify existing Catalog and shared UI patterns as evidence, then clearly label the proposed Customer API, persistence, query, page, and tests as new work. It must not invent existing Customer files or inspect recovery solutions to find them. If the map sends Codex into unrelated areas, correct the map and run the transfer test again.</p>
 <h2 id="exercise-4-put-information-in-the-right-place">Exercise 4: Put Information in the Right Place</h2>
 <p>Use this rule:</p>
 <table><thead><tr><th>Information</th><th>Where it belongs</th></tr></thead><tbody>
@@ -95,7 +95,7 @@ Preserve my docs/learner notes. Do not copy node_modules, target, dist, database
 <ul>
 <li>The repository map is concise, factual, and useful for a new task.</li>
 <li>You can explain the difference between <code>AGENTS.md</code>, a repository map, and task context.</li>
-<li>The customer-search transfer test reaches the correct files without a broad scan.</li>
+<li>The customer-search transfer test finds the relevant existing patterns and distinguishes proposed new files from verified source without a broad scan.</li>
 <li>Application tests still pass.</li>
 </ul>
 

@@ -139,8 +139,8 @@ export function CustomersPage() {
               </button>
             ))}
           </div>
-          <label className="field compact-field"><span>Status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="ON_HOLD">On hold</option></select></label>
-          <label className="field compact-field"><span>Region</span><select value={regionFilter} onChange={(event) => setRegionFilter(event.target.value)}><option value="">All regions</option><option value="CA">CA</option><option value="TX">TX</option><option value="CO">CO</option></select></label>
+          <label className="field compact-field"><span>Status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="ON_HOLD">On hold / ineligible</option></select></label>
+          <label className="field compact-field"><span>Region</span><select value={regionFilter} onChange={(event) => setRegionFilter(event.target.value)}><option value="">All regions</option><option value="CA">CA</option><option value="TX">TX</option><option value="CO">CO</option><option value="ON">ON</option><option value="ENG">ENG</option></select></label>
           <button className="primary-action" type="button" onClick={() => setCreateModalOpen(true)}>
             <Plus aria-hidden="true" size={16} />
             Create Customer
@@ -167,7 +167,7 @@ export function CustomersPage() {
             <DataTable columns={columns} rows={customers.data} getRowKey={(customer) => customer.customerId} selectable />
           ) : null}
           {customers.data && customers.data.length === 0 ? (
-            <EmptyState title="No customer found" message="Try an exact email address for an onboarded customer." />
+            <EmptyState title="No customer found" message="Adjust the search or filters and try again." />
           ) : null}
         </section>
       </div>

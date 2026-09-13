@@ -17,6 +17,14 @@ plugins/enterprise-delivery-workflow/
 
 The outer directory and the `name` in `plugin.json` must both be `enterprise-delivery-workflow`. The manifest must use only fields accepted by the current validator. Do not claim optional apps, MCP servers, scripts, assets, or hooks unless the corresponding package content exists.
 
+For this workshop package, declare `name`, `version` (three numeric components),
+`description`, `author`, `interface`, and `skills` (normally `./skills/`). These
+are the workshop's package requirements, not a claim that every Codex plugin
+requires every field. Keep each included skill in its own directory with a
+`SKILL.md` declaring a unique name. README and both governance documents must
+contain reviewed content. Structural validation does not establish the quality
+of that content or prove native installation.
+
 ## Content boundary
 
 Package reusable workflow instructions and supporting references. Do not package

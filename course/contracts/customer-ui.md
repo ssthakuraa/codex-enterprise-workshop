@@ -21,4 +21,4 @@ The Customer UI is a thin operational surface over the Customer backend contract
 
 - Focused frontend tests cover Catalog regression and Customer creation.
 - Backend smoke proves create plus idempotent replay.
-- Browser proof in Lab 14 must confirm layout, keyboard reachability, console cleanliness, and user-visible outcomes.
+- Browser proof in Labs 11 and 13 must confirm layout, keyboard reachability, console cleanliness, and user-visible outcomes.

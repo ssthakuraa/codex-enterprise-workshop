@@ -4,6 +4,10 @@ Hands-on training for using Codex in a disciplined enterprise software delivery
 workflow. The sample order application is the learning vehicle; engineering
 practice is the subject.
 
+For a controlled pilot before broad release, use the
+[human student dry-run checklist](docs/HUMAN_DRY_RUN.md) alongside the labs.
+Automated checks do not replace native Codex integration checks or human approval.
+
 ## How To Use This Repository
 
 Create a training directory under your home folder and clone the `main` branch
@@ -32,9 +36,17 @@ Open the cloned `training/codex-enterprise-workshop` directory in Codex. Complet
 Setup, then work through Labs 01–22 in the same workspace. Your application,
 project instructions, skills, and plans will develop progressively.
 
-The first run may download JavaScript and Java dependencies. An instructor may
-instead provide an offline bundle with pinned runtimes and caches under `tools/`.
-The workshop requires Node.js 20 or newer, Java 17 or newer, and Maven 3.9 or newer.
+Before starting Setup, install Git, Codex, and a supported Node.js version:
+22.22.2+ within 22.x, 24.15.0+ within 24.x, or 26+. Older Node versions and
+Node 23/25 do not satisfy the locked frontend dependencies. Open the
+[Setup guide](course/student/setup.html) directly; the application does not need
+to be running. The guide asks Codex to check your tools and, if needed, install
+Java 17 or newer and Maven 3.9 or newer locally under `tools/`. The preflight
+command checks prerequisites; it does not download or install them.
+
+The first run may download runtimes and JavaScript/Java dependencies, so network
+access and download approval may be needed. An instructor may instead provide
+an offline bundle with pinned runtimes and caches under `tools/`.
 
 Open the application dashboard and select **Course Guide** to reach the student
 instructions. The same guides are available under `course/student/` when the

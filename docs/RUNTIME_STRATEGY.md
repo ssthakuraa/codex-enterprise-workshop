@@ -52,19 +52,54 @@ The repo should own:
 - run commands
 - smoke tests
 
-For a development clone, the learner machine provides:
+Before starting Setup with a development clone, the learner machine provides:
 
 - Git
 - Codex desktop app or CLI
-- Java 17 or newer
-- Maven 3.9 or newer
-- Node.js 20 or newer
+- Node.js 22.22.2+ within 22.x, 24.15.0+ within 24.x, or 26+
+
+These ranges reflect the intersection of the locked frontend dependencies'
+Node requirements. Keep `scripts/runtime-requirements.mjs`, its tests, and
+Setup guidance aligned when updating those dependencies.
+
+The application also requires Java 17 or newer and Maven 3.9 or newer. Setup
+asks Codex to discover compatible installed tools or install missing runtimes
+locally under `tools/jdk` and `tools/maven`. This requires network access when
+an offline bundle is not supplied. `preflight` only checks tool availability;
+it is not an installer. Machine-wide installation is not required.
+
+Backend commands create and use `tools/m2-repository` for Maven dependencies.
+They do not rely on Java's inferred user home or write to a machine-level cache.
+The first backend verification may download dependencies even if the computer
+has a separate Maven cache elsewhere.
 
 The offline classroom bundle supplies Java, Maven, Node.js, and dependency
 caches. Its small platform launcher selects the bundled Node executable before
 invoking the same adapter used by development clones. Git and Codex remain
 machine-level prerequisites because they own repository access and the agent
 session rather than application runtime behavior.
+
+## When A Sandboxed Build Is Blocked
+
+On Windows, a build may fail before tests with an access-denied JAR error or
+`Cannot close compiler resources`. Preserve the exact command and error. Ask
+Codex to check the repository-local runtime/cache paths and, when its sandbox
+blocks access, request the normal approval for that same bounded build command.
+Do not disable sandboxing globally, change machine permissions, or run the whole
+course as administrator. A scoped retry that passes distinguishes an environment
+block from an application failure; a failed retry still needs diagnosis.
+
+## Local Runtime Recordings
+
+`start-backend --jfr <relative-path>` requires a full JDK with `jfr configure`.
+It derives a local profile from that JDK's `profile.jfc`, disabling initial
+environment-variable, system-property, JVM-information, process-inventory, and
+process-start events. The generated
+profile stays under `.workshop/jfr`; raw HAR/JFR captures and `tmp/` are ignored.
+This reduces accidental disclosure but does not sanitize application data or
+other events. Use synthetic traffic and review exported evidence before sharing.
+Existing recording files are not overwritten. JFR paths cannot contain commas,
+quotes, or newlines because those characters conflict with JVM option parsing.
 
 ## Folder Shape For Offline Bundle
 

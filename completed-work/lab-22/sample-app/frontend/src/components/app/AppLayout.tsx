@@ -25,23 +25,23 @@ export function AppLayout({ children, activePage, onNavigate }: AppLayoutProps) 
           <span>Codex Workshop</span>
         </div>
         <nav aria-label="Primary navigation" className="nav-list">
-          <button className={`nav-link ${activePage === "dashboard" ? "active" : ""}`} onClick={() => onNavigate("dashboard")}>
+          <button aria-label="Dashboard" title="Dashboard" className={`nav-link ${activePage === "dashboard" ? "active" : ""}`} onClick={() => onNavigate("dashboard")}>
             <LayoutDashboard aria-hidden="true" size={18} />
             <span>Dashboard</span>
           </button>
-          <button className={`nav-link ${activePage === "course" ? "active" : ""}`} onClick={() => onNavigate("course")}>
+          <button aria-label="Course Guide" title="Course Guide" className={`nav-link ${activePage === "course" ? "active" : ""}`} onClick={() => onNavigate("course")}>
             <BookOpen aria-hidden="true" size={18} />
             <span>Course Guide</span>
           </button>
-          <button className={`nav-link ${activePage === "catalog" ? "active" : ""}`} onClick={() => onNavigate("catalog")}>
+          <button aria-label="Catalog" title="Catalog" className={`nav-link ${activePage === "catalog" ? "active" : ""}`} onClick={() => onNavigate("catalog")}>
             <Boxes aria-hidden="true" size={18} />
             <span>Catalog</span>
           </button>
-          <button className={`nav-link ${activePage === "customers" ? "active" : ""}`} onClick={() => onNavigate("customers")}>
+          <button aria-label="Customers" title="Customers" className={`nav-link ${activePage === "customers" ? "active" : ""}`} onClick={() => onNavigate("customers")}>
             <Users aria-hidden="true" size={18} />
             <span>Customers</span>
           </button>
-          <button className={`nav-link ${activePage === "orders" ? "active" : ""}`} onClick={() => onNavigate("orders")}>
+          <button aria-label="Orders" title="Orders" className={`nav-link ${activePage === "orders" ? "active" : ""}`} onClick={() => onNavigate("orders")}>
             <ListChecks aria-hidden="true" size={18} />
             <span>Orders</span>
           </button>

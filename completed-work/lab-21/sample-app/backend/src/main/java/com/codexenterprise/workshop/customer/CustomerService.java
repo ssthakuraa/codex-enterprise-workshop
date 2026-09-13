@@ -2,11 +2,16 @@ package com.codexenterprise.workshop.customer;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Locale;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
@@ -14,6 +19,8 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
 public class CustomerService {
+
+    private static final Logger log = LoggerFactory.getLogger(CustomerService.class);
 
     private final CustomerRepository customerRepository;
     private final CustomerRequestNormalizer normalizer;
@@ -34,19 +41,56 @@ public class CustomerService {
 
     @Transactional
     public CustomerResponse onboardCustomer(CustomerOnboardingRequest request, String idempotencyKey) {
-        CustomerOnboardingRequest normalized = normalizer.normalize(request);
-        validateNormalizedRequest(normalized);
-        String requestFingerprint = fingerprint.fingerprint(normalized);
+        try {
+            CustomerOnboardingRequest normalized = normalizer.normalize(request);
+            validateNormalizedRequest(normalized);
+            String requestFingerprint = fingerprint.fingerprint(normalized);
+            var existing = customerRepository.findIdempotencyRecord(idempotencyKey);
+            CustomerResponse response = existing.isPresent()
+                    ? replayOrReject(existing.get(), requestFingerprint)
+                    : createCustomer(normalized, idempotencyKey, requestFingerprint);
+            recordCompletedOutcome(existing.isPresent() ? "replayed" : "created", response);
+            return response;
+        } catch (ResponseStatusException ex) {
+            if (ex.getStatusCode().is4xxClientError()) {
+                log.warn("customer_onboarding outcome=rejected");
+            } else {
+                log.error("customer_onboarding outcome=failed");
+            }
+            throw ex;
+        } catch (RuntimeException ex) {
+            log.error("customer_onboarding outcome=failed");
+            throw ex;
+        }
+    }
 
-        return customerRepository.findIdempotencyRecord(idempotencyKey)
-                .map(record -> replayOrReject(record, requestFingerprint))
-                .orElseGet(() -> createCustomer(normalized, idempotencyKey, requestFingerprint));
+    private void recordCompletedOutcome(String outcome, CustomerResponse response) {
+        // A returned service result is not proof that its surrounding transaction committed.
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status == STATUS_COMMITTED) {
+                        logSuccess(outcome, response);
+                    } else {
+                        log.error("customer_onboarding outcome=failed");
+                    }
+                }
+            });
+        } else {
+            logSuccess(outcome, response);
+        }
+    }
+
+    private void logSuccess(String outcome, CustomerResponse response) {
+        log.info("customer_onboarding outcome={} customerId={} customerNumber={}",
+                outcome, response.customerId(), response.customerNumber());
     }
 
     public List<CustomerSummary> search(String query, String status, String region) {
         return customerRepository.findByCriteria(
-                query == null ? "" : query.trim().toLowerCase(),
-                status == null ? "" : status.trim().toUpperCase(),
+                query == null ? "" : query.trim().toLowerCase(Locale.ROOT),
+                status == null ? "" : status.trim().toUpperCase(Locale.ROOT),
                 region == null ? "" : region.trim()
         );
     }

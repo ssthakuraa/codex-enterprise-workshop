@@ -5,6 +5,7 @@ public record CustomerSummary(
         String customerNumber,
         String displayName,
         String email,
-        String status
+        String status,
+        String region
 ) {
 }
