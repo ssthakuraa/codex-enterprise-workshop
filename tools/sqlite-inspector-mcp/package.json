@@ -10,11 +10,11 @@
     "init-db": "node src/server.mjs init_fixture"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.0.0",
+    "@modelcontextprotocol/server": "2.3.0",
     "zod": "4.5.4"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.0.0"
+    "@modelcontextprotocol/client": "2.3.0"
   },
   "engines": {
     "node": ">=20"
