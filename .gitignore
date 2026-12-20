@@ -38,7 +38,8 @@ application-local.yml
 .DS_Store
 Thumbs.db
 
-# Optional offline workshop videos
-/course/videos/
-/course/html/videos/
-/sample-app/frontend/public/course/videos/
+# Keep the optional lab pack out of student commits.
+/course/videos/lab-*
+/course/videos/captions.js
+/sample-app/frontend/public/course/videos/lab-*
+/sample-app/frontend/public/course/videos/captions.js

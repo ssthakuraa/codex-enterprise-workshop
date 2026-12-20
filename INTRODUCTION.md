@@ -19,6 +19,8 @@ You’ll build an order management application as a practice environment for the
 
 ## How to use this workshop
 
+Your clone includes the Introduction and Setup videos. For 14 optional lab videos, use **Download lab videos** on the course map. Extract the ZIP into the project folder containing `README.md`. The written labs are self-contained.
+
 Bookmark the [course map](course/student/index.html). Start with Setup, then work through the labs in order. Select a chapter title to open the guide. **Watch** opens a short video in a separate tab. Later videos introduce several labs at once, so you can practice independently between them.
 
 1. **Understand the concept.** Read the opening example and identify the decision you’ll practice.

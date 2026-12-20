@@ -8,20 +8,20 @@ You’ll work in one Spring Boot, SQLite and React application. Along the way yo
 
 [Start here](#start-here) · [Course map](#course-map) · [Resume or recover](#resume-or-recover) · [Get help](#get-help)
 
-## Optional workshop videos
-
-The written labs work on their own. To watch the 16 companion videos offline, [download the video pack](https://github.com/ssthakuraa/codex-enterprise-workshop/releases/download/workshop-videos/workshop-videos.zip) (109 MB).
-
-After cloning the workshop, extract `workshop-videos.zip` into the project root. Check that `course/videos/intro.mp4` exists. Open `course/student/index.html` and choose **Watch** to play a video in a separate tab with optional English captions.
-
-After Lab 10, return for videos before Labs 12, 18, 20 and 22.
-
 ## Start here
 
 For a preview before cloning, read the [course introduction](INTRODUCTION.md). The course is free. Codex access, usage limits and organization policies depend on your account.
 
 <!-- setup:start -->
 Open the [workshop on GitHub](https://github.com/ssthakuraa/codex-enterprise-workshop) and keep the README open at **Start here**. Skim the course map, then return here. You’ll clone the workshop, open it in Codex and verify that the application runs. If you already have a clone, skip to step 2.
+
+## Workshop videos
+
+**Introduction and Setup come with your clone.** Open `course/student/index.html` and choose **Watch**. The written labs work on their own.
+
+**Optional** — [Download lab videos](https://github.com/ssthakuraa/codex-enterprise-workshop/releases/download/workshop-videos/workshop-videos.zip) for 14 more walkthroughs with English captions. After cloning, extract `workshop-videos.zip` into the project folder containing `README.md`. Keep the existing files. Check that `course/videos/lab-01.mp4` sits beside `setup.mp4`, then choose **Watch** for Lab 01 on the course map.
+
+Prefer help? Ask Codex in your workshop project, “Locate the downloaded workshop video ZIP, show me where its files would go and wait for approval before extracting. Keep existing files and verify Lab 01 afterward.”
 
 ## 1. Get the workshop files
 

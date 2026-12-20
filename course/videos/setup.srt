@@ -1,0 +1,380 @@
+1
+00:00:00,200 --> 00:00:03,551
+Let's create your first Codex project.
+You'll find the free
+
+2
+00:00:03,551 --> 00:00:06,400
+workshop on GitHub at the link below this
+video.
+
+3
+00:00:06,780 --> 00:00:09,902
+By the end, you'll have the project open
+in Codex and
+
+4
+00:00:09,902 --> 00:00:12,136
+a working application in your browser.
+
+5
+00:00:12,633 --> 00:00:17,409
+Open the repository and scroll down to the
+README. Skim the course map, then
+
+6
+00:00:17,409 --> 00:00:21,802
+return to Start here. Keep this tab open
+for the commands and prompts.
+
+7
+00:00:22,182 --> 00:00:25,144
+Already cloned the workshop? Keep your
+existing copy
+
+8
+00:00:25,144 --> 00:00:27,442
+and skip ahead to opening the project.
+
+9
+00:00:27,933 --> 00:00:31,826
+Open PowerShell on Windows, or Terminal on
+Mac or Linux.
+
+10
+00:00:31,826 --> 00:00:34,811
+Type git, a space, two dashes, and
+version.
+
+11
+00:00:35,191 --> 00:00:39,828
+If a version appears, you're ready.
+Otherwise, pause here, follow the official
+
+12
+00:00:39,828 --> 00:00:44,003
+Git instructions for your system, reopen
+the terminal and check again.
+
+13
+00:00:44,500 --> 00:00:49,283
+In your home directory, create a folder
+called training. Here are examples for
+
+14
+00:00:49,283 --> 00:00:53,437
+all three systems. Your own username will
+appear in place of Alex.
+
+15
+00:00:53,817 --> 00:00:57,406
+You can use your file manager or copy the
+commands from the
+
+16
+00:00:57,406 --> 00:01:00,104
+README. If the folder already exists, use
+it.
+
+17
+00:01:00,600 --> 00:01:04,588
+Now point the terminal at that folder. In
+PowerShell use the top
+
+18
+00:01:04,588 --> 00:01:08,262
+command. In a Mac or Linux terminal use
+the lower one.
+
+19
+00:01:08,642 --> 00:01:12,061
+Check the location before continuing. You
+want the training
+
+20
+00:01:12,061 --> 00:01:15,302
+folder, because Git will create a new
+folder inside it.
+
+21
+00:01:15,800 --> 00:01:20,298
+Copy the entire clone command from the
+README and run it once. This
+
+22
+00:01:20,298 --> 00:01:24,254
+downloads the project with its history for
+later exercises.
+
+23
+00:01:24,634 --> 00:01:29,158
+Enter the new folder and check the remote
+address. Compare the owner
+
+24
+00:01:29,158 --> 00:01:32,541
+and repository name with the GitHub page
+you kept open.
+
+25
+00:01:33,033 --> 00:01:36,335
+For the desktop route, pause here. Use the
+official
+
+26
+00:01:36,335 --> 00:01:39,052
+link to install ChatGPT, then sign in.
+
+27
+00:01:39,432 --> 00:01:44,181
+Prefer the command line? Start the Codex
+command line tool inside the cloned
+
+28
+00:01:44,181 --> 00:01:48,661
+folder and sign in. If you use the
+terminal, skip ahead to the course map.
+
+29
+00:01:49,133 --> 00:01:52,984
+In the desktop app, open the product
+selector near the top of
+
+30
+00:01:52,984 --> 00:01:56,033
+the sidebar. Choose Codex to see your
+coding chats.
+
+31
+00:01:56,413 --> 00:01:59,345
+If you're already in Codex, stay there.
+The next step
+
+32
+00:01:59,345 --> 00:02:01,733
+is to give it a project on this computer.
+
+33
+00:02:02,233 --> 00:02:05,522
+Find Projects in the sidebar. Click the
+plus sign on the
+
+34
+00:02:05,522 --> 00:02:08,535
+far right to create a project on this
+computer.
+
+35
+00:02:08,915 --> 00:02:12,492
+In the training folder, choose the cloned
+workshop. Check the name
+
+36
+00:02:12,492 --> 00:02:15,704
+under Source folders before you click
+Create project.
+
+37
+00:02:16,200 --> 00:02:20,517
+Look for the README and the project
+instructions at the same level. If you
+
+38
+00:02:20,517 --> 00:02:24,332
+only see backend and frontend, you've gone
+one folder too far.
+
+39
+00:02:24,712 --> 00:02:28,880
+Check the source and project settings
+before granting trust. Pause
+
+40
+00:02:28,880 --> 00:02:31,958
+here until the workshop appears as your
+local project.
+
+41
+00:02:32,433 --> 00:02:35,715
+Hover over the workshop name in the
+sidebar. Look just to
+
+42
+00:02:35,715 --> 00:02:38,301
+the right of the three dots on that same
+row.
+
+43
+00:02:38,681 --> 00:02:42,115
+Click the pencil icon to start a new chat
+in the workshop.
+
+44
+00:02:42,115 --> 00:02:45,188
+Leave this chat open while we find the
+first prompt.
+
+45
+00:02:45,667 --> 00:02:51,031
+In File Explorer, Finder, or Linux Files,
+open the cloned workshop folder.
+
+46
+00:02:51,031 --> 00:02:55,304
+Open course, then student, and double
+click index dot HTML.
+
+47
+00:02:55,684 --> 00:03:00,177
+Bookmark this page. The Introduction and
+Setup videos are already in your clone.
+
+48
+00:03:00,667 --> 00:03:04,381
+The written labs work on their own. For
+the other fourteen
+
+49
+00:03:04,381 --> 00:03:08,028
+videos, click Download lab videos on the
+course map. Save the
+
+50
+00:03:08,028 --> 00:03:11,137
+zip and extract it into the cloned
+workshop folder.
+
+51
+00:03:11,517 --> 00:03:15,606
+Choose the folder containing the README.
+You can ask Codex to help.
+
+52
+00:03:15,606 --> 00:03:19,633
+Check that Lab One appears beside Setup in
+the videos folder, then
+
+53
+00:03:19,633 --> 00:03:22,376
+return to the map and click Start with
+Setup.
+
+54
+00:03:22,867 --> 00:03:26,966
+Here's Setup. You've already cloned the
+project, so skip the download steps.
+
+55
+00:03:27,346 --> 00:03:31,341
+Scroll through section two. Use the
+screenshots to check the project
+
+56
+00:03:31,341 --> 00:03:35,036
+folder and the new chat. Stop when you
+reach the first prompt.
+
+57
+00:03:35,533 --> 00:03:39,232
+Find the prompt that begins with Hello
+Codex. Click the
+
+58
+00:03:39,232 --> 00:03:42,156
+copy icon in the bottom right of the dark
+box.
+
+59
+00:03:42,536 --> 00:03:46,079
+Watch for the check mark. You now have
+just the prompt on your clipboard.
+
+60
+00:03:46,567 --> 00:03:51,194
+In the app, check This computer and the
+workshop name. Paste into Do anything
+
+61
+00:03:51,194 --> 00:03:55,242
+and send. In the terminal, paste into your
+Codex session instead.
+
+62
+00:03:55,622 --> 00:04:00,689
+Here's an actual reply. Compare the folder
+and description with your project. If
+
+63
+00:04:00,689 --> 00:04:04,801
+the location is wrong, reopen the right
+folder before continuing.
+
+64
+00:04:05,300 --> 00:04:10,665
+Return to Setup. Scroll to section three,
+Ask Codex to configure the workshop. Click
+
+65
+00:04:10,665 --> 00:04:15,195
+Copy at the bottom right and paste the
+whole prompt into the same chat.
+
+66
+00:04:15,575 --> 00:04:20,535
+Send it. Read the receipt. Which tools are
+installed? What's missing? Check
+
+67
+00:04:20,535 --> 00:04:24,686
+the sources and install locations. Approve
+one step at a time.
+
+68
+00:04:25,167 --> 00:04:29,081
+Approve the checks, then review the test
+results. When you're
+
+69
+00:04:29,081 --> 00:04:33,290
+satisfied, authorize Codex to start both
+services and verify them.
+
+70
+00:04:33,670 --> 00:04:38,137
+Ask for a receipt with the changes, test
+results, and local addresses. If
+
+71
+00:04:38,137 --> 00:04:42,232
+anything failed, request the first error
+before approving a repair.
+
+72
+00:04:42,733 --> 00:04:47,006
+Open the application address from the
+receipt. Here's the workshop dashboard.
+
+73
+00:04:47,386 --> 00:04:52,142
+Choose Catalog in the navigation. You
+should see actual items and price lists.
+
+74
+00:04:52,633 --> 00:04:56,202
+If you can see the data and your tests
+passed, save the receipt
+
+75
+00:04:56,202 --> 00:04:58,942
+and keep this project for the rest of the
+workshop.
+
+76
+00:04:59,322 --> 00:05:02,685
+Finish the Setup checklist step by step.
+Then play Lab
+
+77
+00:05:02,685 --> 00:05:05,358
+One on project instructions. See you
+there.
