@@ -2,6 +2,8 @@
 
 **Free, self-paced training for software engineers · Setup + 22 hands-on labs**
 
+**Preview before cloning** · [Watch Introduction (2:57)](https://ssthakuraa.github.io/codex-enterprise-workshop/student/watch.html#intro) · [Watch Setup (5:06)](https://ssthakuraa.github.io/codex-enterprise-workshop/student/watch.html#setup) · [Explore the course map](https://ssthakuraa.github.io/codex-enterprise-workshop/)
+
 What happens if a customer submits an order, loses the response and tries again? By the end of this workshop, you’ll have used Codex to design that behavior, test it, check the database for duplicates and decide whether the change is ready for review.
 
 You’ll work in one Spring Boot, SQLite and React application. Along the way you’ll build reusable Codex skills, review technical designs, investigate browser and JVM behavior, and practice deciding when an agent can move from discussion to implementation.
