@@ -8,22 +8,40 @@ Create the plugin under `plugins/enterprise-delivery-workflow/` with this minimu
 
 ```text
 plugins/enterprise-delivery-workflow/
-  .codex-plugin/plugin.json
+  plugin.json
   README.md
   skills/
-  references/
+  references/ (if needed)
   governance/
+    OWNERSHIP.md
+    ROLLOUT.md
 ```
 
-The outer directory and the `name` in `plugin.json` must both be `enterprise-delivery-workflow`. The manifest must use only fields accepted by the current validator. Do not claim optional apps, MCP servers, scripts, assets, or hooks unless the corresponding package content exists.
+## Portable manifest
 
-For this workshop package, declare `name`, `version` (three numeric components),
-`description`, `author`, `interface`, and `skills` (normally `./skills/`). These
-are the workshop's package requirements, not a claim that every Codex plugin
-requires every field. Keep each included skill in its own directory with a
-`SKILL.md` declaring a unique name. README and both governance documents must
-contain reviewed content. Structural validation does not establish the quality
-of that content or prove native installation.
+Use the [OpenAI packaging guide](https://developers.openai.com/codex/plugins/build/) and the [Agent Plugins 1.0.0 schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json). For this workshop, match the manifest name to the folder, use a three-part numeric version, and supply a description, author name and display information. Start with this example and adapt the ownership and description to your approved inventory.
+
+```json
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "enterprise-delivery-workflow",
+  "version": "0.1.0",
+  "description": "Reusable engineering workflows for planning and review.",
+  "author": { "name": "Engineering Enablement" },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Enterprise Delivery Workflow",
+        "shortDescription": "Plan and review engineering changes."
+      }
+    }
+  }
+}
+```
+
+Codex discovers packaged skills under `skills/` at the plugin root. Omit the legacy top-level `skills` and `interface` fields. Only declare capabilities and resources you have packaged and reviewed.
+
+Older workshop packages can still validate with `.codex-plugin/plugin.json` alone. With a root manifest present, the root owns identity and skill discovery. The entire inline `extensions["com.openai"]` object takes precedence over the compatibility file. Codex uses the file for OpenAI settings only when the inline object is absent. Keep a single root manifest for this exercise.
 
 ## Content boundary
 
@@ -40,6 +58,4 @@ Lab 21 creates and validates source files only. It does not install the plugin, 
 
 ## Validation
 
-Run `node scripts/workshop.mjs validate-plugin`. The package is not ready for
-review until the manifest, README, skill structure, governance notes, and
-course-answer exclusion checks pass.
+Run `node scripts/workshop.mjs validate-plugin`. The offline checks cover workshop manifest fields, README, skill structure, governance files and selected prohibited paths. Review content, permissions and skill selection separately. A passing check does not prove installation or runtime behavior.

@@ -22,6 +22,7 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
 .copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
@@ -36,15 +37,23 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 .review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
 .review-checklist h2 { border:0; margin-top:0; padding-top:0; }
 @media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
-</style>
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
 </head>
 <body>
   <div class="page">
-    <aside class="banner">
-      <strong>Lab 14: Analyze the Browser Network with HAR</strong>
-      <span>Student workshop guide</span>
-    </aside>
+
     <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-13-browser-verification-gate.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-15-jfr-runtime-analysis.html">Next →</a></nav>
 <h1 id="lab-14-analyze-the-browser-network-with-har">Lab 14: Analyze the Browser Network with HAR</h1>
 <p>A page can look correct while making duplicate calls, downloading excessive data, hiding failed requests, or exposing sensitive fields. An HTTP Archive (HAR) records the browser’s network activity so those problems can be reviewed after the workflow runs.</p>
 <p>HAR files may contain cookies, authorization headers, query values, and personal data. Treat every capture as sensitive until it has been inspected and sanitized.</p>
@@ -64,10 +73,10 @@ Write the checklist to docs/learner/lab-14/har-checklist.md. Do not edit source 
 <li>Load the dashboard.</li>
 <li>Search Catalog and open effective-price details.</li>
 <li>Search and filter Customers, then open customer details.</li>
-<li>Create one valid customer.</li>
-<li>Export the network log to <code>docs/learner/lab-14/catalog-customer.har</code>.</li>
+<li>Create one valid customer using synthetic data.</li>
+<li>Export the raw capture to a private local directory outside the repository.</li>
 </ol>
-<p>Open the HAR in your editor before sharing or committing it. Search for cookies, authorization headers, tokens, passwords, customer data, and machine-specific paths. Remove or mask sensitive values while preserving request structure and timing.</p>
+<p>Before giving Codex access, inspect headers, URLs, query strings, request bodies and responses locally. Remove cookies, tokens, passwords, identifying values and machine paths. Preserve structure and timings. Save only the sanitized copy to <code>docs/learner/lab-14/catalog-customer.har</code>. Reopen it and search for a known synthetic email to confirm removal. Keep both captures out of Git. If you cannot establish that the copy is safe, stop and record the gap.</p>
 <h2 id="exercise-3-analyze-the-capture">Exercise 3: Analyze the Capture</h2>
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Use the HAR Analyzer skill to analyze docs/learner/lab-14/catalog-customer.har against docs/learner/lab-14/har-checklist.md.
@@ -83,7 +92,7 @@ Separate proved findings from hypotheses. Write the report to docs/learner/lab-1
 <li><strong>Risk:</strong> may matter under conditions this capture did not prove</li>
 <li><strong>Acceptable:</strong> expected behavior with no useful correction</li>
 </ul>
-<p>For a confirmed defect, ask Codex for the smallest fix, run focused tests, and repeat the affected workflow in a fresh capture. The second HAR must show whether the network behavior changed as intended.</p>
+<p>For a confirmed defect, review the proposed fix. Authorize only the agreed change and focused tests. Repeat the workflow and sanitize the new capture as in Exercise 2. The second HAR must show whether the network behavior changed as intended.</p>
 <p>If no defect is present, do not manufacture an optimization.</p>
 <h2 id="exercise-5-make-har-part-of-done">Exercise 5: Make HAR Part of Done</h2>
 <p>Prompt Codex:</p>
@@ -92,8 +101,10 @@ Separate proved findings from hypotheses. Write the report to docs/learner/lab-1
 Require HAR review for changed browser workflows. Include sanitization, failed and duplicate request checks, unexpected payload review, material timing changes, and how unresolved risk is reported. Keep the rule short enough for routine use and show me the diff.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Review the wording and run the frontend tests.</p>
 <h2 id="if-you-get-stuck">If You Get Stuck</h2>
-<p>Start a new Codex task and use this prompt:</p>
-<div class="code-block"><pre><code class="language-text">Restore the completed Lab 14 state from completed-work/lab-14 into my workspace. Copy source and configuration files only. Preserve my learner notes and my sanitized HAR, and do not copy build output, dependency caches, logs, or database files. Run frontend tests and smoke checks after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-14 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run both application test suites. Start the restored services, then run node scripts/workshop.mjs smoke-customer-ui. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
 <li>the capture covers the intended Catalog and Customer workflows</li>
@@ -102,7 +113,7 @@ Require HAR review for changed browser workflows. Include sanitization, failed a
 <li>confirmed defects are verified with a fresh capture</li>
 <li>the project’s done criteria include a practical HAR gate</li>
 </ul>
-
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-13-browser-verification-gate.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-15-jfr-runtime-analysis.html">Next →</a></nav>
     </main>
   </div>
   <script>

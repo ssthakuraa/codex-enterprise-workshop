@@ -22,6 +22,7 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
 .copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
@@ -36,16 +37,24 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 .review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
 .review-checklist h2 { border:0; margin-top:0; padding-top:0; }
 @media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
-</style>
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
 </head>
 <body>
   <div class="page">
-    <aside class="banner">
-      <strong>Lab 18: Isolate Parallel Work with Git Worktrees</strong>
-      <span>Student workshop guide</span>
-    </aside>
+
     <main>
-<h1 id="lab-18-isolate-parallel-work-with-git-worktrees">Lab 18: Isolate Parallel Work with Git Worktrees</h1>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-17-specialist-review-skills.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-19-order-entry-spec-evals.html">Next →</a></nav>
+<h1 id="lab-18-isolate-parallel-work-with-git-worktrees">Lab 18: Isolate Parallel Work with Git Worktrees</h1><a class="watch" href="watch.html#18" target="_blank" rel="noopener" aria-label="Watch Lab 18 (2:00, opens in a new tab)">▶ Watch the introductory video (2:00)</a>
 <p>Parallel agents are useful only when their work is genuinely separable. Git worktrees give each task its own files, branch, diff, and test state while sharing one repository history.</p>
 <p>In this lab, you will split a frontend improvement from a backend test improvement, run them in separate worktrees, review both results, and integrate only accepted work.</p>
 <h2 id="exercise-1-test-whether-the-work-can-split">Exercise 1: Test Whether the Work Can Split</h2>
@@ -64,6 +73,7 @@ For each task, name the outcome, allowed files, non-goals, skill, focused check,
 <div class="code-block"><pre><code class="language-text">Verify that the approved local checkpoint commit contains the Customer source, tests, skills, and plans needed by these tasks. Create two Git worktrees from that commit for the approved Lab 18 frontend and backend tasks. Use descriptive branch and folder names.
 
 Do not make source changes in the primary workspace. Report each absolute worktree path, branch, task contract, and cleanup command.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Check each worktree’s path, current commit and branch before opening a task. This exercise uses named Git branches. <a href="https://developers.openai.com/codex/app/worktrees/">Codex app worktrees</a> can start with a detached HEAD. If the branch is missing, pause and agree on a branch before integration. Verify the project instructions and active hooks in each workspace.</p>
 <p>Open one Codex task in each worktree.</p>
 <p>Run preflight in each worktree and provision its local runtime/dependency needs before judging a test failure. Untracked caches and installed dependencies from the primary workspace are not included automatically.</p>
 <p>Frontend worktree prompt:</p>
@@ -77,16 +87,18 @@ Do not make source changes in the primary workspace. Report each absolute worktr
 For each result, report contract compliance, files changed, checks run, unsupported claims, conflicts, and integration risk. Recommend keep or reject, with the reason.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Review each diff yourself. A completed task without adequate proof does not have to be integrated.</p>
 <h2 id="exercise-4-integrate-and-verify">Exercise 4: Integrate and Verify</h2>
-<p>Tell Codex exactly which result or results you approved:</p>
+<p>A branch name points to committed work. Review each accepted diff, including new files. Authorize one local commit per accepted worktree and verify the commit contains only those changes. Keep rejected and unrelated edits untouched. Do not push.</p>
+<p>Return to the primary workspace and replace the placeholder with the accepted commit IDs.</p>
 <div class="code-block"><pre><code class="language-text">Integrate only these approved Lab 18 worktree results: &lt;branches or commits&gt;.
 
 Do not include rejected work. Resolve a conflict only when the approved task contracts make the intended result clear. Run the complete backend and frontend test suites, then review the integrated diff against both contracts.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>After verification, ask Codex to remove the temporary worktrees and their local branches. Keep branches that contain work you still need to review.</p>
+<p>After verification, inspect each worktree for uncommitted files and confirm which commits landed. Authorize cleanup only for clean, integrated worktrees. Keep unmerged branches. Never force cleanup.</p>
 <h2 id="if-you-get-stuck">If You Get Stuck</h2>
 <p>Worktree paths differ by machine. Ask Codex:</p>
 <div class="code-block"><pre><code class="language-text">Diagnose the current Lab 18 worktree state without deleting or discarding work. Show each worktree, branch, uncommitted diff, and safe next action. Wait for my decision before cleanup.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>To restore the integrated course state:</p>
-<div class="code-block"><pre><code class="language-text">Restore the completed Lab 18 state from completed-work/lab-18 into my primary workspace. Copy source and configuration files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, database files, or Git metadata. Run backend and frontend tests after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-18 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run backend and frontend tests. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
 <li>the two tasks have separate ownership and files</li>
@@ -96,7 +108,7 @@ Do not include rejected work. Resolve a conflict only when the approved task con
 <li>full tests pass in the combined workspace</li>
 <li>temporary worktrees are cleaned up without losing unreviewed work</li>
 </ul>
-
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-17-specialist-review-skills.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-19-order-entry-spec-evals.html">Next →</a></nav>
     </main>
   </div>
   <script>

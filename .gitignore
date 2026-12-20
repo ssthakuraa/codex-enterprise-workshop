@@ -37,3 +37,8 @@ application-local.yml
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Optional offline workshop videos
+/course/videos/
+/course/html/videos/
+/sample-app/frontend/public/course/videos/

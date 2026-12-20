@@ -1,59 +1,161 @@
 # Codex Enterprise Workshop
 
-The Codex Enterprise Workshop is a hands-on course for using Codex in a disciplined software delivery workflow. You work on a realistic full-stack application while building the reusable skills, evidence, and review practices needed for enterprise engineering.
+**Free, self-paced training for software engineers · Setup + 22 hands-on labs**
 
-## 1. Getting Started
+What happens if a customer submits an order, loses the response and tries again? By the end of this workshop, you’ll have used Codex to design that behavior, test it, check the database for duplicates and decide whether the change is ready for review.
 
-Clone the student repository into a dedicated training folder:
+You’ll work in one Spring Boot, SQLite and React application. Along the way you’ll build reusable Codex skills, review technical designs, investigate browser and JVM behavior, and practice deciding when an agent can move from discussion to implementation.
+
+[Start here](#start-here) · [Course map](#course-map) · [Resume or recover](#resume-or-recover) · [Get help](#get-help)
+
+## Optional workshop videos
+
+The written labs work on their own. To watch the 16 companion videos offline, [download the video pack](https://github.com/ssthakuraa/codex-enterprise-workshop/releases/download/workshop-videos/workshop-videos.zip) (109 MB).
+
+After cloning the workshop, extract `workshop-videos.zip` into the project root. Check that `course/videos/intro.mp4` exists. Open `course/student/index.html` and choose **Watch** to play a video in a separate tab with optional English captions.
+
+After Lab 10, return for videos before Labs 12, 18, 20 and 22.
+
+## Start here
+
+For a preview before cloning, read the [course introduction](INTRODUCTION.md). The course is free. Codex access, usage limits and organization policies depend on your account.
+
+<!-- setup:start -->
+Open the [workshop on GitHub](https://github.com/ssthakuraa/codex-enterprise-workshop) and keep the README open at **Start here**. Skim the course map, then return here. You’ll clone the workshop, open it in Codex and verify that the application runs. If you already have a clone, skip to step 2.
+
+## 1. Get the workshop files
+
+Open PowerShell on Windows or Terminal on macOS or Linux. Run this check.
+
+```sh
+git --version
+```
+
+If you don’t see a version, [install Git for your system](https://git-scm.com/downloads), reopen the terminal and check again.
+
+Create a training folder in your home directory and enter it. Choose **one** example. The commands use your account automatically.
+
+**Windows PowerShell** — for example, `C:\Users\alex\training`
 
 ```powershell
-mkdir C:\training
-cd C:\training
+New-Item -ItemType Directory -Force -Path "$HOME\training"
+Set-Location "$HOME\training"
+```
+
+**macOS Terminal** — for example, `/Users/alex/training`
+
+```sh
+mkdir -p "$HOME/training"
+cd "$HOME/training"
+```
+
+**Linux Terminal** — for example, `/home/alex/training`
+
+```sh
+mkdir -p "$HOME/training"
+cd "$HOME/training"
+```
+
+Run these commands once from the training folder. A clone retains Git history for later exercises.
+
+```sh
 git clone https://github.com/ssthakuraa/codex-enterprise-workshop.git
 cd codex-enterprise-workshop
+git remote -v
 ```
 
-The student course is in:
+Check that the origin matches the GitHub repository above. Preserve any existing work if you’re returning.
+
+## 2. Create your local Codex project
+
+**Desktop app.** [Download ChatGPT](https://chatgpt.com/download/), open it and sign in. Choose **Codex** in the product selector near the top of the sidebar. Click **+** beside **Projects**. Choose the cloned folder under **Source folders**, check the name and select **Create project**. Labels can vary. See the [OpenAI quickstart and interactive sidebar](https://developers.openai.com/codex/quickstart/) for help.
+
+![Plus beside Projects](course/student/setup-images/projects-plus.png)
+
+![Create project with the workshop as the source folder](course/student/setup-images/create-project.png)
+
+**Prefer the terminal?** Follow the [Codex CLI instructions](https://developers.openai.com/codex/cli/). Start `codex` from the cloned folder and sign in. Linux users can choose either the app or CLI.
+
+Select the folder marked below. Check the clone source, project instructions and configuration before granting trust.
 
 ```text
-C:\training\codex-enterprise-workshop\course\student
+training/
+  codex-enterprise-workshop/  ← Select this folder
+    AGENTS.md
+    README.md
+    course/
+    sample-app/
+    scripts/
 ```
 
-Open the standalone chapter map at [course/student/index.html](course/student/index.html). Start with the Setup chapter there, then continue with Lab 01. The HTML Setup chapter is the authoritative guide for preparing and running the workshop.
+**Open your first project chat.** Hover over **codex-enterprise-workshop** in the sidebar. Click the pencil just to the right of the three dots on that row.
 
-## 2. What This Workshop Covers
+![New chat pencil on the workshop row](course/student/setup-images/project-hover.png)
 
-The workshop moves from repository foundations to a release-ready feature. It is an enterprise software engineering workshop, not a prompt-writing tutorial.
+Confirm **This computer** and the workshop name above the **Do anything** field. Keep this chat open.
 
-### Foundations and Context: Setup, Labs 01-05
+![The workshop chat and its message field](course/student/setup-images/project-chat.png)
 
-Prepare and Run the Workshop; AGENTS.md, Your Project Constitution; Plan Before You Build; Onboard Codex to an Unfamiliar Repository; Give Codex the Right Context; and Add Deterministic Guardrails with Hooks.
+**Open the course map.** In Windows File Explorer, macOS Finder or Linux Files, open the cloned folder, then **course → student**. Double-click **index.html**. Bookmark the page and choose **Start with Setup**. You can open this local guide before either service is running. If you’re already reading it, stay here.
 
-These chapters establish repository instructions, planning, bounded discovery, task context, and deterministic hooks.
+**Try the first prompt.** Click the Copy button at the bottom right of the block below. Return to Codex, paste into **Do anything** and send. In the CLI, paste into the active workshop session instead.
 
-### Reusable Skills and Recovery: Labs 06-09
+```text
+Hello Codex. Show my project folder. Read the README and explain this workshop briefly. Do not change anything.
+```
 
-Build a REST Service Builder Skill; Build a UI Builder Skill; Plan Cross-Layer Work with an ExecPlan; and Steer and Recover a Drifting Task.
+Check that the reported path ends in `codex-enterprise-workshop`. If it ends in `training` or `sample-app`, reopen the correct folder and try again.
 
-These chapters turn recurring engineering patterns into reusable skills and teach deliberate planning, supervision, and recovery.
+![Example reply identifying the project folder and describing the course](course/student/setup-images/hello-reply.png)
 
-### Implementation and Runtime Evidence: Labs 10-15
+## 3. Ask Codex to configure the workshop
 
-Build the Customer Service; Build the Customer Workspace; Give Codex a Least-Privilege Data Tool; Verify the Application in a Browser; Analyze the Browser Network with HAR; and Analyze Backend Runtime Behavior with JFR.
+Return to Setup in the browser. Copy the configuration prompt below and send it in the same project chat. Review the prerequisite receipt before approving any changes.
 
-These chapters apply the workflow to a full-stack feature and add API, UI, MCP, browser, network, database, and JVM evidence.
+```text
+Set up the Codex Enterprise Workshop in this existing clone. Do not clone again or change application code. Begin with read-only checks. Confirm the workspace, OS, Git, Node.js with npm, Java 17 and Maven 3.9. Use Node 22.22.2+ within 22.x, 24.15.0+ within 24.x, or 26+. Show a receipt with detected versions, missing tools, sources and proposed install locations. Stop for review.
 
-### Review and Release Discipline: Labs 16-22
+Perform only the step I approve. After each step, report the result and ask permission for the next. Reuse compatible tools. Prefer local installs from official sources, verify published checksums or signed packages and ask separately before machine-wide changes. Use tools/jdk and tools/maven for missing Java and Maven.
 
-Run an Independent Code Review; Use Specialist Skills as a Review Team; Isolate Parallel Work with Git Worktrees; Specify Submit Order and Its Evals; Build and Approve a Release ExecPlan; Package the Enterprise Delivery Plugin; and Deliver Submit Order.
+Read scripts/workshop.mjs before running repository code. Initialize and run preflight. Run backend tests, frontend tests and the production build. Repeat preflight. After approval start both services, leave them running and verify the API, dashboard and Catalog. Open course/student/index.html. Give me a receipt with changes, versions, test results, local URLs and any unverified checks.
+```
 
-These chapters connect independent review, parallel isolation, executable specifications, governed reusable assets, and an end-to-end capstone release package.
+Review each proposal. For example, “Install only the two tools you listed, show me their versions and stop.” Never paste passwords into chat. If a tool is invisible after a PATH change, quit and reopen Codex and resume from the last receipt.
+<!-- setup:end -->
 
-## 3. How to Use the Workshop
+Review the final receipt and open Setup from the local course map. Confirm the dashboard and Catalog before Lab 01.
 
-- Follow Setup and the labs in order in one workspace. Later chapters build on the instructions, skills, plans, tools, and evidence created earlier.
-- Treat Codex output as proposed engineering work. Review its assumptions, changed files, tests, and evidence before accepting it.
-- Keep validation, browser checks, network and runtime diagnostics, independent review, and release decisions as part of normal software engineering.
-- Use the recovery path only after attempting the exercise, and record what was recovered or changed.
+## Course map
 
-The goal is to build a repeatable agentic engineering workflow: context, contract, plan, change, evidence, review, and reuse.
+Follow the chapters in order. Each row is a good place to pause. Later labs use the work you completed earlier.
+
+| Chapters | Focus | What you’ll have at the end |
+| --- | --- | --- |
+| Setup | Environment | A working application and repeatable test commands |
+| 01–05 | Foundations | Repository instructions, a context pack and experience testing hook boundaries |
+| 06–07 | Reusable skills | Your own REST service and UI delivery skills |
+| 08–11 | Planning and delivery | A reviewed plan, Customer API and working Customer page |
+| 12–15 | Tools and diagnostics | A restricted MCP data tool, browser checks, network (HAR) and Java Flight Recorder (JFR) evidence |
+| 16–18 | Independent review | Reviewed changes integrated from separate Git worktrees |
+| 19–21 | Release readiness | A specification, evaluation cases, release plan and reviewable plugin |
+| 22 | Capstone | A Submit Order implementation and a release recommendation supported by evidence |
+
+## Work with Codex
+
+Try asking “What could go wrong?” before asking for code. Review the assumptions and proposed skill for each task. When you accept a result, say exactly which next task you authorize. Inspect the diff and test evidence before moving on.
+
+Use synthetic customer data. Keep credentials, databases, raw logs and recordings private. Review commands and permissions before trusting a project, hook or tool.
+
+## Resume or recover
+
+- **Taking a break?** Record the last completed lab, evidence and next decision in your own notes. Save your work and reopen the same clone and course map when you return.
+- **Coming back?** Start a fresh Codex task. Ask it to summarize the current state and outstanding decisions without changing files. Compare its answer with your notes.
+- **Blocked?** Try the chapter’s troubleshooting steps first. The **If You Get Stuck** section explains recovery from `completed-work/`. Review the proposed replacements and save your own work before copying anything. A recovered plan still needs your approval.
+
+## Get help
+
+For setup problems, ask Codex for the first failed check. If Node and the clone are available, ask it to repeat `node scripts/workshop.mjs preflight` from the project root. See the [command guide](scripts/README.md) for starting, testing and stopping the application.
+
+Found an issue? [Check existing reports](https://github.com/ssthakuraa/codex-enterprise-workshop/issues) and include the lab, operating system, Codex client, command, expected behavior and sanitized error. Keep personal details and captures out of public reports.
+
+This independent workshop welcomes feedback on unclear steps, broken commands and missing verification. Course changes are maintained separately and published here.

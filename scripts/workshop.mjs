@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
-  cpSync,
+  lstatSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -412,19 +412,42 @@ function resetLab04() {
   console.log("Reset Lab 04 learner context experiment output.");
 }
 
+// A matching fixture alone does not establish that Lab 05 owns this file.
+function hookReceipt(file, contents) {
+  const { dev, ino, birthtimeNs } = lstatSync(file, { bigint: true });
+  const digest = createHash("sha256").update(contents).digest("hex");
+  return `${dev}:${ino}:${birthtimeNs}:${digest}`;
+}
+
 function setHooks() {
   const profile = String(option("profile", "")).toLowerCase();
   if (!["quiet", "noisy", "disabled"].includes(profile)) throw new Error("Use --profile quiet, noisy, or disabled.");
   const target = path.join(repoRoot, ".codex", "hooks.json");
+  const receipt = path.join(repoRoot, ".workshop", "lab-05-hooks.receipt");
+  for (const file of [path.dirname(target), path.dirname(receipt), target, receipt]) {
+    if (lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error(`Refusing to manage .codex/hooks.json through a symbolic link: ${file}`);
+    }
+  }
+  const current = lstatSync(target, { throwIfNoEntry: false });
+  const saved = lstatSync(receipt, { throwIfNoEntry: false });
+  if (current && (!current.isFile() || !saved?.isFile() || readFileSync(receipt, "utf8") !== hookReceipt(target, readFileSync(target)))) {
+    throw new Error("Preserved existing or edited .codex/hooks.json. Review it before continuing Lab 05 in a dedicated workshop checkout.");
+  }
+
+  // Read the next profile before retiring the previous installation.
+  const source = path.join(repoRoot, ".training", "hooks", "lab-05", `hooks.${profile}.json`);
+  const contents = profile === "disabled" ? null : readFileSync(source);
+  if (saved) rmSync(receipt);
+  if (current) rmSync(target);
   if (profile === "disabled") {
-    rmSync(target, { force: true });
     console.log("Disabled repository-local Lab 05 hooks. Restart Codex before testing discovery.");
     return;
   }
-  const source = path.join(repoRoot, ".training", "hooks", "lab-05", `hooks.${profile}.json`);
-  if (!existsSync(source)) throw new Error(`Missing hook profile: ${source}`);
   mkdirSync(path.dirname(target), { recursive: true });
-  cpSync(source, target);
+  mkdirSync(path.dirname(receipt), { recursive: true });
+  writeFileSync(target, contents, { flag: "wx" });
+  writeFileSync(receipt, hookReceipt(target, contents), { flag: "wx" });
   console.log(`Installed ${profile} Lab 05 hooks. Restart Codex from the repository root, then review and trust the changed hooks before testing native activity.`);
 }
 
@@ -473,7 +496,7 @@ async function smokeCustomerOnboarding(baseUrl = option("base-url", "http://loca
   if (hasFlag("require-request-correlation") && !correlated) {
     throw new Error("Customer onboarding request ID was not echoed by both responses.");
   }
-  console.log(`Customer onboarding smoke test passed for ${created.data.customerNumber}; requestId=${requestId}; correlated=${correlated}.`);
+  console.log(`Customer onboarding smoke test passed for ${created.data.customerNumber}; requestId=${requestId}; syntheticEmail=${email}; correlated=${correlated}.`);
 }
 
 async function smokeCustomerUi() {
@@ -491,7 +514,7 @@ async function smokeSubmitOrder() {
   if (!created.success || !created.data?.orderNumber || Number(created.data.orderTotal) !== 31.48) throw new Error("Submit Order smoke create failed.");
   const replayed = await getJson(`${baseUrl}/api/orders`, options);
   if (!replayed.success || replayed.data?.orderNumber !== created.data.orderNumber) throw new Error("Submit Order smoke replay failed.");
-  console.log(`Submit Order smoke test passed for ${created.data.orderNumber}.`);
+  console.log(`Submit Order smoke test passed for ${created.data.orderNumber}; total=${Number(created.data.orderTotal).toFixed(2)}; replay matched.`);
 }
 
 function walkFiles(root) {
@@ -519,14 +542,57 @@ function validateSkills() {
   console.log(`Skill validation passed for ${readdirSync(skillsRoot, { withFileTypes: true }).filter((item) => item.isDirectory()).length} skills.`);
 }
 
+function pluginSkillsPath(pluginRoot) {
+  const root = path.join(pluginRoot, "plugin.json");
+  const overlay = path.join(pluginRoot, ".codex-plugin", "plugin.json");
+  const portable = existsSync(root);
+  if (!portable && !existsSync(overlay)) throw new Error(`Missing plugin manifest: ${root}`);
+  const readJson = file => JSON.parse(readFileSync(file, "utf8"));
+  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  const hasText = value => typeof value === "string" && value.trim().length > 0;
+  const manifest = readJson(portable ? root : overlay);
+  if (!isObject(manifest)) throw new Error("Plugin manifest must be an object.");
+  if (manifest.name !== path.basename(pluginRoot)) throw new Error(`Unexpected plugin name: ${manifest.name}`);
+  if (typeof manifest.version !== "string" || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error("Plugin version must have three numeric components.");
+  if (!hasText(manifest.description) || !hasText(manifest.author?.name)) throw new Error("Plugin requires description and author.name.");
+
+  let settings = manifest;
+  if (portable) {
+    if (manifest.$schema !== "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json") throw new Error("Expected the Agent Plugins 1.0.0 $schema.");
+    const fields = ["$schema", "name", "version", "description", "author", "homepage", "repository", "license", "keywords", "extensions"];
+    for (const key of Object.keys(manifest)) {
+      if (!fields.includes(key)) throw new Error(`Unsupported portable plugin field: ${key}`);
+    }
+    if (manifest.name.length > 64 || !/^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(manifest.name)) throw new Error("Invalid portable plugin name.");
+    for (const [key, value] of Object.entries(manifest.author)) {
+      if (!["name", "email", "url"].includes(key) || typeof value !== "string") throw new Error(`Invalid author field: ${key}`);
+    }
+    for (const key of ["homepage", "repository", "license"]) {
+      if (key in manifest && typeof manifest[key] !== "string") throw new Error(`Invalid plugin field: ${key}`);
+    }
+    if ("keywords" in manifest && (!Array.isArray(manifest.keywords) || !manifest.keywords.every(hasText))) throw new Error("Invalid plugin keywords.");
+    if ("extensions" in manifest && (!isObject(manifest.extensions) || !Object.values(manifest.extensions).every(isObject))) {
+      throw new Error("Plugin extensions must contain objects.");
+    }
+    // Inline OpenAI settings replace the complete overlay. Never merge the two.
+    settings = manifest.extensions?.["com.openai"] ?? (existsSync(overlay) ? readJson(overlay) : {});
+  } else {
+    console.log("Legacy .codex-plugin/plugin.json detected. Use a portable root plugin.json for new packages.");
+    if (!hasText(manifest.skills)) throw new Error("Legacy plugin skills must be a non-empty path.");
+  }
+
+  const ui = settings?.interface;
+  if (!hasText(ui?.displayName) || !hasText(ui?.shortDescription)) throw new Error("Plugin interface requires displayName and shortDescription.");
+  if (ui.defaultPrompt !== undefined) {
+    const prompts = Array.isArray(ui.defaultPrompt) ? ui.defaultPrompt : [ui.defaultPrompt];
+    if (!prompts.length || !prompts.every(hasText)) throw new Error("Invalid interface.defaultPrompt.");
+  }
+  return portable ? "skills" : manifest.skills;
+}
+
 function validatePlugin() {
   const pluginRoot = ensureInsideWorkspace(path.resolve(repoRoot, option("path", "plugins/enterprise-delivery-workflow")), "Plugin path");
-  const manifestPath = path.join(pluginRoot, ".codex-plugin", "plugin.json");
-  if (!existsSync(manifestPath)) throw new Error(`Missing plugin manifest: ${manifestPath}`);
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  for (const field of ["name", "version", "description", "author", "interface", "skills"]) if (!(field in manifest)) throw new Error(`Plugin manifest missing required field: ${field}`);
-  if (manifest.name !== path.basename(pluginRoot)) throw new Error(`Unexpected plugin name: ${manifest.name}`);
-  if (!/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error("Plugin version must be strict semver.");
+  const skillsPath = pluginSkillsPath(pluginRoot);
 
   const readRequiredContent = (relativePath, label) => {
     const file = path.join(pluginRoot, relativePath);
@@ -537,10 +603,9 @@ function validatePlugin() {
   };
   readRequiredContent("README.md", "plugin README");
 
-  if (typeof manifest.skills !== "string" || !manifest.skills.trim()) throw new Error("Plugin manifest skills must be a non-empty path.");
-  const skillsRoot = path.resolve(pluginRoot, manifest.skills);
+  const skillsRoot = path.resolve(pluginRoot, skillsPath);
   if (skillsRoot !== pluginRoot && !skillsRoot.startsWith(`${pluginRoot}${path.sep}`)) throw new Error("Plugin skills path must stay inside the plugin package.");
-  if (!existsSync(skillsRoot)) throw new Error(`Missing plugin skills directory: ${manifest.skills}`);
+  if (!existsSync(skillsRoot)) throw new Error(`Missing plugin skills directory: ${skillsPath}`);
   const skillDirectories = readdirSync(skillsRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory());
   if (!skillDirectories.length) throw new Error("Plugin must package at least one skill.");
 

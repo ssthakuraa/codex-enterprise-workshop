@@ -46,8 +46,4 @@ Approval workflow, fulfillment, cancellation, external tax, discounts, payment, 
 
 ## Approval
 
-- Decision: approved for workshop implementation
-- Reviewer: course maintainer
-- Date: 2026-09-06
-- Conditions: implementation must follow the trust boundaries and atomic-write invariants above
-- Unresolved risks: browser, HAR, JFR, and final review evidence remain required before release acceptance
+Pending human review. This example grants no authority. Review the specification and both case inventories, then record your decision, reviewer, date, conditions and unresolved risks. Approving this contract does not authorize implementation.

@@ -11,6 +11,10 @@
     { "id": "ORDER-008", "name": "matching replay", "expectedStatus": 201, "expectedOrders": 1, "risk": "idempotent retry" },
     { "id": "ORDER-009", "name": "mismatched replay", "expectedStatus": 409, "expectedOrders": 1, "risk": "idempotency misuse" },
     { "id": "ORDER-010", "name": "invalid line in multiple-line order", "expectedStatus": 400, "expectedWrites": 0, "risk": "atomic rollback" },
-    { "id": "ORDER-011", "name": "duplicate item lines", "expectedStatus": 400, "expectedWrites": 0, "risk": "ambiguous totals" }
+    { "id": "ORDER-011", "name": "duplicate item lines", "expectedStatus": 400, "expectedWrites": 0, "risk": "ambiguous totals" },
+    { "id": "ORDER-012", "name": "exact threshold", "fixtureUnitPrice": "1000.00", "quantity": 1, "expectedStatus": 201, "expectedOrderStatus": "SUBMITTED", "expectedOrders": 1, "risk": "inclusive boundary" },
+    { "id": "ORDER-013", "name": "above threshold", "fixtureUnitPrice": "1000.01", "quantity": 1, "expectedStatus": 201, "expectedOrderStatus": "PENDING_APPROVAL", "expectedOrders": 1, "risk": "approval threshold" },
+    { "id": "ORDER-014", "name": "quantity upper limit", "quantity": 999, "expectedStatus": 201, "expectedLines": 1, "risk": "inclusive quantity limit" },
+    { "id": "ORDER-015", "name": "excess quantity", "quantity": 1000, "expectedStatus": 400, "expectedWrites": 0, "risk": "input validation" }
   ]
 }

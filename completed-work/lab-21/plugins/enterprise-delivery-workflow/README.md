@@ -8,13 +8,13 @@ The package contains reusable engineering instructions and supporting references
 
 ## Validation
 
-From the workshop repository root, run:
+The root `plugin.json` declares the package identity and OpenAI display settings. Skills are discovered under `skills/`. From the workshop repository root, run
 
-```powershell
-.\scripts\validate-plugin.ps1
+```text
+node scripts/workshop.mjs validate-plugin
 ```
 
-Validation proves package structure and content boundaries. It does not install the plugin or approve it for organizational rollout.
+Validation checks the workshop structure and selected prohibited paths. Review the content separately. It does not install the plugin or approve it for organizational rollout.
 
 ## Governance
 

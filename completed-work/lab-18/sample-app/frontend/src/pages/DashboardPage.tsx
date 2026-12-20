@@ -32,7 +32,7 @@ const modules: ModuleTile[] = [
     status: "Available",
     description: "Customer onboarding, validation, idempotency, search, and browser verification.",
     icon: <Users aria-hidden="true" size={22} />,
-    metric: "Labs 06-14",
+    metric: "Labs 06-18",
     metricLabel: "Full-stack slice",
     target: "customers"
   },
@@ -42,7 +42,7 @@ const modules: ModuleTile[] = [
     status: "Later lab",
     description: "Order read and submit workflows that connect planning, review, evals, and runtime proof.",
     icon: <ListChecks aria-hidden="true" size={22} />,
-    metric: "Labs 15-22",
+    metric: "Labs 19-22",
     metricLabel: "Enterprise workflow",
     target: undefined
   }

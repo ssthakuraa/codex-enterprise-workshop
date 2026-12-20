@@ -22,6 +22,7 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
 .copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
@@ -36,18 +37,25 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 .review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
 .review-checklist h2 { border:0; margin-top:0; padding-top:0; }
 @media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
-</style>
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
 </head>
 <body>
   <div class="page">
-    <aside class="banner">
-      <strong>Lab 11: Build the Customer Workspace</strong>
-      <span>Student workshop guide</span>
-    </aside>
+
     <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-10-customer-service-slice.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-12-tool-contracts.html">Next →</a></nav>
 <h1 id="lab-11-build-the-customer-workspace">Lab 11: Build the Customer Workspace</h1>
-<p>In this lab, you will use the UI Builder skill to turn the Customer API into a credible enterprise workflow. The page will reuse the starter application’s visual system: a clear page header, wide search, filters, a dense results table, toolbar actions, and details on demand.</p>
-<p>This is intentionally richer than a tutorial CRUD screen. The additional quality comes from reusable components and realistic data, not from a more complicated architecture.</p>
+<p>Use your UI Builder skill to connect the Customer API to a searchable page. Reuse the Catalog layout and verify the result in a browser.</p>
 <h2 id="customer-page-contract">Customer Page Contract</h2>
 <p>The page must:</p>
 <ul>
@@ -64,26 +72,21 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <p>Keep course navigation and instructional content out of the Customer page.</p>
 <h2 id="exercise-1-plan-from-the-existing-ui">Exercise 1: Plan from the Existing UI</h2>
 <p>Start the application and examine the Catalog page. Then prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Read AGENTS.md, docs/REPOSITORY_MAP.md, docs/plans/customer-search.md, course/contracts/customer-ui.md, the UI Builder skill, and the current Customer API.
+<div class="code-block"><pre><code class="language-text">Use $execplan-builder to resume docs/plans/customer-search.md. Read AGENTS.md, docs/REPOSITORY_MAP.md, course/contracts/customer-ui.md, the UI Builder skill and the current Customer API.
 
 Inspect the Catalog page and shared frontend components as the design reference. Do not edit files.
 
 Propose the smallest plan that satisfies the Lab 11 Customer Page Contract. Name reused components, API changes if any, page states, focused tests, desktop and narrow browser checks, and unresolved decisions.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>Reject a plan that invents a second design system or hides missing API behavior in the browser.</p>
+<p>Reject a plan that invents a second design system or hides missing API behavior in the browser. Review the backend results first. Have any revised UI design independently reviewed and authorize only the UI task before Exercise 2.</p>
 <h2 id="exercise-2-build-with-ui-builder">Exercise 2: Build with UI Builder</h2>
 <p>Prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Implement the approved Customer page plan using the UI Builder skill.
+<div class="code-block"><pre><code class="language-text">Use $execplan-builder and $ui-builder for the approved Customer UI task only. Follow course/contracts/customer-ui.md. Reuse the application shell, navigation and shared controls. Limit code changes to frontend integration, the Customer workflow and its tests. If a backend change is needed, stop and explain why.
 
-Update docs/REPOSITORY_MAP.md and the approved plan with the implemented Customer page, API integration, and shared components. Do not leave completed work described as absent or proposed, and do not claim future Order work exists.
-
-Reuse the application shell and shared components. Keep the search field wide and left-aligned, place filters before the table, expose details on demand, and keep course content out of the business page.
-
-Limit changes to the Customer page, shared UI components when genuinely reusable, frontend API code, and focused frontend tests. Make a small backend response correction only if integration proves it is necessary; stop before broader backend work.
-
-Run frontend tests and the Customer UI smoke check. Stop with changed files, behavior proved, and residual UI risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+Run node scripts/workshop.mjs test-frontend. Update docs/REPOSITORY_MAP.md and the plan with verified paths. Report the diff, results and remaining risks. Wait for browser QA approval.
+</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Review the diff before opening the browser. Confirm that loading, empty, error, and success behavior are represented in code and tests.</p>
 <h2 id="exercise-3-verify-the-workflow-in-a-browser">Exercise 3: Verify the Workflow in a Browser</h2>
-<p>Ask Codex to start the backend and frontend and report their local URLs. Open the Customer page in a visible browser and perform these checks:</p>
+<p>After review, authorize Codex to start both services and run <code>node scripts/workshop.mjs smoke-customer-ui</code>. This checks connectivity and creates a synthetic customer. You still need to test the interface. Open the Customer page in a visible browser and perform these checks:</p>
 <ol>
 <li>Search by part of a name, a customer number, and an email address.</li>
 <li>Apply status and region filters separately and together.</li>
@@ -101,8 +104,10 @@ Run frontend tests and the Customer UI smoke check. Stop with changed files, beh
 Use current source, tests, and the browser observations I provide. List contract failures first, then accessibility or maintainability risks. Do not claim visual behavior that was not observed. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Resolve valid findings and rerun the frontend tests. Later labs will formalize browser, HAR, and runtime analysis; this lab establishes the working product slice.</p>
 <h2 id="if-you-get-stuck">If You Get Stuck</h2>
-<p>Start a new Codex task and use this prompt:</p>
-<div class="code-block"><pre><code class="language-text">Restore the completed Lab 11 state from completed-work/lab-11 into my workspace. Copy source and configuration files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, or database files. Run frontend tests and the Customer UI smoke check after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-11 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run both application test suites. Start the restored services, then run node scripts/workshop.mjs smoke-customer-ui. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
 <li>realistic Customer data appears in the table</li>
@@ -113,7 +118,7 @@ Use current source, tests, and the browser observations I provide. List contract
 <li>desktop and narrow browser checks pass</li>
 <li>the page matches the application’s enterprise design pattern</li>
 </ul>
-
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-10-customer-service-slice.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-12-tool-contracts.html">Next →</a></nav>
     </main>
   </div>
   <script>

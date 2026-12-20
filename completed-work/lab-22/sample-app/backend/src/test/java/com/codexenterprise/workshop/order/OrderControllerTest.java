@@ -3,6 +3,8 @@ package com.codexenterprise.workshop.order;
 import com.codexenterprise.workshop.WorkshopApplication;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -124,6 +126,38 @@ class OrderControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.status").value("PENDING_APPROVAL"))
                 .andExpect(jsonPath("$.data.orderTotal").value(1006.47));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({
+            "ORDER-012, 1000.00, 1,   201, SUBMITTED",
+            "ORDER-013, 1000.01, 1,   201, PENDING_APPROVAL",
+            "ORDER-014, 1.00,    999, 201, SUBMITTED",
+            "ORDER-015, 1.00,   1000, 400, REJECTED"
+    })
+    void verifiesOrderBoundaries(String caseId, String price, int quantity, int httpStatus, String expectedStatus) throws Exception {
+        jdbcTemplate.update("insert into items (item_id, sku, item_name, active) values (9900, 'BOUNDARY', 'Fixture', 1)");
+        jdbcTemplate.update("""
+                insert into price_list_lines (price_list_line_id, price_list_id, item_id, unit_price, effective_start_date)
+                values (9900, 2001, 9900, ?, '2026-01-01')
+                """, price);
+
+        var result = mockMvc.perform(post("/api/orders")
+                        .header("Idempotency-Key", caseId)
+                        .contentType("application/json")
+                        .content("""
+                                {"customerId":1,"priceListId":2001,"lines":[{"itemId":9900,"quantity":%d}]}
+                                """.formatted(quantity)))
+                .andExpect(status().is(httpStatus));
+
+        int expectedRows = httpStatus == 201 ? 1 : 0;
+        assertThat(jdbcTemplate.queryForObject("select count(*) from order_headers", Integer.class)).isEqualTo(expectedRows);
+        assertThat(jdbcTemplate.queryForObject("select count(*) from order_lines", Integer.class)).isEqualTo(expectedRows);
+        if (expectedRows == 1) {
+            result.andExpect(jsonPath("$.data.status").value(expectedStatus))
+                    .andExpect(jsonPath("$.data.lines[0].quantity").value(quantity))
+                    .andExpect(jsonPath("$.data.orderTotal").value(Double.parseDouble(price) * quantity));
+        }
     }
 
     @Test

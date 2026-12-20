@@ -22,6 +22,7 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
 .copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
@@ -36,15 +37,23 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 .review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
 .review-checklist h2 { border:0; margin-top:0; padding-top:0; }
 @media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
-</style>
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
 </head>
 <body>
   <div class="page">
-    <aside class="banner">
-      <strong>Lab 16: Run an Independent Code Review</strong>
-      <span>Student workshop guide</span>
-    </aside>
+
     <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-15-jfr-runtime-analysis.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-17-specialist-review-skills.html">Next →</a></nav>
 <h1 id="lab-16-run-an-independent-code-review">Lab 16: Run an Independent Code Review</h1>
 <p>An implementation summary explains what changed. A code review tries to prove what may be wrong. Asking the implementation task whether its own work is ready often produces another summary shaped by the same assumptions.</p>
 <p>In this lab, a fresh Codex task will review the completed Customer workflow with a findings-first stance. You will triage the findings and retain the final decision.</p>
@@ -76,9 +85,10 @@ Do not edit files.</code></pre><button class="copy-code" type="button" aria-labe
 <li><strong>Follow-up:</strong> valid but outside the approved scope or evidence</li>
 <li><strong>Accept:</strong> risk is understood and needs no change</li>
 </ul>
+<p>For the highest-impact finding, name an affected user, the condition that triggers failure, the signal that would expose it and the safest recovery. If the team cannot estimate how many customers are affected, say what evidence is missing. A reviewer’s recommendation alone cannot authorize a fix.</p>
 <p>Record the decisions in <code>docs/learner/lab-16/review-decision.md</code>. Include the finding, decision, reason, and evidence required to close it.</p>
 <h2 id="exercise-4-correct-accepted-findings">Exercise 4: Correct Accepted Findings</h2>
-<p>For each accepted blocker or fix-now item, prompt Codex:</p>
+<p>Replace the placeholder with one approved blocker or fix-now item. Review its result before sending another.</p>
 <div class="code-block"><pre><code class="language-text">Fix only this accepted review finding from docs/learner/lab-16/review-decision.md: &lt;finding&gt;.
 
 Use the appropriate repository skill. Add or update a focused test that would catch the defect. Run the focused check and the relevant backend or frontend regression suite. Stop with changed files, observed results, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
@@ -87,8 +97,10 @@ Use the appropriate repository skill. Add or update a focused test that would ca
 
 Report only remaining findings, test gaps, and residual risk. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="if-you-get-stuck">If You Get Stuck</h2>
-<p>Start a new Codex task and use this prompt:</p>
-<div class="code-block"><pre><code class="language-text">Restore the completed Lab 16 state from completed-work/lab-16 into my workspace. Copy source and configuration files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, or database files. Run backend and frontend tests after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-16 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run backend and frontend tests. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
 <li>a fresh task performs a findings-first review</li>
@@ -98,7 +110,7 @@ Report only remaining findings, test gaps, and residual risk. Do not edit files.
 <li>the final review states remaining risk</li>
 <li>backend and frontend tests pass</li>
 </ul>
-
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-15-jfr-runtime-analysis.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-17-specialist-review-skills.html">Next →</a></nav>
     </main>
   </div>
   <script>

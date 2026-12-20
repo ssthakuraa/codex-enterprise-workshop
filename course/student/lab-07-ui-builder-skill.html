@@ -22,6 +22,7 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
 .copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
@@ -36,16 +37,24 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 .review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
 .review-checklist h2 { border:0; margin-top:0; padding-top:0; }
 @media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
-</style>
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
 </head>
 <body>
   <div class="page">
-    <aside class="banner">
-      <strong>Lab 07: Build a UI Builder Skill</strong>
-      <span>Student workshop guide</span>
-    </aside>
+
     <main>
-<h1 id="lab-07-build-a-ui-builder-skill">Lab 07: Build a UI Builder Skill</h1>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-06-rest-service-builder-skill.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-08-lightweight-execplan.html">Next →</a></nav>
+<h1 id="lab-07-build-a-ui-builder-skill">Lab 07: Build a UI Builder Skill</h1><a class="watch" href="watch.html#07" target="_blank" rel="noopener" aria-label="Watch Lab 07 (1:27, opens in a new tab)">▶ Watch the introductory video (1:27)</a>
 <p>Enterprise UI work is more than assembling a form and a table. A useful page must follow the product’s visual language, handle real data states, remain accessible, and survive browser verification.</p>
 <p>In this lab, you will turn the starter application’s Catalog page and shared components into a reusable UI Builder skill. The finished skill will guide later Customer and Order pages without tying itself to either feature.</p>
 <h2 id="exercise-1-read-the-ui-as-an-engineer">Exercise 1: Read the UI as an Engineer</h2>
@@ -77,7 +86,7 @@ Do not create or edit files yet.</code></pre><button class="copy-code" type="but
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Create .agents/skills/ui-builder/SKILL.md from the approved proposal.
 
-Give the skill valid YAML frontmatter with a concise, discriminating description. Guide Codex through repository discovery, reuse of shared components, page and state design, accessibility, focused component tests, and desktop and mobile browser checks.
+Give the skill YAML frontmatter with name set to ui-builder and a concise description of when to use it. Guide Codex through repository discovery, reuse of shared components, page and state design, accessibility, focused component tests, and desktop and mobile browser checks.
 
 Keep it reusable for enterprise UI development. Do not include completed Customer or Order page code. Do not create supporting files unless they are necessary. Validate the skill when finished and show me the result.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Open the new <code>SKILL.md</code> in your editor. Remove instructions that merely describe good taste; retain instructions another engineer can observe or verify.</p>
@@ -91,10 +100,13 @@ The page must support search by name or email, status and region filters, a resu
 Show the proposed page structure, reused components, API data needs, interactions, tests, browser checks, and unresolved decisions. Do not edit application code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>If the result is a generic CRUD page or ignores browser verification, refine the skill and repeat the test.</p>
 <p>Finally, prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Validate all repository skills and run the frontend tests. Fix only problems caused by this lab, then summarize the checks you observed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<div class="code-block"><pre><code class="language-text">Run node scripts/workshop.mjs validate-skills and node scripts/workshop.mjs test-frontend. Report failures and proposed fixes. Stop before editing.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>In a fresh task, ask which skill applies to a backend-only transaction test. Request an explanation only. Check that <code>ui-builder</code> stays out of unrelated work. If it activates, narrow its description and repeat both tests. See <a href="https://developers.openai.com/codex/skills/">Codex skill discovery</a> if the expected skill is missing.</p>
 <h2 id="if-you-get-stuck">If You Get Stuck</h2>
-<p>Start a new Codex task and use this prompt:</p>
-<div class="code-block"><pre><code class="language-text">Restore the completed Lab 07 state from completed-work/lab-07 into my workspace. Copy source and configuration files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, or database files. Run the skill validation and frontend tests after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-07 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run node scripts/workshop.mjs validate-skills and both application test suites. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
 <li>the skill is derived from the working application and shared components</li>
@@ -103,7 +115,7 @@ Show the proposed page structure, reused components, API data needs, interaction
 <li>a forward-test produces an enterprise-quality page plan</li>
 <li>skill validation and frontend tests pass</li>
 </ul>
-
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-06-rest-service-builder-skill.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-08-lightweight-execplan.html">Next →</a></nav>
     </main>
   </div>
   <script>

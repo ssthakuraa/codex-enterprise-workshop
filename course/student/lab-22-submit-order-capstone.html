@@ -22,6 +22,7 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
 .copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
@@ -36,20 +37,27 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 .review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
 .review-checklist h2 { border:0; margin-top:0; padding-top:0; }
 @media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
-</style>
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
 </head>
 <body>
   <div class="page">
-    <aside class="banner">
-      <strong>Lab 22: Deliver Submit Order</strong>
-      <span>Student workshop guide</span>
-    </aside>
+
     <main>
-<h1 id="lab-22-deliver-submit-order">Lab 22: Deliver Submit Order</h1>
-<p>The capstone applies the complete workshop operating model to one bounded feature. You will execute the approved Release ExecPlan, build the backend and UI in phases, run tests and smoke checks, inspect browser and JVM behavior, obtain independent review, audit done, and prepare the change for human review.</p>
-<p>The product scope remains intentionally small. The engineering discipline is the capstone.</p>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-21-enterprise-plugin.html">← Previous</a><a href="index.html">Back to Course Map</a><span aria-disabled="true">Next →</span></nav>
+<h1 id="lab-22-deliver-submit-order">Lab 22: Deliver Submit Order</h1><a class="watch" href="watch.html#22" target="_blank" rel="noopener" aria-label="Watch Lab 22 (2:47, opens in a new tab)">▶ Watch the introductory video (2:47)</a>
+<p>Deliver Submit Order one approved task at a time. Show how a retry avoids a duplicate order, then use the test, browser and database evidence to make a release recommendation.</p>
 <h2 id="before-you-begin">Before You Begin</h2>
-<p>Confirm that these files exist and contain your approval:</p>
+<p>Confirm that these four files exist. Check your decisions in the specification and release plan. Verify that both eval inventories match the accepted cases. Keep approvals out of the machine-readable case data.</p>
 <ul>
 <li><code>docs/specs/submit-order.md</code></li>
 <li><code>docs/evals/submit-order-cases.md</code></li>
@@ -57,22 +65,24 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 <li><code>docs/plans/submit-order-release-execplan.md</code></li>
 </ul>
 <p>Prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Read the accepted Submit Order specification, evals, and Release ExecPlan.
+<div class="code-block"><pre><code class="language-text">Use $execplan-builder to resume docs/plans/submit-order-release-execplan.md. Read the accepted Submit Order specification and evals.
 
-Confirm the approved implementation phases, allowed scope, selected skills, required gates, and first stop condition. If approval is absent, conditional requirements are unresolved, or the repository no longer matches the plan, report NOT AUTHORIZED and stop without editing files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+Verify the accepted plan and independent design review, current workspace, allowed scope, selected skills and required gates. Ask me to authorize only the next eligible task and wait. If approval is absent, conditional requirements are unresolved, or the repository no longer matches the plan, report NOT AUTHORIZED and stop without editing files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Each phase below groups related work. At every task boundary, review the evidence and select one action. Authorize the next named task, request a revision, reject or pause. A phase heading or pasted prompt never authorizes every task in that phase. If work fails, approve a bounded fix and repeat the affected checks before advancing.</p>
 <h2 id="phase-1-build-the-backend">Phase 1: Build the Backend</h2>
 <p>Prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Execute only the approved Submit Order backend phase using the REST Service Builder skill.
+<div class="code-block"><pre><code class="language-text">Use $execplan-builder and $rest-service-builder for the authorized backend task only. Stop if the design or task lacks approval.
 
 Implement order header and lines, atomic SQLite persistence, server-owned effective pricing and totals, validation, idempotency by client request ID, safe logs, audit fields, and focused tests. Follow the specification and both eval files. Map each automated test to its eval case ID and identify cases that require browser or log inspection.
 
-Align the SQLite Inspector's fixed Order queries with this approved schema instead of leaving them tied to Lab 12's disposable prototype tables. Preserve the existing named operations, closed inputs, read-only policy, and approved Order header/line output fields. Add protocol tests that reconcile a committed application Order, its lines, server prices, and totals. Do not add arbitrary SQL or database-selection authority.
-
 Do not edit frontend files or add payment, tax, discounts, inventory allocation, shipping, fulfillment, or approvals. Run focused tests and the full backend suite. Stop at the backend review gate with changed files, requirement-to-test mapping, observed results, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>Review the diff. Confirm that the client cannot supply authoritative price or totals and that any failed line leaves no partial order.</p>
+<p>Review the backend diff. Before moving on, approve and review each of the next two tasks separately.</p>
+<div class="code-block"><pre><code class="language-text">Use $unit-test-builder for the approved JUnit task. Verify that clientTotal cannot control pricing, a failed line leaves no partial order, and a retry creates no duplicate. Map tests to case IDs, run focused tests and report any remaining gaps. Stop before changing production behavior.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>After accepting the JUnit results, authorize the Inspector work.</p>
+<div class="code-block"><pre><code class="language-text">Align the SQLite Inspector’s fixed Order queries with the approved schema and course/contracts/order-read.md. Preserve the named read-only operations and closed inputs. Keep disposable fixtures separate from application data. Run node scripts/workshop.mjs test-sqlite-inspector. Stop and report the results. Defer verification against a submitted application order to Phase 4.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="phase-2-build-the-ui">Phase 2: Build the UI</h2>
-<p>Continue only after accepting the backend phase:</p>
-<div class="code-block"><pre><code class="language-text">Execute only the approved Submit Order UI phase using the UI Builder skill.
+<p>After accepting the backend, test and Inspector results, authorize the UI task.</p>
+<div class="code-block"><pre><code class="language-text">Use $execplan-builder and $ui-builder for the authorized Submit Order UI task only.
 
 Build the Orders workspace with realistic order rows, search and status filters, table context, and a submit-order dialog. Support customer and item selection, quantities, server-returned pricing and totals, loading, validation, recoverable error, retry, and success states.
 
@@ -80,8 +90,8 @@ Do not duplicate authoritative pricing rules in the browser or edit backend file
 <p>Review the UI diff and its states before integrated testing.</p>
 <h2 id="phase-3-run-integrated-and-browser-checks">Phase 3: Run Integrated and Browser Checks</h2>
 <p>Prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Run the Submit Order smoke check and the complete backend and frontend test suites. Start both services and report the frontend URL for manual QA. Do not change source code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>Use the Manual QA Tester skill to prepare the checklist, then perform it in a visible browser. Include:</p>
+<div class="code-block"><pre><code class="language-text">Run the complete backend and frontend test suites. Start both updated services. If an older backend is running, ask me to stop it first. Wait for node scripts/workshop.mjs browser-preflight to pass. Run node scripts/workshop.mjs smoke-submit-order and report the order number, verified total and frontend URL for manual QA. Do not change source code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>After accepting the integrated checks and authorizing browser QA, use the Manual QA Tester skill to prepare the checklist, then perform it in a visible browser. Include:</p>
 <ol>
 <li>valid single-line and multi-line orders</li>
 <li>required-field and quantity validation</li>
@@ -91,30 +101,31 @@ Do not duplicate authoritative pricing rules in the browser or edit backend file
 <li>search, filters, detail, keyboard use, and narrow layout</li>
 <li>browser console errors</li>
 </ol>
-<p>Record only results you observed. Fix verified defects through the relevant skill and repeat the failed check.</p>
+<p>Record only results you observed. Review each proposed correction before authorizing a fix and retest.</p>
 <h2 id="phase-4-run-har-and-jfr-gates">Phase 4: Run HAR and JFR Gates</h2>
-<p>Capture and sanitize <code>docs/learner/lab-22/submit-order.har</code> while performing a valid submit and one rejected submit. Analyze it with HAR Analyzer for failures, duplicate calls, unexpected payloads, and timing.</p>
-<p>Start the backend with:</p>
+<p>The sample backend recreates its training tables on startup. Save sanitized evidence before restarting. Record the run and time alongside each identifier because a later run can reuse the same number. Reconcile the recorded transaction before another restart.</p>
+<p>After browser review, authorize network analysis. Follow Lab 14 with synthetic data. Save only a sanitized copy at <code>docs/learner/lab-22/submit-order.har</code> while performing a valid submit and one rejected submit. Analyze it with HAR Analyzer for failures, duplicate calls, unexpected payloads, and timing.</p>
+<p>Review the HAR findings. Authorize JFR separately. Stop the workshop backend in its original terminal with Ctrl+C, leaving the frontend running. Check that port 8080 is free and choose a fresh filename if needed. Restart the backend with the following command.</p>
 <div class="code-block"><pre><code class="language-text">node scripts/workshop.mjs start-backend --jfr docs/learner/lab-22/submit-order.jfr</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>Run the Submit Order smoke workflow, then stop the backend cleanly so the recording is finalized. Use JFR Analyzer to inspect measured runtime behavior. Reconcile the accepted API response, safe logs, order header, order lines, price, and totals through the approved SQLite Inspector.</p>
+<p>Wait for startup, then run <code>node scripts/workshop.mjs smoke-submit-order</code> in a second terminal. Note the order number and total from this run. Stop the backend cleanly so the recording is finalized. Use JFR Analyzer to inspect measured runtime behavior. Use the approved SQLite Inspector to look up that order number. Compare the header and line totals with the smoke summary. Distinguish the browser order from the JFR run. The smoke command checks replay internally. Record unavailable log or response details as gaps.</p>
 <p>Missing required HAR or JFR evidence keeps the release candidate not ready unless an authorized human records a waiver and rationale.</p>
 <h2 id="phase-5-review-audit-and-package">Phase 5: Review, Audit, and Package</h2>
 <p>Start a fresh Codex task:</p>
-<div class="code-block"><pre><code class="language-text">Use the Code Reviewer skill to review the Submit Order release candidate. Findings first, ordered by severity, with file and line references. Include missing tests and residual risk. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>Resolve accepted blockers and rerun affected gates. Then prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Use the Done Checklist Auditor skill to audit Submit Order against its specification, evals, and Release ExecPlan. Cite the evidence source for every pass. Missing or failed evidence must not pass.
+<div class="code-block"><pre><code class="language-text">Use $code-reviewer to compare the Submit Order changes with docs/specs/submit-order.md, docs/evals/submit-order-cases.json and docs/plans/submit-order-release-execplan.md. Findings first, ordered by severity, with file and line references. Include missing tests and residual risk. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review findings before authorizing remediation. Rerun affected gates. Return the findings to the plan and authorize the done audit separately.</p>
+<div class="code-block"><pre><code class="language-text">Use the Done Checklist Auditor skill to audit Submit Order against its specification, evals, and Release ExecPlan. Cite the evidence source for every pass. Missing or failed evidence must not pass. Stop for my decision.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Inspect the audit. If it passes, authorize only local packaging.</p>
+<div class="code-block"><pre><code class="language-text">Use $pr-package-builder to create only the local file docs/releases/submit-order.md with the summary, scope, changed files, test results, browser proof, HAR and JFR findings, SQLite reconciliation, review findings, audit result, residual risk, and reviewer questions.
 
-Then use the PR Package Builder skill to create docs/releases/submit-order.md with the summary, scope, changed files, test results, browser proof, HAR and JFR findings, SQLite reconciliation, review findings, audit result, residual risk, and reviewer questions.
-
-Recommend READY FOR HUMAN REVIEW only when every required gate passes. Otherwise recommend NOT READY and list the blockers.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>Open the release package and final diff in the review interface. Record the final human decision; Codex does not approve its own release candidate.</p>
+Recommend READY FOR HUMAN REVIEW only when every required check passed or has an authorized waiver. List waivers separately from passes. Otherwise report NOT READY with blockers.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Open the release package and final diff in the review interface. Identify the affected customer workflows, an early failure signal, who can stop rollout and how to reconcile orders already committed. Record the final human decision; Codex does not approve its own release candidate.</p>
 <h2 id="if-you-get-stuck">If You Get Stuck</h2>
-<p>Recover to the beginning of the capstone:</p>
-<div class="code-block"><pre><code class="language-text">Restore the completed Lab 21 state from completed-work/lab-21 into my workspace. Copy source, configuration, specification, eval, plan, and plugin files only. Preserve my learner notes, and do not copy build output, dependency caches, logs, database files, HAR files, or JFR files. Run backend, frontend, skill, and plugin checks after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>To inspect the finished reference implementation after you have attempted the capstone:</p>
-<div class="code-block"><pre><code class="language-text">Compare my workspace with completed-work/lab-22. Do not copy anything yet. Explain the smallest source and configuration differences that prevent the Submit Order checks from passing, then wait for my approval.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
-<p>After reviewing that comparison, use this prompt to accept the recovery:</p>
-<div class="code-block"><pre><code class="language-text">Apply the approved source and configuration files from completed-work/lab-22. Preserve my learner notes and do not copy build output, dependency caches, logs, database files, HAR files, or JFR files. Run the complete workshop validation and report any remaining failure.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>To restart the capstone, recover the end of Lab 21. Save your work first.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-21 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Include the specification, evals, plan and plugin. Run node scripts/workshop.mjs validate-skills and node scripts/workshop.mjs validate-plugin. Revisit the Lab 20 decisions before coding. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>After attempting the capstone, you may compare your work with the finished example. Keep the comparison read-only until you choose a specific change.</p>
+<div class="code-block"><pre><code class="language-text">Compare my workspace with completed-work/lab-22. Show the smallest differences that explain the failed checks. Do not change files. Wait for my decision.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
 <li>backend pricing, totals, idempotency, and atomic persistence satisfy the specification</li>
@@ -127,7 +138,7 @@ Recommend READY FOR HUMAN REVIEW only when every required gate passes. Otherwise
 <li>the done audit and PR package are complete</li>
 <li>a human makes the final release decision</li>
 </ul>
-
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-21-enterprise-plugin.html">← Previous</a><a href="index.html">Back to Course Map</a><span aria-disabled="true">Next →</span></nav>
     </main>
   </div>
   <script>

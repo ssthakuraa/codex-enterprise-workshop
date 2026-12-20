@@ -15,5 +15,9 @@ These cases test the contract in `docs/specs/submit-order.md`. Each case must ve
 | ORDER-009 | Mismatched replay | Same request ID with changed customer, item, or quantity | `409` | No additional rows | Idempotency-key misuse |
 | ORDER-010 | Invalid line in multi-line request | One valid line and one invalid line | `400` | No header, line, event, or idempotency row | Atomic rollback |
 | ORDER-011 | Duplicate item lines | Same item appears twice | `400` | No order rows | Ambiguous quantity and total handling |
+| ORDER-012 | Exact threshold | One unit at 1000.00 in a controlled price fixture | `201`, SUBMITTED | One order totaling 1000.00 | Inclusive boundary |
+| ORDER-013 | Above threshold | One unit at 1000.01 in a controlled price fixture | `201`, PENDING_APPROVAL | One order totaling 1000.01 | Approval threshold |
+| ORDER-014 | Quantity upper limit | One active item, quantity 999 | `201` | One line with quantity 999 | Inclusive quantity limit |
+| ORDER-015 | Excess quantity | One active item, quantity 1000 | `400` | No order rows | Input validation |
 
 For every rejected case, logs may identify the outcome and correlation value but must not contain full customer or request payloads.

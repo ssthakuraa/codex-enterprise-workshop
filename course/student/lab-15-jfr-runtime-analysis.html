@@ -22,6 +22,7 @@ code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; 
 .code-block { position:relative; margin:16px 0; }
 pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
 pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
 .copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
 .copy-code:hover { background:#334155; }
 .copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
@@ -36,15 +37,23 @@ blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14p
 .review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
 .review-checklist h2 { border:0; margin-top:0; padding-top:0; }
 @media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
-</style>
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
 </head>
 <body>
   <div class="page">
-    <aside class="banner">
-      <strong>Lab 15: Analyze Backend Runtime Behavior with JFR</strong>
-      <span>Student workshop guide</span>
-    </aside>
+
     <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-14-har-analysis.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-16-independent-review.html">Next →</a></nav>
 <h1 id="lab-15-analyze-backend-runtime-behavior-with-jfr">Lab 15: Analyze Backend Runtime Behavior with JFR</h1>
 <p>Tests prove expected outcomes. Logs explain selected decisions. Database inspection confirms stored state. None of them shows the complete JVM runtime: thread stalls, repeated exceptions, allocation pressure, lock contention, or expensive call stacks.</p>
 <p>Java Flight Recorder (JFR) captures that runtime evidence with low overhead. In this lab, you will record a known Customer workflow, reconcile its API, log, and database results, then use the JFR Analyzer skill to investigate measured behavior.</p>
@@ -56,20 +65,21 @@ Include request latency, SQL activity, exceptions, allocation pressure, blocking
 
 Write the checklist to docs/learner/lab-15/jfr-checklist.md. Do not edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="exercise-2-record-a-known-workflow">Exercise 2: Record a Known Workflow</h2>
+<p>The sample backend recreates its training tables on startup. Save sanitized evidence before restarting. Record the run and time alongside each identifier because a later run can reuse the same number. Reconcile the recorded transaction before another restart.</p>
 <p>Keep raw recordings local and ignored by Git. JFR can contain process metadata, paths, application data, and secrets; a recording is not automatically safe to publish. Review exported summaries before sharing them. Use synthetic workshop traffic only, and do not upload raw recordings to an external analysis service without reviewing their contents and obtaining permission.</p>
 <p>Prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Start the backend with Java Flight Recorder enabled:
+<div class="code-block"><pre><code class="language-text">If a workshop backend is already listening on port 8080, have me stop it in its original terminal before restarting. Leave unrelated processes alone. Use a fresh output filename if a recording exists. Start the backend with Java Flight Recorder enabled and wait for it to be ready before running the smoke command in a second terminal.
 
 node scripts/workshop.mjs start-backend --jfr docs/learner/lab-15/customer-onboarding.jfr
 
-Run node scripts/workshop.mjs smoke-customer-onboarding while recording. Preserve the request identifier, response, relevant log lines, and Customer identifier. Stop the backend cleanly so the recording is finalized, then confirm that the JFR file exists and is nonempty.
+Run node scripts/workshop.mjs smoke-customer-onboarding while recording. Preserve the smoke summary with its request ID, synthetic lookup email and returned Customer number, plus relevant sanitized log lines. The smoke check validates the response and replay internally. It does not print the full body. Stop the backend cleanly so the recording is finalized, then confirm that the JFR file exists and is nonempty.
 
 Do not substitute logs or elapsed time for the JFR recording.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>If your terminal is running the backend interactively, stop it with <code>Ctrl+C</code> after the smoke check.</p>
 <p>The smoke command sends and reports an opaque request ID without printing the idempotency key. <code>correlated=false</code> means the responses did not both echo that ID; record the diagnostic gap instead of claiming full correlation. If you add and test request correlation as an accepted diagnostic fix, rerun the smoke with <code>--require-request-correlation</code> to enforce it. Earlier labs do not require this instrumentation to exist already.</p>
 <h2 id="exercise-3-reconcile-the-transaction">Exercise 3: Reconcile the Transaction</h2>
 <p>Prompt Codex:</p>
-<div class="code-block"><pre><code class="language-text">Reconcile the recorded Customer onboarding request across the API response, service logs, and SQLite data.
+<div class="code-block"><pre><code class="language-text">Use the synthetic email from the smoke summary to look up the Customer. Compare the returned Customer number with the smoke summary and service logs. Report any gaps in request correlation.
 
 Use only the approved SQLite Inspector operations. Match the request and Customer identifiers wherever available. State what is proved, what is inferred, and what remains unverified. Do not mutate data or edit source code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>This establishes that all supporting evidence describes the same transaction before you interpret runtime behavior.</p>
@@ -85,7 +95,7 @@ Separate findings from hypotheses and say when this short recording is insuffici
 <p>For a confirmed problem, prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Fix only this runtime or diagnostic problem proved in docs/learner/lab-15/jfr-analysis.md: &lt;finding&gt;.
 
-Preserve API behavior. Run focused backend tests, record the same workflow again, and compare the relevant JFR evidence. Stop with changed files, before-and-after measurements, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+Preserve API behavior. Run focused backend tests. Repeat Exercise 2 with a new recording filename and compare the relevant JFR events. Stop with changed files, before-and-after measurements, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Do not optimize a hypothesis. Record it as a follow-up requiring a better workload.</p>
 <h2 id="exercise-6-add-the-backend-runtime-gate">Exercise 6: Add the Backend Runtime Gate</h2>
 <p>Prompt Codex:</p>
@@ -94,8 +104,10 @@ Preserve API behavior. Run focused backend tests, record the same workflow again
 Require useful logs and data reconciliation for changed write workflows, and JFR review for meaningful backend units of work. Define what blocks completion, how an unavailable recording is reported, and how measured residual risk is carried into review. Show me the diff.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <p>Approve the rule, then run backend tests.</p>
 <h2 id="if-you-get-stuck">If You Get Stuck</h2>
-<p>Start a new Codex task and use this prompt:</p>
-<div class="code-block"><pre><code class="language-text">Restore the completed Lab 15 state from completed-work/lab-15 into my workspace. Copy source and configuration files only. Preserve my learner notes and JFR recording, and do not copy build output, dependency caches, logs, or database files. Run backend tests and the Customer smoke check after the copy, then tell me what changed.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-15 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run both application test suites. Start the restored services, then run node scripts/workshop.mjs smoke-customer-onboarding. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
 <h2 id="you-are-done-when">You Are Done When</h2>
 <ul>
 <li>a real, nonempty JFR recording covers a known Customer request</li>
@@ -105,7 +117,7 @@ Require useful logs and data reconciliation for changed write workflows, and JFR
 <li>the project’s done criteria include runtime verification</li>
 <li>backend tests pass</li>
 </ul>
-
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-14-har-analysis.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-16-independent-review.html">Next →</a></nav>
     </main>
   </div>
   <script>
