@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 06: Build a REST Service Builder Skill - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
+</head>
+<body>
+  <div class="page">
+
+    <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-05-hooks-guardrails.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-07-ui-builder-skill.html">Next →</a></nav>
+<h1 id="lab-06-build-a-rest-service-builder-skill">Lab 06: Build a REST Service Builder Skill</h1><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a>
+<p>In Labs 01–05, you improved individual Codex tasks with project instructions, focused context, planning, and hooks. Now you will capture a repeatable engineering workflow as a Codex skill.</p>
+<p>A skill is appropriate when the same kind of work recurs and good execution depends on more than a short project rule. <code>AGENTS.md</code> states standards that apply broadly. A skill teaches Codex how to perform a specific class of work when that capability is needed.</p>
+<p>In this lab, you will derive a REST service workflow from the working Catalog implementation. You will not build the Customer service yet. First establish and test the method, then use it on new work.</p>
+<h2 id="exercise-1-discover-the-existing-pattern">Exercise 1: Discover the Existing Pattern</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Read AGENTS.md and docs/REPOSITORY_MAP.md. Inspect the Catalog backend only far enough to understand how this repository implements a REST feature.
+
+Identify the responsibilities of the controller, service, repository, request and response models, validation, SQL, logging, error handling, and tests. Distinguish confirmed conventions from your inferences.
+
+Do not change application code. Summarize the reusable pattern and point to the files that support each conclusion.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the response. Codex should describe this repository, not a generic Spring Boot architecture.</p>
+<h2 id="exercise-2-decide-what-belongs-in-the-skill">Exercise 2: Decide What Belongs in the Skill</h2>
+<p>Ask Codex to propose the skill before creating it:</p>
+<div class="code-block"><pre><code class="language-text">Based on the Catalog service pattern, propose a REST Service Builder skill for this repository.
+
+Explain when the skill should be used, which decisions it should guide, which project rules should remain in AGENTS.md, which feature requirements must remain in the task prompt, and where the skill must stop and ask for approval.
+
+Do not create or edit files yet.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Reject generic advice such as “write clean code.” Keep instructions that change how Codex discovers, implements, or verifies a service in this repository.</p>
+<h2 id="exercise-3-create-the-skill">Exercise 3: Create the Skill</h2>
+<p>After you approve the proposal, prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Create .agents/skills/rest-service-builder/SKILL.md from the approved proposal and the observed Catalog pattern.
+
+Give the skill YAML frontmatter with name set to rest-service-builder and a concise description of when to use it. Its workflow must cover API contract discovery, controller/service/repository boundaries, DTOs, validation, transactions, idempotency when required, structured logging, focused tests, regression checks, and final verification.
+
+Keep the skill reusable. Do not include completed Customer or Order code. Do not create supporting files unless they are necessary. Validate the skill when finished and show me the result.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Open <code>.agents/skills/rest-service-builder/SKILL.md</code> in your editor. Confirm that it teaches engineering decisions without hard-coding the answer to a future lab.</p>
+<h2 id="exercise-4-test-the-skill-before-using-it">Exercise 4: Test the Skill Before Using It</h2>
+<p>Forward-testing asks a skill to handle a realistic future request without allowing implementation. It exposes missing guidance while changes are still cheap.</p>
+<p>Start a fresh Codex task in this repository after creating or changing the skill. Confirm that the new task can discover the saved skill before running the prompt; do not rely on the conversation that created it.</p>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Use the REST Service Builder skill to plan, but not implement, a Customer onboarding API.
+
+The API must validate required fields, reject duplicate email addresses, support an idempotency key, write useful logs without exposing customer data, and preserve the existing Catalog behavior.
+
+Show the proposed API contract, affected layers, important decisions, focused tests, regression checks, and approval points. Do not edit application code.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>If the plan omits validation, idempotency, safe logging, tests, or stop conditions, improve the skill and repeat the same test.</p>
+<p>Finally, prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Run node scripts/workshop.mjs validate-skills and node scripts/workshop.mjs test-backend. Report failures and proposed fixes. Stop before editing.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>In a fresh task, ask which skill applies to a button label change with no API impact. Request an explanation only. Check that <code>rest-service-builder</code> stays out of unrelated work. If it activates, narrow its description and repeat both tests. See <a href="https://developers.openai.com/codex/skills/">Codex skill discovery</a> if the expected skill is missing.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-06 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run node scripts/workshop.mjs validate-skills and both application test suites. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
+<ul>
+<li>the skill is grounded in the repository’s working service pattern</li>
+<li>its description makes clear when Codex should use it</li>
+<li>the workflow covers implementation and verification without embedding solved feature code</li>
+<li>a forward-test produces a credible Customer API plan</li>
+<li>skill validation and backend tests pass</li>
+</ul>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-05-hooks-guardrails.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-07-ui-builder-skill.html">Next →</a></nav>
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beyond the Prompt — Engineering with Codex - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
+</head>
+<body>
+  <div class="page">
+
+    <main>
+<nav class="steps" aria-label="Chapter navigation"><span aria-disabled="true">← Previous</span><a href="index.html">Back to Course Map</a><a href="setup.html">Next →</a></nav>
+<h1 id="beyond-the-prompt-engineering-with-codex">Beyond the Prompt — Engineering with Codex</h1><a class="watch" href="watch.html#intro" target="_blank" rel="noopener" aria-label="Watch Introduction (2:57, opens in a new tab)">▶ Watch the introductory video (2:57)</a>
+<p>Welcome to the free Codex Enterprise Workshop. Across 22 hands-on labs, you’ll learn to guide a coding agent from the first design conversation to a release decision.</p>
+<h2 id="what-does-a-passing-test-prove">What does a passing test prove?</h2>
+<p>Imagine asking Codex to let customers cancel submitted orders. You get a working button and a passing test. Then someone asks what happens when the warehouse has already shipped the package. Whose assumption did the test confirm?</p>
+<p>Onboard an agent as you would an experienced engineer joining your team. Share the product rules, point to a good example and discuss the tradeoffs before coding.</p>
+<h2 id="four-habits-to-practice">Four habits to practice</h2>
+<ol>
+<li><strong>Use the model’s reasoning.</strong> Ask what could go wrong and which cases you’ve missed.</li>
+<li><strong>Supply relevant context.</strong> Give the agent your team’s standards, examples and domain knowledge.</li>
+<li><strong>Validate the result.</strong> Reproduce a failure and repeat the same check after the repair.</li>
+<li><strong>Keep decisions human.</strong> Review the design and explicitly authorize the next step. Agree on where to stop.</li>
+</ol>
+<p>You’ll build an order management application as a practice environment for these principles.</p>
+<h2 id="how-to-use-this-workshop">How to use this workshop</h2>
+<p>Your clone includes the Introduction and Setup videos. For 14 optional lab videos, use <strong>Download lab videos</strong> on the course map. Extract the ZIP into the project folder containing <code>README.md</code>. The written labs are self-contained.</p>
+<p>Bookmark the <a href="index.html">course map</a>. Start with Setup, then work through the labs in order. Select a chapter title to open the guide. <strong>Watch</strong> opens a short video in a separate tab. Later videos introduce several labs at once, so you can practice independently between them.</p>
+<ol>
+<li><strong>Understand the concept.</strong> Read the opening example and identify the decision you’ll practice.</li>
+<li><strong>Try the exercise.</strong> Use the Copy button on a prompt, paste it into your Codex project and compare the response with what the lab asks you to observe.</li>
+<li><strong>Review the evidence.</strong> Check the changes and test results before you authorize the next task. If you need help, save your work first and follow <strong>If You Get Stuck</strong>.</li>
+<li><strong>Check your progress.</strong> Use <strong>You Are Done When</strong> to recap what you can now demonstrate. Save a note about your last approved task and the next step.</li>
+</ol>
+<p>Use <strong>Previous</strong>, <strong>Back to Course Map</strong> or <strong>Next</strong> at either end of a chapter. When you return, reopen your last chapter and use your notes to pick up where you left off.</p>
+<h2 id="your-learning-journey">Your learning journey</h2>
+<table><thead><tr><th>Stage</th><th>What you’ll practice</th></tr></thead><tbody>
+<tr><td>Setup and Labs 01–05</td><td>Create a local project, compare debugging attempts, improve AGENTS.md and explore context and hooks.</td></tr>
+<tr><td>Labs 06–11</td><td>Capture engineering procedures in reusable skills and review a technical design before implementation.</td></tr>
+<tr><td>Labs 12–15</td><td>Connect approved tools using Model Context Protocol (MCP) servers. Inspect browser requests and Java performance evidence.</td></tr>
+<tr><td>Labs 16–22</td><td>Review independently, evaluate boundary cases, package team practices in a plugin and make a capstone release recommendation.</td></tr>
+</tbody></table>
+<p>What decision would you want an agent to bring back to you before it starts coding? Keep that question in mind as you begin Setup.</p>
+<nav class="steps" aria-label="Chapter navigation"><span aria-disabled="true">← Previous</span><a href="index.html">Back to Course Map</a><a href="setup.html">Next →</a></nav>
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>

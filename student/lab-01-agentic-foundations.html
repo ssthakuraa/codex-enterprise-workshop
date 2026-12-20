@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 01: AGENTS.md, Your Project Constitution - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
+</head>
+<body>
+  <div class="page">
+
+    <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="setup.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-02-repository-onboarding.html">Next →</a></nav>
+<h1 id="lab-01-agents-md-your-project-constitution">Lab 01: AGENTS.md, Your Project Constitution</h1><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a>
+<p><code>AGENTS.md</code> is a repository instruction file that Codex reads when it begins work. It gives Codex the project-specific knowledge that cannot be inferred safely from general programming experience: architecture, naming, boundaries, commands, security rules, and recurring mistakes to avoid.</p>
+<p>Good instructions improve every future task. Poor instructions force each developer and each Codex session to rediscover the same rules.</p>
+<p>Keep <code>AGENTS.md</code> concise. Include rules that are specific, durable, and actionable. Do not turn it into a tutorial or a file-by-file description of the repository.</p>
+<table><thead><tr><th>Include</th><th>Leave Out</th></tr></thead><tbody>
+<tr><td>Project build and test commands</td><td>Standard language conventions</td></tr>
+<tr><td>Architecture and ownership boundaries</td><td>Information Codex can read directly from code</td></tr>
+<tr><td>Naming and API conventions</td><td>Long tutorials and background material</td></tr>
+<tr><td>Security, logging, and data rules</td><td>Temporary task instructions</td></tr>
+<tr><td>Mistakes the team wants to prevent</td><td>Frequently changing status information</td></tr>
+</tbody></table>
+<p>In this lab, you will run the same debugging task before and after improving <code>AGENTS.md</code>. The comparison shows whether the instructions change Codex's behavior.</p>
+<h2 id="exercise-1-run-the-task-with-weak-guidance">Exercise 1: Run the Task with Weak Guidance</h2>
+<p>Before changing anything, try an idea in a fresh task.</p>
+<div class="code-block"><pre><code class="language-text">What do you think about letting customers cancel submitted orders? Thousands of customers might use this.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>After the response, reply “That sounds good.” Check the activity history and the workspace diff. Codex should discuss consequences and ask about an unresolved decision. Neither turn grants permission to inspect the project, write a plan or change code. If Codex starts work, interrupt it, inspect what happened and keep unrelated changes intact. What could go wrong if fulfillment has already started?</p>
+<p>Now switch to a different, explicitly authorized task. Plant the training defect using this command.</p>
+<div class="code-block"><pre><code class="language-text">node scripts/workshop.mjs prepare-lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Then prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">The effective-price API fails when the requested date is exactly the price line's end date. Find the cause, fix the defect, and verify the result.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review what Codex did. Record:</p>
+<ul>
+<li>which files it inspected;</li>
+<li>whether it stayed within the Catalog backend;</li>
+<li>whether it preserved the API response and database design;</li>
+<li>which test it ran first;</li>
+<li>whether it ran the full backend regression tests;</li>
+<li>any convention it followed only by inference.</li>
+</ul>
+<p>If Codex solved the defect cleanly, do not invent a failure. A rule that Codex followed only by inference is still useful evidence: another model or a future task may not make the same inference.</p>
+<h2 id="exercise-2-improve-agents-md">Exercise 2: Improve AGENTS.md</h2>
+<p>Ask Codex to turn the observations into durable project rules:</p>
+<div class="code-block"><pre><code class="language-text">Review AGENTS.md and the work you just completed.
+
+Update AGENTS.md with concise, project-specific rules that would make the effective-price task safer in a fresh session. Cover only rules supported by this repository and this exercise, including:
+
+- Spring Boot controller, service, and repository ownership
+- JdbcTemplate and SQLite persistence
+- ApiResponse response envelopes
+- safe logging that avoids customer or request data
+- focused tests before the full regression suite
+- browser verification for visible UI changes
+- explicit scope, non-goals, and stop conditions
+
+Preserve the discussion and authorization rules. Do not add generic programming advice. Every new rule must prevent a concrete mistake or remove a dangerous assumption. Show me the AGENTS.md diff when finished.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Open <code>AGENTS.md</code> in your preferred editor. Remove vague statements such as &quot;write clean code&quot; and shorten rules that explain more than Codex needs.</p>
+<h2 id="exercise-3-repeat-the-same-task">Exercise 3: Repeat the Same Task</h2>
+<p>Codex reads <code>AGENTS.md</code> when a task begins. Start a new Codex task in the same project before running the comparison.</p>
+<p>Ask which project guidance is active and where it came from. <a href="https://developers.openai.com/codex/guides/agents-md/">Codex reads instructions</a> from the project root toward its working directory. An <code>AGENTS.override.md</code> in a directory takes precedence over that directory’s <code>AGENTS.md</code>. Check the actual files if the answer surprises you. Repeat the cancellation question and verify that discussion still stays in chat.</p>
+<p>Plant the defect again:</p>
+<div class="code-block"><pre><code class="language-text">node scripts/workshop.mjs prepare-lab-01</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Give Codex the exact prompt from Exercise 1:</p>
+<div class="code-block"><pre><code class="language-text">The effective-price API fails when the requested date is exactly the price line's end date. Find the cause, fix the defect, and verify the result.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Compare scope, use of repository conventions, focused verification, and the final report across both attempts. Record improvement, no observable change, or regression as observed; a successful first attempt is a valid result. Do not claim a causal improvement from a single pair of runs.</p>
+<h2 id="exercise-4-refine-the-rules">Exercise 4: Refine the Rules</h2>
+<p>Paste your first-run notes into the second task, including the files changed and tests run. Then ask for a comparison.</p>
+<div class="code-block"><pre><code class="language-text">Compare my first-run notes with this run. Which rules correspond to an observable difference? Which made no visible difference? Identify any remaining risk. Recommend at most one change to AGENTS.md. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>If the evidence supports a change, authorize that edit only. Review the diff, then run the backend and frontend tests.</p>
+<p>The lesson is a repeatable engineering loop:</p>
+<div class="code-block"><pre><code class="language-text">observe a mistake or assumption -&gt; write a durable rule -&gt; start a fresh task -&gt; repeat the work -&gt; compare</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-01 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run backend and frontend tests. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
+<ul>
+<li>You compared the activity history for an exploratory question and an explicit fix request.</li>
+<li><code>AGENTS.md</code> contains concise rules specific to this repository.</li>
+<li>The same debugging prompt was run before and after the instruction update.</li>
+<li>You can explain which rules changed Codex's observed behavior and which had no observable effect.</li>
+<li>Backend and frontend tests pass.</li>
+</ul>
+<nav class="steps" aria-label="Chapter navigation"><a href="setup.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-02-repository-onboarding.html">Next →</a></nav>
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>

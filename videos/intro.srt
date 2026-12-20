@@ -1,0 +1,231 @@
+1
+00:00:00,200 --> 00:00:04,462
+Welcome to the Codex Enterprise Workshop,
+a free, hands on course for
+
+2
+00:00:04,462 --> 00:00:09,066
+software engineers. We'll explore how to
+work with a coding agent from
+
+3
+00:00:09,066 --> 00:00:12,489
+the first design conversation to a release
+decision.
+
+4
+00:00:12,869 --> 00:00:16,161
+Let's start with a question. When an agent
+writes code that
+
+5
+00:00:16,161 --> 00:00:18,734
+passes its tests, what do you actually
+know?
+
+6
+00:00:19,233 --> 00:00:22,200
+Imagine giving Codex this request. You
+might get
+
+7
+00:00:22,200 --> 00:00:24,420
+a working button and a passing test.
+
+8
+00:00:24,800 --> 00:00:28,409
+But what happens when the warehouse has
+already shipped the package?
+
+9
+00:00:28,409 --> 00:00:31,686
+If nobody asked, the test may just confirm
+an assumption.
+
+10
+00:00:32,167 --> 00:00:36,234
+You've used development tools for years.
+With an agent, you can
+
+11
+00:00:36,234 --> 00:00:39,441
+delegate an investigation and a series of
+decisions.
+
+12
+00:00:39,821 --> 00:00:44,495
+Think of a capable engineer joining your
+team. You'd share the product rules,
+
+13
+00:00:44,495 --> 00:00:48,315
+show a nearby example, and discuss the
+tradeoffs before coding.
+
+14
+00:00:48,800 --> 00:00:52,358
+Four principles guide the course. First,
+use the model's
+
+15
+00:00:52,358 --> 00:00:55,069
+reasoning. Ask which cases you've
+overlooked.
+
+16
+00:00:55,449 --> 00:01:00,684
+Second, give it context. Your team already
+knows which standards matter and where the
+
+17
+00:01:00,684 --> 00:01:04,799
+system has failed before. Make that
+knowledge available during the task.
+
+18
+00:01:05,300 --> 00:01:09,032
+Third, verify the result. Ask for a
+failing example and
+
+19
+00:01:09,032 --> 00:01:11,838
+watch the same check pass after the
+repair.
+
+20
+00:01:12,218 --> 00:01:17,311
+Fourth, keep decisions human. Approving a
+design is one decision. Authorizing
+
+21
+00:01:17,311 --> 00:01:21,738
+implementation is another. You'll practice
+stopping at both points.
+
+22
+00:01:22,233 --> 00:01:24,454
+You'll build an order management
+application.
+
+23
+00:01:24,834 --> 00:01:28,734
+It's your practice space for learning
+Codex and agentic engineering.
+
+24
+00:01:29,233 --> 00:01:33,000
+First, you'll open your project and ask
+Codex to prepare the
+
+25
+00:01:33,000 --> 00:01:36,574
+workspace. Then you'll try the same
+debugging task twice.
+
+26
+00:01:36,954 --> 00:01:40,904
+You'll see how a simple file called
+AGENTS.md guides the
+
+27
+00:01:40,904 --> 00:01:44,305
+agent, and how hooks can check actions as
+you work.
+
+28
+00:01:44,800 --> 00:01:48,870
+Next, you'll turn your team's procedures
+into reusable skills. You'll
+
+29
+00:01:48,870 --> 00:01:52,405
+review a technical design before giving
+permission to build.
+
+30
+00:01:52,785 --> 00:01:56,564
+Through servers that use the Model Context
+Protocol, you'll
+
+31
+00:01:56,564 --> 00:02:00,589
+connect Codex to approved tools. Then
+you'll investigate behavior
+
+32
+00:02:00,589 --> 00:02:03,621
+in the browser and explore performance
+evidence.
+
+33
+00:02:04,100 --> 00:02:08,341
+Finally, you'll practice independent
+review, package what you've learned for
+
+34
+00:02:08,341 --> 00:02:11,851
+another engineer, and bring everything
+together in a capstone.
+
+35
+00:02:12,231 --> 00:02:13,470
+Let's tour the workshop.
+
+36
+00:02:13,967 --> 00:02:17,313
+Bookmark the course map. Select a title to
+open a lab.
+
+37
+00:02:17,693 --> 00:02:19,913
+Watch opens a video in a separate tab.
+
+38
+00:02:20,400 --> 00:02:24,361
+Your clone includes this introduction and
+Setup. For the other
+
+39
+00:02:24,361 --> 00:02:27,795
+fourteen videos, select Download lab
+videos on the map.
+
+40
+00:02:28,175 --> 00:02:32,436
+Extract the zip into the workshop folder.
+The written labs work on their own.
+
+41
+00:02:32,933 --> 00:02:36,707
+Read the concept first. Then follow the
+exercises in order.
+
+42
+00:02:37,087 --> 00:02:40,196
+Use Copy to paste a prompt into Codex.
+Compare the
+
+43
+00:02:40,196 --> 00:02:43,211
+response with what the lab asks you to
+observe.
+
+44
+00:02:43,700 --> 00:02:47,094
+Stuck? Save your work before trying the
+recovery steps.
+
+45
+00:02:47,094 --> 00:02:49,990
+Check the completion criteria before
+moving on.
+
+46
+00:02:50,370 --> 00:02:53,409
+At the top and bottom, choose Previous,
+Back to Course
+
+47
+00:02:53,409 --> 00:02:56,308
+Map, or Next. Start with Setup. See you
+there.

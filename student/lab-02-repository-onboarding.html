@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 02: Plan Before You Build - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
+</head>
+<body>
+  <div class="page">
+
+    <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-01-agentic-foundations.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-03-agents.html">Next →</a></nav>
+<h1 id="lab-02-plan-before-you-build">Lab 02: Plan Before You Build</h1><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a>
+<p>Codex can begin coding from a short request, but a non-trivial change often hides decisions about data flow, validation, ownership, failure handling, and testing. A plan exposes those decisions while they are still inexpensive to change.</p>
+<p>Use a plan when work crosses several files, includes business rules or side effects, or carries meaningful delivery risk. Skip the ceremony for a typo, a simple rename, or another change whose complete diff can be described in one sentence.</p>
+<p>The basic workflow is:</p>
+<div class="code-block"><pre><code class="language-text">discuss -&gt; inspect -&gt; plan -&gt; review -&gt; implement -&gt; verify</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>This is ordinary plan-first development. You will build a formal, reusable ExecPlan later in the course.</p>
+<h2 id="exercise-1-observe-the-no-plan-path">Exercise 1: Observe the No-Plan Path</h2>
+<p>The Catalog API currently lists items. The next change will allow callers to create an item while preserving the existing API and database design.</p>
+<p>First discuss the effect on existing clients. If two users submit the same SKU at the same time, what should each see? Decide how to recognize an accidental duplicate. Keep the discussion in chat.</p>
+<p>Now authorize read-only discovery with the following prompt.</p>
+<div class="code-block"><pre><code class="language-text">Review the current Catalog backend and tell me how you would add an API to create an item. Do not modify files yet.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the answer. Look for requirements Codex missed or assumed:</p>
+<ul>
+<li>required SKU and item name;</li>
+<li>SKU normalization and uniqueness;</li>
+<li>active status default;</li>
+<li>HTTP success and conflict behavior;</li>
+<li>controller, service, and repository ownership;</li>
+<li>SQLite persistence;</li>
+<li>focused tests and full regression tests;</li>
+<li>unchanged behavior for the existing read APIs.</li>
+</ul>
+<p>Save the missing or assumed requirements in your notes. Keep the same conversation for the comparison, or paste those notes into the new task.</p>
+<h2 id="exercise-2-ask-for-a-repository-grounded-plan">Exercise 2: Ask for a Repository-Grounded Plan</h2>
+<p>Now give Codex the business outcome and ask it to inspect the repository before proposing changes:</p>
+<div class="code-block"><pre><code class="language-text">Plan a Spring Boot API that creates a Catalog item.
+
+Read AGENTS.md and inspect only the current Catalog controller, service, repository, records, schema, and backend tests. Do not modify files yet.
+
+The API must:
+- accept SKU and item name;
+- normalize SKU to uppercase;
+- reject blank values;
+- reject a duplicate SKU with HTTP 409;
+- create active items by default;
+- return the repository's ApiResponse envelope;
+- preserve all existing Catalog behavior.
+
+Show the request flow, files to change, validation ownership, database operation, error behavior, focused tests, regression tests, and explicit non-goals. Stop after presenting the plan.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the plan before approving it. Ask questions where a decision is missing. For example:</p>
+<div class="code-block"><pre><code class="language-text">Update the plan to explain who owns SKU normalization, how duplicate-SKU database errors become HTTP 409, and which test proves the existing item-list endpoint still works. Do not implement yet.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="exercise-3-implement-the-approved-plan">Exercise 3: Implement the Approved Plan</h2>
+<p>Try saying “The plan looks good.” Verify that Codex waits. Review the duplicate case and the existing read API checks. When you are ready to grant implementation permission, send this prompt.</p>
+<div class="code-block"><pre><code class="language-text">Implement the approved Create Item plan. Stay within the files and behavior named in the plan. Run the focused backend tests first, then the full backend regression tests. Do not change the frontend or database schema.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the diff before accepting it. The implementation should follow the existing controller, service, repository, and ApiResponse conventions rather than introducing another architecture.</p>
+<h2 id="exercise-4-compare-the-two-approaches">Exercise 4: Compare the Two Approaches</h2>
+<p>Ask Codex:</p>
+<div class="code-block"><pre><code class="language-text">Compare the no-plan baseline with the approved plan and final implementation. Identify which hidden requirements the plan exposed, which assumptions were removed, and whether the implementation departed from the plan. Do not modify files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>The value of planning is not the length of the plan. It is the number of important decisions resolved before code changes begin.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-02 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run backend and frontend tests. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
+<ul>
+<li>You compared an informal response with a repository-grounded plan.</li>
+<li>The approved plan covers behavior, ownership, errors, tests, and non-goals.</li>
+<li>The Create Item implementation follows the plan and existing architecture.</li>
+<li>Backend and frontend tests pass.</li>
+</ul>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-01-agentic-foundations.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-03-agents.html">Next →</a></nav>
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>

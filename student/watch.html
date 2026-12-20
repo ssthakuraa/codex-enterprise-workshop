@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workshop video</title>
+<style>
+body{background:#0b0f14;color:#e6edf3;font:17px/1.6 system-ui;margin:3vh auto;width:min(94%,1200px)}
+a{color:#7dd3fc}video{width:100%;max-height:74vh;background:black;aspect-ratio:16/9}
+h1{font-size:1.5rem}code{color:#93e8ce}p{max-width:80ch}
+</style>
+</head>
+<body>
+<a href="index.html">Back to Course Map</a>
+<h1>Workshop video</h1>
+<video controls playsinline preload="metadata"></video>
+<div hidden id="help">
+<p id="stream"></p>
+<p>Introduction and Setup come with the clone. For the 14 optional lab videos, <a href="https://github.com/ssthakuraa/codex-enterprise-workshop/releases/download/workshop-videos/workshop-videos.zip">download the video pack</a>. Extract it into the workshop folder containing <code>README.md</code>, then reload this tab. Look for <code id="file"></code> in <code>course/videos</code>.</p>
+<p>You can also select the matching MP4 on your computer. The written lab is complete on its own.</p>
+<label>Choose video <input type="file" accept="video/mp4"></label>
+</div>
+<p>Close this tab to return to your chapter.</p>
+<script>
+const id=location.hash.slice(1);
+const streams={};
+if(streams[id]){
+ const a=document.createElement("a");
+ a.href=streams[id]; a.textContent="Watch on YouTube";
+ document.querySelector("#stream").append(a);
+}
+const video=document.querySelector("video");
+const help=document.querySelector("#help");
+if (/^(intro|setup|\d{2})$/.test(id)) {
+ const name=id==="intro"?"Course introduction":id==="setup"?"Setup":"Lab "+id;
+ const stem=/^\d/.test(id)?"lab-"+id:id;
+ document.title=document.querySelector("h1").textContent=name+" · Codex Enterprise Workshop";
+ document.querySelector("#file").textContent=stem+".mp4";
+ video.addEventListener("error",()=>{video.hidden=true;help.hidden=false});
+ video.addEventListener("loadedmetadata",()=>{video.hidden=false;help.hidden=true});
+ video.addEventListener("loadedmetadata",()=>{
+   const script=document.createElement("script");
+   script.src="../videos/"+(stem.startsWith("lab-")?"captions.js":"welcome-captions.js");
+   script.onload=()=>{
+     const text=window.courseCaptions?.[stem];
+     if(!text)return;
+     const track=document.createElement("track");
+     track.kind="captions";track.label="English";track.srclang="en";
+     track.src=URL.createObjectURL(new Blob([text],{type:"text/vtt"}));
+     video.append(track);
+   };
+   document.head.append(script);
+ },{once:true});
+ video.src="../videos/"+stem+".mp4";
+ document.querySelector("input").onchange=event=>{
+   const file=event.target.files[0];
+   if(file){video.src=URL.createObjectURL(file);video.play()}
+ };
+}
+</script>
+</body></html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 12: Give Codex a Least-Privilege Data Tool - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
+</head>
+<body>
+  <div class="page">
+
+    <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-11-customer-ui-slice.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-13-browser-verification-gate.html">Next →</a></nav>
+<h1 id="lab-12-give-codex-a-least-privilege-data-tool">Lab 12: Give Codex a Least-Privilege Data Tool</h1><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a>
+<p>The Customer workflow now writes to SQLite. API tests prove application behavior, but sometimes an engineer must inspect stored data directly. Giving an agent arbitrary SQL access would solve that need by creating a larger risk.</p>
+<p>In this lab, you will turn a broad SQLite query tool into a least-privilege MCP server. MCP is the protocol Codex uses to discover a tool's schema and call it. A passing helper script is not enough: the finished service must negotiate MCP over standard input and output, appear in Codex, and enforce the same policy at the protocol boundary.</p>
+<h2 id="exercise-1-define-the-authority-boundary">Exercise 1: Define the Authority Boundary</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Confirm Lab 11 Customer tables exist in the application schema before running the starter fixture. Inspect the Customer data model, course/contracts/order-read.md for planned Order verification fields, and the starter SQLite Inspector tool. Do not edit files.
+
+Propose the minimum read-only operations needed to verify workshop workflows. For each operation, define its inputs, returned data, validation, and error behavior.
+
+The finished contract should support exact Customer lookup, Order lookup, and counts for an approved entity list. Order lookup must provide enough header and line fields to reconcile server-owned prices and totals, not only an identifier and status. Exclude customer street addresses and idempotency fingerprints from Order results. Explicitly decide whether the tool may run arbitrary SQL, mutate data, select another database file, attach a database, or read outside this repository.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the proposal. The starter accepts bounded read-only SQL so you can see why “read only” is not enough. Replace that broad surface with named operations; do not merely add more SQL filters.</p>
+<h2 id="exercise-2-implement-and-test-the-contract">Exercise 2: Implement and Test the Contract</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Replace the starter contract in tools/sqlite-inspector-mcp with the approved named operations. Implement a real STDIO MCP server with locked SDK dependencies. Register the server against sample-app/backend/workshop.db in .codex/config.toml with enabled_tools limited to the three approved operations. Preserve unrelated configuration. Stop for review if a conflicting registration exists.
+
+Keep the tool portable across Windows, macOS, and Linux. It must locate repository-owned or standard runtime dependencies without hard-coded user paths. Add contract tests for every allowed operation and for denied arbitrary SQL, mutation, unapproved tables, alternate database files, and paths outside the repository. Resolve canonical filesystem paths so symlinks or junctions cannot escape the approved root; include an escape regression test and report any platform restriction that prevents executing it.
+
+Add an MCP client integration test that negotiates the protocol, lists the tools, calls an allowed operation, and proves arbitrary SQL is absent. Do not change application behavior. Run node scripts/workshop.mjs test-sqlite-inspector and stop with the contract, changed files, test result, and residual risks.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review both the implementation and the denied-operation tests. A friendly error must explain the boundary without revealing sensitive paths or internals.</p>
+<p>Use a disposable test fixture for the planned Order lookup. The fixture may define the minimum Order tables needed to test the tool contract, but this lab must not add those tables to the application schema; the application gains Order persistence in the capstone.</p>
+<p>Treat those Order queries as a prototype against the disposable fixture, not evidence that the application already stores Orders. In Lab 22, align the fixed-query adapter with the approved implemented schema and rerun protocol tests against committed application Orders. Preserve the named-operation authority boundary.</p>
+<h2 id="exercise-3-connect-codex-and-verify-customer-data">Exercise 3: Connect Codex and Verify Customer Data</h2>
+<p>Review the server command, working directory, environment and <code>enabled_tools</code> in the <a href="https://developers.openai.com/codex/mcp/">project MCP configuration</a> before trusting it. Confirm that only the three agreed operations are listed. The server must also enforce its contract when a client calls it directly.</p>
+<p>Restart Codex in the trusted project. In the CLI, enter <code>/mcp</code> and confirm that <code>sqlite_inspector</code> is connected. Compare the tools actually exposed with the approved list. If you cannot verify the connection, record it as pending and stop before querying customer data. A protocol test alone cannot establish native discovery.</p>
+<p>Create a synthetic Customer through the API, then prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Use the approved SQLite Inspector operations to find the customer I just created and its billing address.
+
+Do not run arbitrary SQL and do not mutate data. Report the request made to the tool, the returned fields, and any fact the tool cannot prove.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Compare the stored customer identifier with the API response. The tool should provide useful verification without gaining write authority.</p>
+<h2 id="exercise-4-review-tool-ownership">Exercise 4: Review Tool Ownership</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Review the SQLite Inspector as an enterprise tool boundary.
+
+Explain whether it should remain repository-owned or be distributed by a central platform team. Address ownership, versioning, security review, policy tests, authority changes, and rollback. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>For this workshop, keep the tool in the repository so its implementation and policy tests remain visible. In an organization, a centrally maintained plugin may be appropriate once the contract serves many repositories.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-12 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run backend tests before node scripts/workshop.mjs test-sqlite-inspector. Verify MCP discovery separately. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
+<ul>
+<li>the tool exposes exact Customer lookup, Order lookup, and approved entity counts</li>
+<li>arbitrary SQL, mutation, alternate databases, and outside paths are denied</li>
+<li>allowed and denied behavior have executable tests</li>
+<li>the MCP client test completes initialization, tool discovery, and a tool call</li>
+<li><code>/mcp</code> shows <code>sqlite_inspector</code> after Codex restarts</li>
+<li>runtime discovery works without a hard-coded user path</li>
+<li>Codex can reconcile an API result with stored Customer data</li>
+<li>application behavior remains unchanged</li>
+</ul>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-11-customer-ui-slice.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-13-browser-verification-gate.html">Next →</a></nav>
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>

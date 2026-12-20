@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 10: Build the Customer Service - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
+</head>
+<body>
+  <div class="page">
+
+    <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-09-agent-recovery.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-11-customer-ui-slice.html">Next →</a></nav>
+<h1 id="lab-10-build-the-customer-service">Lab 10: Build the Customer Service</h1><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a>
+<p>Use the REST Service Builder skill to extend the approved Customer search plan with onboarding. Review the new transaction and retry rules before authorizing implementation. The UI comes in Lab 11.</p>
+<h2 id="customer-onboarding-contract">Customer Onboarding Contract</h2>
+<p>Use <code>course/contracts/customer-onboarding-request.md</code> for the exact endpoint, header, request body, transaction boundary, and response behavior. Ask Codex to resolve its workspace path when opening it outside the editor. The requirements below summarize it; they do not replace it.</p>
+<p>The API must:</p>
+<ul>
+<li>create an active customer with a display name, email, and billing address, including region</li>
+<li>normalize email before comparison</li>
+<li>reject missing or invalid required fields</li>
+<li>reject a duplicate email with HTTP 409</li>
+<li>return the original result when the same idempotency key and request are replayed</li>
+<li>reject an idempotency key reused with a different request</li>
+<li>log created, replayed, duplicate, and rejected outcomes without logging full payloads</li>
+<li>preserve all existing Catalog behavior</li>
+</ul>
+<p>Do not build the Customer page in this lab.</p>
+<h2 id="search-and-read-boundary">Search And Read Boundary</h2>
+<p>Implement the backend work from <code>docs/plans/customer-search.md</code>: search by name or email, status and region filters, and customer details. Also include customer-number search for Lab 11. Agree on endpoint/query names, matching rules, statuses, region values, and missing-customer behavior before implementation, and record those decisions in the plan. Seed realistic customers that exercise the filters. Suspended customers remain visible; Order implementation stays out of scope.</p>
+<h2 id="exercise-1-confirm-the-backend-plan">Exercise 1: Confirm the Backend Plan</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Use $execplan-builder to resume docs/plans/customer-search.md. Read AGENTS.md, docs/REPOSITORY_MAP.md and the REST Service Builder skill.
+
+Read course/contracts/customer-onboarding-request.md and the Search And Read Boundary section in course/student/lab-10-customer-service-slice.html. Inspect the existing Catalog backend, schema, and test patterns; label new Customer files as proposed, not existing. Do not edit application files.
+
+Propose the smallest backend implementation plan covering search, read, and onboarding. Name the API contract, affected files, validation and idempotency decisions, logging boundaries, focused tests, regression tests, and anything that needs my approval. Explain how the onboarding scope extends the earlier search/read plan and update that plan only after approval.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the added scope and skill choices. Ask for a separate design task and independent design review. Resolve any blockers, accept the design and explicitly authorize only the backend task before Exercise 2.</p>
+<h2 id="exercise-2-implement-with-the-skill">Exercise 2: Implement with the Skill</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Use $execplan-builder and $rest-service-builder for the approved backend task only. Implement Customer search, details and onboarding within the agreed API, persistence, seed data and test boundaries. Preserve the frontend and existing smoke command.
+
+Run focused Customer tests, then node scripts/workshop.mjs test-backend. Update the approved plan and docs/REPOSITORY_MAP.md with verified backend paths. Mark UI work pending. Show the diff, results and risks. Stop for review.
+</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review the diff in Codex. Confirm that:</p>
+<ul>
+<li>the controller translates HTTP requests and remains thin</li>
+<li>the service owns validation, normalization, and idempotency decisions</li>
+<li>the repository owns SQL</li>
+<li>request and response types are explicit</li>
+<li>logs identify outcomes without exposing customer details</li>
+<li>tests cover success, invalid input, duplicate email, replay, and key reuse</li>
+</ul>
+<p>For a defect, approve one correction and its retest. Accept the backend result before authorizing API checks.</p>
+<h2 id="exercise-3-test-the-api-boundary">Exercise 3: Test the API Boundary</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Start the updated backend on port 8080. If an older instance is running, ask me to stop it first. Once ready, run node scripts/workshop.mjs smoke-customer-onboarding.
+
+Use synthetic inputs to show one successful request and one rejection. Report status codes, sanitized results and which requirements remain unverified. Stop before making any corrections.
+</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Inspect at least one successful response and one rejected request. The client should receive a useful error without an internal stack trace or sensitive data.</p>
+<h2 id="exercise-4-improve-the-skill-from-use">Exercise 4: Improve the Skill from Use</h2>
+<p>A reusable skill becomes trustworthy through use, not by looking complete.</p>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Compare the completed Customer service work with the REST Service Builder skill.
+
+Identify any important step the task needed but the skill failed to prompt for. Recommend only changes that would improve future REST service work without embedding Customer-specific behavior. Do not edit the skill yet.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Approve any useful recommendation, update the skill, and run skill validation once more. Leave it unchanged if the feature contract, rather than the skill, was the correct place for the missing detail.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-10 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run both application test suites. Start the restored services, then run node scripts/workshop.mjs smoke-customer-onboarding. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
+<ul>
+<li>Customer search/read behavior and the onboarding contract are implemented</li>
+<li>service boundaries follow the repository pattern</li>
+<li>idempotency and duplicate email behavior are tested</li>
+<li>useful logs do not expose customer payloads</li>
+<li>focused, smoke, and regression checks pass</li>
+<li>no Customer UI or Order work was added</li>
+</ul>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-09-agent-recovery.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-11-customer-ui-slice.html">Next →</a></nav>
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>

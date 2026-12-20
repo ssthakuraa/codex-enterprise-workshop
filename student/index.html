@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex Enterprise Workshop Course Guide - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }
+.intro { color:#fff; background:#132d50; padding:clamp(22px,5vw,48px); border-radius:10px; margin-bottom:20px; }
+.intro strong { color:#a8d8ff; letter-spacing:.09em; font-size:.8rem; text-transform:uppercase; }
+.intro h1 { margin:12px 0; }
+.intro p { max-width:65ch; color:#e4efff; margin:0 0 22px; }
+.intro a { background:white; color:#103b74; padding:10px 18px; border-radius:6px; font-weight:700; display:inline-block; text-decoration:none; }
+.intro a:hover { text-decoration:underline; }
+.jumps { display:flex; flex-wrap:wrap; gap:8px 20px; margin:24px 0; }
+.jumps a { font-weight:600; }
+section { scroll-margin-top:20px; }
+section h2 { border:0; padding:0; margin-bottom:8px; }
+section table {display:table;table-layout:fixed;margin:0 0 22px;}
+section th, section td {border:0;border-bottom:1px solid var(--line);padding:12px 10px;vertical-align:middle;}
+section thead th:first-child {width:10%} section thead th:nth-child(2){width:32%}
+section thead th:last-child {width:11%} section tr > :last-child {text-align:center;}
+section tbody th {background:transparent;color:#4b586d;font-size:.9rem;}
+section a {font-weight:600;text-underline-offset:3px;}
+section tbody tr:hover {background:#f7faff;}
+section .watch {white-space:nowrap;font-size:.9rem;}
+@media (max-width:760px) {
+ section table,section tbody {display:block;}
+ section thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+ section tbody tr {display:grid;grid-template-columns:1fr auto;align-items:center;border-top:1px solid var(--line);padding:10px 0;}
+ section tbody th,section td {border:0;padding:3px 0;}
+ section td:last-child {grid-column:2;grid-row:1;}
+ section td:nth-child(2),section td:nth-child(3){grid-column:1/-1;}
+}
+@media print { .intro, .intro p, .intro strong { color:black; background:white; } .jumps { display:none; } }</style>
+</head>
+<body>
+  <div class="page">
+
+    <main>
+
+<header class="intro" id="top"><p><a href="https://github.com/ssthakuraa/codex-enterprise-workshop#start-here">Get the workshop on GitHub ↗</a></p>
+<strong>Self-paced workshop · 22 labs</strong>
+<h1>Codex Enterprise Workshop</h1>
+<p>Lead Codex through a real software release. Set the requirements, challenge the design and use tests and runtime evidence to decide what ships.</p>
+<a href="introduction.html">Course introduction →</a> &nbsp; <a href="setup.html">Start with Setup →</a> &nbsp; <a class="watch" href="watch.html#intro" target="_blank" rel="noopener" aria-label="Watch Introduction (2:57, opens in a new tab)">▶ Watch introduction</a>
+</header>
+<p><strong>First visit?</strong> Take the <a href="introduction.html">workshop tour</a>, then open <a href="setup.html">Setup</a> to run your first project. You’ll build on the same application throughout the course. Choose <strong>Watch</strong> for a short video in a new tab.</p>
+<p><strong>Returning?</strong> Find your last lab below. Use <strong>You Are Done When</strong> to check your progress, then pick up at the first unfinished step. Review the evidence before you approve more work.</p>
+<aside id="videos" style="padding:16px 20px;background:#eef5ff;border-left:4px solid #1458d4">
+<strong>Watch Introduction and Setup online or from your clone. Links marked Offline use the optional video pack.</strong> The written labs work on their own.
+<p><a href="https://github.com/ssthakuraa/codex-enterprise-workshop/releases/download/workshop-videos/workshop-videos.zip" class="download"><strong>Download lab videos</strong></a> for 14 optional walkthroughs with English captions.</p>
+<details><summary style="cursor:pointer">Where do I extract the ZIP?</summary>
+<p>Extract <code>workshop-videos.zip</code> into the project folder that contains <code>README.md</code>. Keep existing files. Check for this layout, then choose <strong>Watch</strong> beside Lab 01.</p>
+<pre>codex-enterprise-workshop/
+  README.md
+  course/
+    student/index.html
+    videos/
+      intro.mp4
+      setup.mp4
+      lab-01.mp4</pre></details></aside>
+<nav class="jumps" aria-label="Jump to a module"><a href="#prepare">Prepare</a> <a href="#foundation">Foundation</a> <a href="#reusable-skills">Reusable Skills</a> <a href="#structured-execution">Structured Execution</a> <a href="#tooling">Tooling</a> <a href="#review">Review</a> <a href="#release-readiness">Release Readiness</a> <a href="#capstone">Capstone</a></nav>
+<section id="prepare"><h2 id="prepare-title">Prepare</h2>
+<table aria-labelledby="prepare-title"><thead><tr><th scope="col">Chapter</th><th scope="col">Lab Title</th><th scope="col">Description</th><th scope="col">Video</th></tr></thead><tbody><tr><th scope="row">Setup</th><td><a href="setup.html">Your First Codex Project</a></td><td>Open the workshop, check your tools and run the app.</td><td><a class="watch" href="watch.html#setup" target="_blank" rel="noopener" aria-label="Watch Setup (5:06, opens in a new tab)">▶ Watch</a></td></tr></tbody></table></section>
+<section id="foundation"><h2 id="foundation-title">Foundation</h2>
+<table aria-labelledby="foundation-title"><thead><tr><th scope="col">Chapter</th><th scope="col">Lab Title</th><th scope="col">Description</th><th scope="col">Video</th></tr></thead><tbody><tr><th scope="row">Lab 01</th><td><a href="lab-01-agentic-foundations.html">AGENTS.md, Your Project Constitution</a></td><td>Set project rules that guide Codex across tasks.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr>
+<tr><th scope="row">Lab 02</th><td><a href="lab-02-repository-onboarding.html">Plan Before You Build</a></td><td>Find hidden requirements before coding.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr>
+<tr><th scope="row">Lab 03</th><td><a href="lab-03-agents.html">Onboard Codex to an Unfamiliar Repository</a></td><td>Trace a request from the API to its tests.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr>
+<tr><th scope="row">Lab 04</th><td><a href="lab-04-context-engineering.html">Give Codex the Right Context</a></td><td>Separate reliable sources from outdated assumptions.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr>
+<tr><th scope="row">Lab 05</th><td><a href="lab-05-hooks-guardrails.html">Add Deterministic Guardrails with Hooks</a></td><td>Use hooks to check or block specific actions.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr></tbody></table></section>
+<section id="reusable-skills"><h2 id="reusable-skills-title">Reusable Skills</h2>
+<table aria-labelledby="reusable-skills-title"><thead><tr><th scope="col">Chapter</th><th scope="col">Lab Title</th><th scope="col">Description</th><th scope="col">Video</th></tr></thead><tbody><tr><th scope="row">Lab 06</th><td><a href="lab-06-rest-service-builder-skill.html">Build a REST Service Builder Skill</a></td><td>Turn a backend pattern into a reusable skill.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr>
+<tr><th scope="row">Lab 07</th><td><a href="lab-07-ui-builder-skill.html">Build a UI Builder Skill</a></td><td>Design for loading, empty results and errors.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr></tbody></table></section>
+<section id="structured-execution"><h2 id="structured-execution-title">Structured Execution</h2>
+<table aria-labelledby="structured-execution-title"><thead><tr><th scope="col">Chapter</th><th scope="col">Lab Title</th><th scope="col">Description</th><th scope="col">Video</th></tr></thead><tbody><tr><th scope="row">Lab 08</th><td><a href="lab-08-lightweight-execplan.html">Plan Cross-Layer Work with an ExecPlan</a></td><td>Assign skills, evidence and approvals to each task.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr>
+<tr><th scope="row">Lab 09</th><td><a href="lab-09-agent-recovery.html">Steer and Recover a Drifting Task</a></td><td>Spot scope changes and recover without losing work.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr>
+<tr><th scope="row">Lab 10</th><td><a href="lab-10-customer-service-slice.html">Build the Customer Service</a></td><td>Build customer search and handle retries safely.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr>
+<tr><th scope="row">Lab 11</th><td><a href="lab-11-customer-ui-slice.html">Build the Customer Workspace</a></td><td>Build and verify the customer management screen.</td><td><span aria-label="Self-paced">—</span></td></tr></tbody></table></section>
+<section id="tooling"><h2 id="tooling-title">Tooling</h2>
+<table aria-labelledby="tooling-title"><thead><tr><th scope="col">Chapter</th><th scope="col">Lab Title</th><th scope="col">Description</th><th scope="col">Video</th></tr></thead><tbody><tr><th scope="row">Lab 12</th><td><a href="lab-12-tool-contracts.html">Give Codex a Least-Privilege Data Tool</a></td><td>Limit what Codex can read through an MCP tool.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr>
+<tr><th scope="row">Lab 13</th><td><a href="lab-13-browser-verification-gate.html">Verify the Application in a Browser</a></td><td>Check real user interactions and error states.</td><td><span aria-label="Self-paced">—</span></td></tr>
+<tr><th scope="row">Lab 14</th><td><a href="lab-14-har-analysis.html">Analyze the Browser Network with HAR</a></td><td>Find slow or unnecessary network requests.</td><td><span aria-label="Self-paced">—</span></td></tr>
+<tr><th scope="row">Lab 15</th><td><a href="lab-15-jfr-runtime-analysis.html">Analyze Backend Runtime Behavior with JFR</a></td><td>Investigate Java performance with a flight recording.</td><td><span aria-label="Self-paced">—</span></td></tr></tbody></table></section>
+<section id="review"><h2 id="review-title">Review</h2>
+<table aria-labelledby="review-title"><thead><tr><th scope="col">Chapter</th><th scope="col">Lab Title</th><th scope="col">Description</th><th scope="col">Video</th></tr></thead><tbody><tr><th scope="row">Lab 16</th><td><a href="lab-16-independent-review.html">Run an Independent Code Review</a></td><td>Review a change for risks and missing tests.</td><td><span aria-label="Self-paced">—</span></td></tr>
+<tr><th scope="row">Lab 17</th><td><a href="lab-17-specialist-review-skills.html">Use Specialist Skills as a Review Team</a></td><td>Combine findings from specialist reviewers.</td><td><span aria-label="Self-paced">—</span></td></tr>
+<tr><th scope="row">Lab 18</th><td><a href="lab-18-worktrees.html">Isolate Parallel Work with Git Worktrees</a></td><td>Run independent tasks in separate worktrees.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr></tbody></table></section>
+<section id="release-readiness"><h2 id="release-readiness-title">Release Readiness</h2>
+<table aria-labelledby="release-readiness-title"><thead><tr><th scope="col">Chapter</th><th scope="col">Lab Title</th><th scope="col">Description</th><th scope="col">Video</th></tr></thead><tbody><tr><th scope="row">Lab 19</th><td><a href="lab-19-order-entry-spec-evals.html">Specify Submit Order and Its Evals</a></td><td>Define acceptance cases for Submit Order.</td><td><span aria-label="Self-paced">—</span></td></tr>
+<tr><th scope="row">Lab 20</th><td><a href="lab-20-release-execplan.html">Build and Approve a Release ExecPlan</a></td><td>Review a release plan and its approval checkpoints.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr>
+<tr><th scope="row">Lab 21</th><td><a href="lab-21-enterprise-plugin.html">Package the Enterprise Delivery Plugin</a></td><td>Package shared skills for other teams.</td><td><span aria-label="Self-paced">—</span></td></tr></tbody></table></section>
+<section id="capstone"><h2 id="capstone-title">Capstone</h2>
+<table aria-labelledby="capstone-title"><thead><tr><th scope="col">Chapter</th><th scope="col">Lab Title</th><th scope="col">Description</th><th scope="col">Video</th></tr></thead><tbody><tr><th scope="row">Lab 22</th><td><a href="lab-22-submit-order-capstone.html">Deliver Submit Order</a></td><td>Use release evidence to decide whether to ship.</td><td><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a></td></tr></tbody></table></section>
+<a href="#top">Back to top ↑</a>
+
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>

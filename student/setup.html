@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setup: Your First Codex Project - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
+</head>
+<body>
+  <div class="page">
+
+    <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="introduction.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-01-agentic-foundations.html">Next →</a></nav>
+<h1 id="setup-your-first-codex-project">Setup: Your First Codex Project</h1><a class="watch" href="watch.html#setup" target="_blank" rel="noopener" aria-label="Watch Setup (5:06, opens in a new tab)">▶ Watch the introductory video (5:06)</a>
+<p>Open the <a href="https://github.com/ssthakuraa/codex-enterprise-workshop">workshop on GitHub</a> and keep the README open at <strong>Start here</strong>. Skim the course map, then return here. You’ll clone the workshop, open it in Codex and verify that the application runs. If you already have a clone, skip to step 2.</p>
+<h2 id="workshop-videos">Workshop videos</h2>
+<p><strong>Introduction and Setup come with your clone.</strong> Open <code>course/student/index.html</code> and choose <strong>Watch</strong>. The written labs work on their own.</p>
+<p><strong>Optional</strong> — <a href="https://github.com/ssthakuraa/codex-enterprise-workshop/releases/download/workshop-videos/workshop-videos.zip">Download lab videos</a> for 14 more walkthroughs with English captions. After cloning, extract <code>workshop-videos.zip</code> into the project folder containing <code>README.md</code>. Keep the existing files. Check that <code>course/videos/lab-01.mp4</code> sits beside <code>setup.mp4</code>, then choose <strong>Watch</strong> for Lab 01 on the course map.</p>
+<p>Prefer help? Ask Codex in your workshop project, “Locate the downloaded workshop video ZIP, show me where its files would go and wait for approval before extracting. Keep existing files and verify Lab 01 afterward.”</p>
+<h2 id="1-get-the-workshop-files">1. Get the workshop files</h2>
+<p>Open PowerShell on Windows or Terminal on macOS or Linux. Run this check.</p>
+<div class="code-block"><pre><code class="language-sh">git --version</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>If you don’t see a version, <a href="https://git-scm.com/downloads">install Git for your system</a>, reopen the terminal and check again.</p>
+<p>Create a training folder in your home directory and enter it. Choose <strong>one</strong> example. The commands use your account automatically.</p>
+<p><strong>Windows PowerShell</strong> — for example, <code>C:\Users\alex\training</code></p>
+<div class="code-block"><pre><code class="language-powershell">New-Item -ItemType Directory -Force -Path &quot;$HOME\training&quot;
+Set-Location &quot;$HOME\training&quot;</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p><strong>macOS Terminal</strong> — for example, <code>/Users/alex/training</code></p>
+<div class="code-block"><pre><code class="language-sh">mkdir -p &quot;$HOME/training&quot;
+cd &quot;$HOME/training&quot;</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p><strong>Linux Terminal</strong> — for example, <code>/home/alex/training</code></p>
+<div class="code-block"><pre><code class="language-sh">mkdir -p &quot;$HOME/training&quot;
+cd &quot;$HOME/training&quot;</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Run these commands once from the training folder. A clone retains Git history for later exercises.</p>
+<div class="code-block"><pre><code class="language-sh">git clone https://github.com/ssthakuraa/codex-enterprise-workshop.git
+cd codex-enterprise-workshop
+git remote -v</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Check that the origin matches the GitHub repository above. Preserve any existing work if you’re returning.</p>
+<h2 id="2-create-your-local-codex-project">2. Create your local Codex project</h2>
+<p><strong>Desktop app.</strong> <a href="https://chatgpt.com/download/">Download ChatGPT</a>, open it and sign in. Choose <strong>Codex</strong> in the product selector near the top of the sidebar. Click <strong>+</strong> beside <strong>Projects</strong>. Choose the cloned folder under <strong>Source folders</strong>, check the name and select <strong>Create project</strong>. Labels can vary. See the <a href="https://developers.openai.com/codex/quickstart/">OpenAI quickstart and interactive sidebar</a> for help.</p>
+<p><img src="setup-images/projects-plus.png" alt="Plus beside Projects" style="max-width:100%;height:auto"></p>
+<p><img src="setup-images/create-project.png" alt="Create project with the workshop as the source folder" style="max-width:100%;height:auto"></p>
+<p><strong>Prefer the terminal?</strong> Follow the <a href="https://developers.openai.com/codex/cli/">Codex CLI instructions</a>. Start <code>codex</code> from the cloned folder and sign in. Linux users can choose either the app or CLI.</p>
+<p>Select the folder marked below. Check the clone source, project instructions and configuration before granting trust.</p>
+<div class="code-block"><pre><code class="language-text">training/
+  codex-enterprise-workshop/  ← Select this folder
+    AGENTS.md
+    README.md
+    course/
+    sample-app/
+    scripts/</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p><strong>Open your first project chat.</strong> Hover over <strong>codex-enterprise-workshop</strong> in the sidebar. Click the pencil just to the right of the three dots on that row.</p>
+<p><img src="setup-images/project-hover.png" alt="New chat pencil on the workshop row" style="max-width:100%;height:auto"></p>
+<p>Confirm <strong>This computer</strong> and the workshop name above the <strong>Do anything</strong> field. Keep this chat open.</p>
+<p><img src="setup-images/project-chat.png" alt="The workshop chat and its message field" style="max-width:100%;height:auto"></p>
+<p><strong>Open the course map.</strong> In Windows File Explorer, macOS Finder or Linux Files, open the cloned folder, then <strong>course → student</strong>. Double-click <strong>index.html</strong>. Bookmark the page and choose <strong>Start with Setup</strong>. You can open this local guide before either service is running. If you’re already reading it, stay here.</p>
+<p><strong>Try the first prompt.</strong> Click the Copy button at the bottom right of the block below. Return to Codex, paste into <strong>Do anything</strong> and send. In the CLI, paste into the active workshop session instead.</p>
+<div class="code-block"><pre><code class="language-text">Hello Codex. Show my project folder. Read the README and explain this workshop briefly. Do not change anything.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Check that the reported path ends in <code>codex-enterprise-workshop</code>. If it ends in <code>training</code> or <code>sample-app</code>, reopen the correct folder and try again.</p>
+<p><img src="setup-images/hello-reply.png" alt="Example reply identifying the project folder and describing the course" style="max-width:100%;height:auto"></p>
+<h2 id="3-ask-codex-to-configure-the-workshop">3. Ask Codex to configure the workshop</h2>
+<p>Return to Setup in the browser. Copy the configuration prompt below and send it in the same project chat. Review the prerequisite receipt before approving any changes.</p>
+<div class="code-block"><pre><code class="language-text">Set up the Codex Enterprise Workshop in this existing clone. Do not clone again or change application code. Begin with read-only checks. Confirm the workspace, OS, Git, Node.js with npm, Java 17 and Maven 3.9. Use Node 22.22.2+ within 22.x, 24.15.0+ within 24.x, or 26+. Show a receipt with detected versions, missing tools, sources and proposed install locations. Stop for review.
+
+Perform only the step I approve. After each step, report the result and ask permission for the next. Reuse compatible tools. Prefer local installs from official sources, verify published checksums or signed packages and ask separately before machine-wide changes. Use tools/jdk and tools/maven for missing Java and Maven.
+
+Read scripts/workshop.mjs before running repository code. Initialize and run preflight. Run backend tests, frontend tests and the production build. Repeat preflight. After approval start both services, leave them running and verify the API, dashboard and Catalog. Open course/student/index.html. Give me a receipt with changes, versions, test results, local URLs and any unverified checks.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Review each proposal. For example, “Install only the two tools you listed, show me their versions and stop.” Never paste passwords into chat. If a tool is invisible after a PATH change, quit and reopen Codex and resume from the last receipt.</p>
+<h2 id="4-read-the-completion-receipt">4. Read the completion receipt</h2>
+<p>Codex runs these checks for you. Use the command names to review the activity history.</p>
+<table><thead><tr><th>Check</th><th>Evidence to look for</th></tr></thead><tbody>
+<tr><td>initialize and preflight</td><td>Correct folder and detected versions. BLOCKED identifies a missing requirement. WARN can mean a cache is empty.</td></tr>
+<tr><td>test-backend and test-frontend</td><td>Passing tests and a successful production build. Repeat preflight to confirm READY.</td></tr>
+<tr><td>start-backend and start-frontend</td><td>API on http://localhost:8080 and application on http://localhost:5173</td></tr>
+<tr><td>verify and browser inspection</td><td>Live API results, dashboard, Catalog items and price lists</td></tr>
+</tbody></table>
+<p>If browser control is unavailable, open the application URL and inspect Catalog yourself. Ask Codex to open the local course map at <code>course/student/index.html</code>. Continue in this same clone.</p>
+<p>If a check fails, paste this request.</p>
+<div class="code-block"><pre><code class="language-text">Show the first failed check and its cause. Propose the smallest setup repair and wait for approval. After approval, retry that check and update my receipt. Preserve application code and unrelated work.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-ready-when">You Are Ready When</h2>
+<ul>
+<li>You can reopen the same workspace and course map.</li>
+<li>Your receipt shows passing backend and frontend checks and a successful build.</li>
+<li>Both services run and you can see items and price lists in Catalog.</li>
+</ul>
+<p>Which part of your receipt proves that a person can use the application?</p>
+<nav class="steps" aria-label="Chapter navigation"><a href="introduction.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-01-agentic-foundations.html">Next →</a></nav>
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>

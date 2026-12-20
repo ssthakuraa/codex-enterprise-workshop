@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 19: Specify Submit Order and Its Evals - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
+</head>
+<body>
+  <div class="page">
+
+    <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-18-worktrees.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-20-release-execplan.html">Next →</a></nav>
+<h1 id="lab-19-specify-submit-order-and-its-evals">Lab 19: Specify Submit Order and Its Evals</h1>
+<p>“Build order entry” is enough to start a conversation, but not enough to authorize implementation. It leaves pricing, transactions, duplicate submissions, errors, and release proof to inference.</p>
+<p>In this lab, you will turn that request into a testable specification: observable behavior, trust boundaries, negative cases, and machine-readable eval cases defined before code exists.</p>
+<h2 id="exercise-1-expose-the-ambiguity">Exercise 1: Expose the Ambiguity</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Without inspecting the repository, describe what “build submit order” might require. Keep it brief and list every assumption. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Consider a customer who submits once, loses the response and retries. What would they see if the order had already committed? Discuss how a support engineer could distinguish replay from a second purchase without reading private payloads. Agree on the observable outcome before requesting changes.</p>
+<p>Then ask Codex to inspect the existing Catalog, pricing, and Customer capabilities, <code>course/contracts/order-read.md</code>, and the <code>smoke-submit-order</code> command in <code>scripts/workshop.mjs</code>. Compare the repository facts with its assumptions. The read contract and smoke request are existing integration constraints, not hidden answer keys. Resolve any conflict with those constraints explicitly before approving the specification.</p>
+<h2 id="exercise-2-write-the-release-contract">Exercise 2: Write the Release Contract</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Create docs/specs/submit-order.md as a testable specification for Submit Order.
+
+Use the existing Catalog, price-list, Customer, and application patterns. Cover the API request and response, order header and lines, validation, atomic persistence, idempotency by client request ID, error mapping, safe logs and audit fields, UI obligations, and evidence required before release.
+
+Keep payment, tax, discounts, inventory allocation, shipping, fulfillment, and approval workflows out of scope. Mark unresolved business decisions as open questions instead of inventing answers. Do not edit application source.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Open the specification in your editor. Every requirement should describe behavior another engineer can test.</p>
+<h2 id="exercise-3-protect-the-trust-boundaries">Exercise 3: Protect the Trust Boundaries</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Review docs/specs/submit-order.md and add explicit trust boundaries.
+
+Use customerId, priceListId and lines with itemId and quantity in the request body. Send the request key in the Idempotency-Key header. The server owns the business date, effective prices, currency, totals, order number, status and audit fields. The smoke command deliberately sends a false clientTotal. Explain how to prove that it cannot override server pricing.
+
+Apply the workshop rules. Reject duplicate items and quantities outside 1–999. A total of 1000.00 is SUBMITTED. Above that threshold the status is PENDING_APPROVAL. Do not implement an approval workflow.
+
+For each boundary, define the validation point, failure response, persisted-state expectation, and proof required. Reject inactive customers, inactive items, nonpositive quantities, and missing effective price coverage without writing a partial order.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Server-owned calculations prevent a stale, defective, or hostile client from becoming the source of truth.</p>
+<h2 id="exercise-4-create-evals-before-code">Exercise 4: Create Evals Before Code</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Create docs/evals/submit-order-cases.md for human review and docs/evals/submit-order-cases.json as the machine-readable case inventory.
+
+Give every case a stable ID. For each case, provide concrete input, expected HTTP result, expected order header and line state, expected log or audit signal, and the risk covered. Keep the Markdown and JSON inventories aligned so the capstone can map tests to case IDs.
+
+Include at least:
+- valid single-line order
+- valid multi-line order with reconciled totals
+- missing or inactive customer
+- inactive item
+- nonpositive quantity
+- no effective price
+- lost response after commit followed by a retry with the same client request ID and payload, proving that exactly one order exists
+- reused client request ID with a different request
+- one invalid line in a multi-line order with no partial write
+- duplicate items and quantity boundaries
+- totals at and above the status threshold using controlled test prices
+
+Do not edit application source.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Add one negative case from your own engineering experience. Good evals target failures that plausible implementations may contain, not merely examples the happy path already passes.</p>
+<h2 id="exercise-5-review-and-accept-the-contract">Exercise 5: Review and Accept the Contract</h2>
+<p>Start a fresh Codex task:</p>
+<div class="code-block"><pre><code class="language-text">Review docs/specs/submit-order.md against docs/evals/submit-order-cases.md and docs/evals/submit-order-cases.json. Check that each case ID, input and expected result agrees across the inventories.
+
+Find ambiguous behavior, missing negative cases, weak trust boundaries, untestable statements, and conflicts with the current repository. Findings first, ordered by impact. Do not edit files or begin implementation.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Ask which existing clients could break, how operators would detect duplicate orders and how to stop further damage without deleting valid orders. Resolve accepted findings. Add an approval section to the specification with decision, reviewer, date, conditions, and unresolved risks. Record your own decision; Codex must not approve its own specification.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-19 with my workspace. Limit recovery to the specification and evals. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Recover only the specification and evals. Check case IDs and preserve application source. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
+<ul>
+<li>Submit Order has a testable specification</li>
+<li>server-owned price, totals, status, and audit fields are explicit</li>
+<li>failure cases require atomic behavior</li>
+<li>evals cover happy paths and plausible defects</li>
+<li>each eval has a stable ID in a machine-readable inventory</li>
+<li>a fresh review resolves important ambiguity</li>
+<li>a human acceptance decision is recorded</li>
+<li>application source remains unchanged</li>
+</ul>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-18-worktrees.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-20-release-execplan.html">Next →</a></nav>
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>

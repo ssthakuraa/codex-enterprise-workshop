@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 16: Run an Independent Code Review - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
+</head>
+<body>
+  <div class="page">
+
+    <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-15-jfr-runtime-analysis.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-17-specialist-review-skills.html">Next →</a></nav>
+<h1 id="lab-16-run-an-independent-code-review">Lab 16: Run an Independent Code Review</h1>
+<p>An implementation summary explains what changed. A code review tries to prove what may be wrong. Asking the implementation task whether its own work is ready often produces another summary shaped by the same assumptions.</p>
+<p>In this lab, a fresh Codex task will review the completed Customer workflow with a findings-first stance. You will triage the findings and retain the final decision.</p>
+<h2 id="exercise-1-establish-the-difference">Exercise 1: Establish the Difference</h2>
+<p>Ask the current Codex task:</p>
+<div class="code-block"><pre><code class="language-text">Summarize the completed Customer backend and UI work. Include the behavior delivered, files changed, and checks run. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Read the summary, then start a fresh Codex task in the same workspace. Prompt the reviewer:</p>
+<div class="code-block"><pre><code class="language-text">Use the Code Reviewer skill to review the Customer backend and UI.
+
+Prioritize behavioral defects, data correctness, regressions, missing tests, unsafe or weak logs, accessibility gaps, and maintainability risks. Present findings first, ordered by severity, with file and line references. Then list open questions, test gaps, and residual risk.
+
+Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Compare the two responses. A review that only restates the implementation has not adopted a review stance.</p>
+<h2 id="exercise-2-challenge-the-findings">Exercise 2: Challenge the Findings</h2>
+<p>For each finding, verify:</p>
+<ul>
+<li>the cited code exists and supports the claim</li>
+<li>the user or operational impact is clear</li>
+<li>the severity matches the impact</li>
+<li>the recommended correction stays within scope</li>
+<li>a test could detect the defect where practical</li>
+</ul>
+<p>Ask the reviewer to withdraw or revise unsupported findings. Do not accept volume as quality.</p>
+<h2 id="exercise-3-triage-before-fixing">Exercise 3: Triage Before Fixing</h2>
+<p>Classify each valid finding:</p>
+<ul>
+<li><strong>Block:</strong> behavior, data, security, accessibility, or operability makes the change unsafe</li>
+<li><strong>Fix now:</strong> correction is important and belongs in this work</li>
+<li><strong>Follow-up:</strong> valid but outside the approved scope or evidence</li>
+<li><strong>Accept:</strong> risk is understood and needs no change</li>
+</ul>
+<p>For the highest-impact finding, name an affected user, the condition that triggers failure, the signal that would expose it and the safest recovery. If the team cannot estimate how many customers are affected, say what evidence is missing. A reviewer’s recommendation alone cannot authorize a fix.</p>
+<p>Record the decisions in <code>docs/learner/lab-16/review-decision.md</code>. Include the finding, decision, reason, and evidence required to close it.</p>
+<h2 id="exercise-4-correct-accepted-findings">Exercise 4: Correct Accepted Findings</h2>
+<p>Replace the placeholder with one approved blocker or fix-now item. Review its result before sending another.</p>
+<div class="code-block"><pre><code class="language-text">Fix only this accepted review finding from docs/learner/lab-16/review-decision.md: &lt;finding&gt;.
+
+Use the appropriate repository skill. Add or update a focused test that would catch the defect. Run the focused check and the relevant backend or frontend regression suite. Stop with changed files, observed results, and residual risk.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>After all accepted corrections, start another fresh Codex task:</p>
+<div class="code-block"><pre><code class="language-text">Use the Code Reviewer skill to review the final Customer workflow diff and current test results.
+
+Report only remaining findings, test gaps, and residual risk. Do not edit files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-16 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Run backend and frontend tests. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
+<ul>
+<li>a fresh task performs a findings-first review</li>
+<li>every accepted finding is grounded in current code or missing proof</li>
+<li>findings are explicitly triaged before edits begin</li>
+<li>corrected defects have focused regression tests</li>
+<li>the final review states remaining risk</li>
+<li>backend and frontend tests pass</li>
+</ul>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-15-jfr-runtime-analysis.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-17-specialist-review-skills.html">Next →</a></nav>
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>

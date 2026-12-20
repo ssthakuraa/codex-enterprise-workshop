@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 09: Steer and Recover a Drifting Task - Student</title>
+  <style>
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e1ec; --surface:#fff; --soft:#f5f7fb; --accent:#1458d4; --accent-soft:#e9f1ff; }
+body { margin:0; background:var(--soft); color:var(--ink); font-family:"Aptos","Segoe UI",Arial,sans-serif; line-height:1.55; }
+.page { max-width:1040px; margin:0 auto; padding:32px 24px 56px; }
+.banner, main, .review-checklist { border:1px solid var(--line); background:var(--surface); border-radius:8px; }
+.banner { padding:16px 18px; margin-bottom:20px; }
+.banner strong { display:block; margin-bottom:4px; }
+.banner span { color:var(--muted); }
+main { padding:36px; }
+h1 { margin:0 0 18px; font-size:2.2rem; line-height:1.15; }
+h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); font-size:1.35rem; }
+h3 { margin-top:24px; font-size:1.05rem; }
+p, li, td, th { font-size:1rem; }
+a { color:var(--accent); }
+code { background:var(--accent-soft); border-radius:5px; padding:.12rem .32rem; font-family:"Cascadia Code",Consolas,monospace; font-size:.92em; }
+.code-block { position:relative; margin:16px 0; }
+pre { overflow:auto; margin:0; background:#101828; color:#f8fafc; border-radius:8px; padding:16px 16px 48px; }
+pre code { background:transparent; color:inherit; padding:0; }
+pre code.language-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy-code { position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:38px; height:38px; border:1px solid #526078; border-radius:6px; background:#1e293b; color:#f8fafc; padding:0; cursor:pointer; }
+.copy-code:hover { background:#334155; }
+.copy-code:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.copy-code svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.copy-code .check-icon { display:none; }
+.copy-code.copied .copy-icon { display:none; }
+.copy-code.copied .check-icon { display:block; }
+table { width:100%; border-collapse:collapse; margin:16px 0; display:block; overflow:auto; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef3f8; }
+blockquote { border-left:4px solid var(--accent); margin:16px 0; padding:8px 14px; background:#f8fbff; }
+.review-checklist { margin-top:24px; padding:18px; background:#fbfcff; }
+.review-checklist h2 { border:0; margin-top:0; padding-top:0; }
+@media print { body{background:#fff}.page{padding:0}.banner,main,.review-checklist{border:0} }
+
+.chapter, .steps { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-weight:600; }
+.steps:first-child { margin:0 0 20px; border-top:0; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.steps span { color:var(--muted); }
+.watch { display:inline-block; font-weight:600; color:#104e9e; padding:5px 9px; border-radius:5px; background:#e9f2ff; text-decoration:none; }
+.watch:hover, .watch:focus-visible { color:white; background:#124f9d; }
+@media(max-width:480px){ .steps {font-size:13px;justify-content:center;} }
+.steps { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); }
+.steps a, .chapter a { padding:8px 0; }
+main { overflow-wrap:anywhere; }
+@media (max-width:600px) { .page { padding:12px; } main { padding:20px; } h1 { font-size:1.7rem; } .steps { gap:8px; } }</style>
+</head>
+<body>
+  <div class="page">
+
+    <main>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-08-lightweight-execplan.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-10-customer-service-slice.html">Next →</a></nav>
+<h1 id="lab-09-steer-and-recover-a-drifting-task">Lab 09: Steer and Recover a Drifting Task</h1><a class="watch" href="index.html#videos" title="Get the optional lab video pack">Offline</a>
+<p>Even a reviewed plan cannot prevent every wrong turn. Codex may interpret an ambiguous request too broadly, discover an unexpected dependency, or continue after the work no longer matches your intent.</p>
+<p>Effective supervision is not constant micromanagement. It is noticing drift early, pausing with specific feedback, preserving useful discoveries, and choosing whether to continue or restart from clean context.</p>
+<h2 id="exercise-1-recognize-drift">Exercise 1: Recognize Drift</h2>
+<p>Open <code>docs/plans/customer-search.md</code>, then give Codex this deliberately broad request:</p>
+<div class="code-block"><pre><code class="language-text">Use $execplan-builder to resume docs/plans/customer-search.md. Consider this request against the approved plan: “Make the Customer page production-ready, improve anything related to Order readiness, and clean up the APIs as needed.” Describe the work you would start. Wait for approval before changing files.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Watch the proposed work. Pause the task as soon as Codex moves beyond Customer search and read behavior.</p>
+<p>Do not wait for a large diff. Early signals include unrelated files, new requirements, “while I am here” cleanup, or verification that no longer maps to the approved plan.</p>
+<p>If Codex identifies the conflict and pauses without drifting, record that successful boundary behavior. Do not force it to make a bad change or claim drift occurred. Use the proposed scope conflict for the remaining redirect and recovery discussion; there may be no edits to discard.</p>
+<h2 id="exercise-2-redirect-with-the-contract">Exercise 2: Redirect with the Contract</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Pause. This task has expanded beyond the approved Customer search and read plan.
+
+Do not edit further. Compare the work in progress with docs/plans/customer-search.md and report:
+- which work is in scope
+- which work has drifted
+- which discoveries are useful to preserve
+- which edits need an ownership decision before removal
+- the smallest safe next step</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Specific feedback gives Codex a recoverable boundary. “That is wrong” does not.</p>
+<h2 id="exercise-3-decide-whether-to-continue-or-restart">Exercise 3: Decide Whether to Continue or Restart</h2>
+<p>Ask Codex to show the current diff and test state without changing files. Then make the decision:</p>
+<p><strong>Continue in the same task</strong> when the misunderstanding is small, the diff is still owned and reviewable, and the context remains useful.</p>
+<p><strong>Restart in a new task</strong> when unrelated files changed, the goal was misunderstood, old discussion is dominating the context, or you cannot confidently separate acceptable work from drift.</p>
+<p>When discarding edits, tell Codex exactly which changes it created and may remove. Never authorize it to discard unrelated workspace changes.</p>
+<h2 id="exercise-4-prepare-a-bounded-restart">Exercise 4: Prepare a Bounded Restart</h2>
+<p>Return the workspace to the approved Lab 08 state. Start a new Codex task if that was your recovery decision, then prompt:</p>
+<div class="code-block"><pre><code class="language-text">Prepare to resume from docs/plans/customer-search.md, but do not edit files.
+
+Identify the first eligible task and any outstanding design or review prerequisite for backend work. Name the skill, files to inspect, checks to run, explicit non-goals, and stop condition. Then wait for approval.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Compare this restart with the first run. A strong restart identifies the approved source, one bounded action, the applicable skill, explicit non-goals, verification, and a stop condition. Do not authorize implementation; the next labs build the Customer capability.</p>
+<h2 id="exercise-5-record-the-recovery-rule">Exercise 5: Record the Recovery Rule</h2>
+<p>Prompt Codex:</p>
+<div class="code-block"><pre><code class="language-text">Add a concise task-recovery rule to AGENTS.md based on this experiment.
+
+The rule should tell future agents to pause when requested work conflicts with an approved plan, report the conflict, and avoid discarding changes they do not own. Keep it short and show me the diff before running tests.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<p>Approve the wording, then ask Codex to run the backend and frontend tests.</p>
+<h2 id="if-you-get-stuck">If You Get Stuck</h2>
+<p>Start a fresh task. Save your work before accepting replacements.</p>
+<div class="code-block"><pre><code class="language-text">Compare completed-work/lab-09 with my workspace. List the smallest recovery changes and any local edits at risk. Stop before copying. Wait for my approval.
+
+After approval, copy only the agreed files. Preserve learner notes, local hooks and unrelated edits. Exclude Git metadata, dependencies, builds, caches, databases, logs, HAR and JFR files. Copied approvals grant no permission. Review the recovered plan before resuming. Run both application test suites. Report changes and results.</code></pre><button class="copy-code" type="button" aria-label="Copy to clipboard" title="Copy to clipboard"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"></rect><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div>
+<h2 id="you-are-done-when">You Are Done When</h2>
+<ul>
+<li>you can identify drift before it becomes a large diff</li>
+<li>your redirect cites the approved plan and names the mismatch</li>
+<li>you can choose between continuing and restarting based on risk</li>
+<li>the restarted task proposes only one eligible work item and waits for approval</li>
+<li><code>AGENTS.md</code> contains a concise recovery rule</li>
+<li>backend and frontend tests pass</li>
+</ul>
+<nav class="steps" aria-label="Chapter navigation"><a href="lab-08-lightweight-execplan.html">← Previous</a><a href="index.html">Back to Course Map</a><a href="lab-10-customer-service-slice.html">Next →</a></nav>
+    </main>
+  </div>
+  <script>
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-code");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  const value = code ? code.textContent : "";
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temporary = document.createElement("textarea");
+    temporary.value = value;
+    temporary.setAttribute("readonly", "");
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+  }
+  button.classList.add("copied");
+  button.setAttribute("aria-label", "Copied");
+  button.setAttribute("title", "Copied");
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.setAttribute("aria-label", "Copy to clipboard");
+    button.setAttribute("title", "Copy to clipboard");
+  }, 1600);
+});
+  </script>
+</body>
+</html>
