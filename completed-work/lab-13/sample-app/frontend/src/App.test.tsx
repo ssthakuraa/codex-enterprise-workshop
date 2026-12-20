@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 
 const fetchMock = vi.fn();
+let listCurrency = "USD";
 
 function renderApp() {
   const queryClient = new QueryClient({
@@ -23,13 +24,14 @@ function renderApp() {
 }
 
 beforeEach(() => {
+  listCurrency = "USD";
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((path: string, _init?: RequestInit) => {
     const responses: Record<string, unknown> = {
       "/api/catalog/items": [
         { itemId: 1001, sku: "SKU-COFFEE-001", itemName: "Arabica Coffee Beans", active: true }
       ],
-      "/api/catalog/price-lists": [{ priceListId: 2001, name: "Standard US Price List", currency: "USD" }],
+      "/api/catalog/price-lists": [{ priceListId: 2001, name: "Standard US Price List", currency: listCurrency }],
       "/api/catalog/price-lists/2001/lines": [
         {
           priceListLineId: 3001,
@@ -45,7 +47,7 @@ beforeEach(() => {
       "/api/catalog/price-lists/2001/items/1001/effective-price?asOfDate=2026-08-31": {
         priceListId: 2001,
         priceListName: "Standard US Price List",
-        currency: "USD",
+        currency: listCurrency,
         itemId: 1001,
         sku: "SKU-COFFEE-001",
         itemName: "Arabica Coffee Beans",
@@ -139,7 +141,8 @@ afterEach(() => {
 });
 
 describe("App", () => {
-  it("renders catalog data from the API envelope", async () => {
+  it.each([["USD", "$18.99"], ["EUR", "€18.99"]])("renders %s catalog prices", async (currency, amount) => {
+    listCurrency = currency;
     const user = userEvent.setup();
     renderApp();
 
@@ -150,10 +153,10 @@ describe("App", () => {
       expect(screen.getAllByText("Arabica Coffee Beans")).toHaveLength(2);
     });
 
-    expect(await screen.findByText("Standard US Price List (USD)")).toBeInTheDocument();
+    expect(await screen.findByText(`Standard US Price List (${currency})`)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Check effective price for SKU-COFFEE-001" }));
     expect(await screen.findByText("Effective Price")).toBeInTheDocument();
-    expect(await screen.findAllByText("$18.99")).toHaveLength(2);
+    await waitFor(() => expect(screen.getAllByText(amount)).toHaveLength(2));
   });
 
   it("creates a customer from the customer page", async () => {

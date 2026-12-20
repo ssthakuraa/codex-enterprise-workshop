@@ -405,11 +405,19 @@ function setLab01State(state) {
 }
 
 function resetLab04() {
-  const learnerRoot = path.join(repoRoot, "docs", "learner");
-  const labDir = ensureInsideWorkspace(path.join(learnerRoot, "lab-04"));
-  rmSync(labDir, { recursive: true, force: true });
-  mkdirSync(labDir, { recursive: true });
-  console.log("Reset Lab 04 learner context experiment output.");
+  let dir = repoRoot;
+  for (const name of ["docs", "learner", "lab-04"]) {
+    dir = path.join(dir, name);
+    const entry = lstatSync(dir, { throwIfNoEntry: false });
+    if (!entry) mkdirSync(dir);
+    else if (!entry.isDirectory() || entry.isSymbolicLink()) {
+      throw new Error("Refusing linked or unexpected Lab 04 path: " + dir);
+    }
+  }
+  if (readdirSync(dir).length) {
+    throw new Error("Lab 04 notes preserved. Rename docs/learner/lab-04 to an unused backup name before retrying.");
+  }
+  console.log("Lab 04 output folder is ready.");
 }
 
 // A matching fixture alone does not establish that Lab 05 owns this file.

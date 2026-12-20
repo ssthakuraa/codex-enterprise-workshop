@@ -38,7 +38,7 @@ Read more only after naming the question:
 ## Exclude
 
 - `completed-work/` unless the learner explicitly starts recovery
-- generated HTML under `course/html/`
+- generated student HTML (under `course/student/` in a learner clone)
 - dependency folders, build output, local databases, and logs
 - unrelated future labs or answer-key material
 - stale context that has not been checked against source or runtime behavior

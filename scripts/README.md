@@ -1,8 +1,6 @@
 # Workshop Commands
 
-Use these repository-owned commands instead of depending on machine-wide project
-tools. They prefer the workshop's local runtime bundle when present and otherwise
-report the required installed runtime clearly.
+Run commands from the project root. On Windows use `.\scripts\workshop.cmd` in place of `node scripts/workshop.mjs` in every terminal. For example, run `.\scripts\workshop.cmd preflight`. On macOS or Linux use `sh scripts/workshop.sh preflight` if you installed Node under `tools/node/bin`.
 
 ## Start And Verify
 
@@ -26,6 +24,4 @@ surface. The numbered guides tell you when to use fixture, reset, browser, hook,
 smoke, skill, plugin, and SQLite-inspector commands. Do not run a future lab's
 utility to discover its implementation early.
 
-Reset commands remove only their named lab's generated fixture or learner state.
-They are not broad workspace rollback commands. Review uncertain source changes
-before restoring files from a `completed-work` recovery folder.
+Lab 04 preparation stops if the notes folder contains files. Rename that folder before starting another attempt. Review the affected files before running any reset or restoring from a `completed-work` recovery folder.

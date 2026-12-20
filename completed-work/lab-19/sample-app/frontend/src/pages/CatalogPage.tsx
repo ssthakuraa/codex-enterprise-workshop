@@ -11,10 +11,14 @@ import { Select } from "../components/ui/Select";
 import { Spinner } from "../components/ui/Spinner";
 import { TableToolbar } from "../components/ui/TableToolbar";
 
-const priceColumns: DataTableColumn<PriceListLine>[] = [
+function money(amount: number, currency: string) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);
+}
+
+const priceColumns = (currency?: string): DataTableColumn<PriceListLine>[] => [
   { key: "sku", header: "SKU", render: (line) => line.sku },
   { key: "name", header: "Item", render: (line) => line.itemName },
-  { key: "price", header: "Unit Price", render: (line) => `$${line.unitPrice.toFixed(2)}` },
+  { key: "price", header: "Unit Price", render: (line) => currency ? money(line.unitPrice, currency) : "—" },
   { key: "start", header: "Start", render: (line) => line.effectiveStartDate },
   { key: "end", header: "End", render: (line) => line.effectiveEndDate ?? "Open" }
 ];
@@ -156,7 +160,7 @@ export function CatalogPage() {
               />
             </div>
             <TableToolbar resultLabel={`${priceLines.data?.length ?? 0} price list lines`} />
-            <DataTable columns={priceColumns} rows={priceLines.data ?? []} getRowKey={(line) => line.priceListLineId} selectable />
+            <DataTable columns={priceColumns(priceLists.data?.find((list) => list.priceListId === selectedPriceListId)?.currency)} rows={priceLines.data ?? []} getRowKey={(line) => line.priceListLineId} selectable />
           </section>
 
           {priceLookupOpen ? (
@@ -185,7 +189,7 @@ export function CatalogPage() {
                 <div className="price-summary">
                   <div>
                     <span>Unit price</span>
-                    <strong>${effectivePrice.data.unitPrice.toFixed(2)}</strong>
+                    <strong>{money(effectivePrice.data.unitPrice, effectivePrice.data.currency)}</strong>
                   </div>
                   <div>
                     <span>Price list</span>

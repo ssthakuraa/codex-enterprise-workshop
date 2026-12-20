@@ -117,10 +117,16 @@ Return to Setup in the browser. Copy the configuration prompt below and send it 
 ```text
 Set up the Codex Enterprise Workshop in this existing clone. Do not clone again or change application code. Begin with read-only checks. Confirm the workspace, OS, Git, Node.js with npm, Java 17 and Maven 3.9. Use Node 22.22.2+ within 22.x, 24.15.0+ within 24.x, or 26+. Show a receipt with detected versions, missing tools, sources and proposed install locations. Stop for review.
 
-Perform only the step I approve. After each step, report the result and ask permission for the next. Reuse compatible tools. Prefer local installs from official sources, verify published checksums or signed packages and ask separately before machine-wide changes. Use tools/jdk and tools/maven for missing Java and Maven.
+Perform only the step I approve. After each step, report the result and ask permission for the next. Reuse compatible tools. Prefer local installs from official sources, verify published checksums or signed packages and ask separately before machine-wide changes. Use tools/jdk and tools/maven for missing Java and Maven. On Windows, if Node is missing or incompatible, install it in tools/node and use .\scripts\workshop.cmd for every workshop command, including in new terminals.
 
-Read scripts/workshop.mjs before running repository code. Initialize and run preflight. Run backend tests, frontend tests and the production build. Repeat preflight. After approval start both services, leave them running and verify the API, dashboard and Catalog. Open course/student/index.html. Give me a receipt with changes, versions, test results, local URLs and any unverified checks.
+Read scripts/workshop.mjs before running repository code. Preserve any existing workshop database. Initialize and run preflight. Run backend tests, frontend tests and the production build. Repeat preflight. After approval start both services, leave them running and verify the API, dashboard and Catalog. Open course/student/index.html. Give me a receipt with changes, versions, test results, local URLs and any unverified checks.
 ```
+
+**Returning on Windows?** Run `.\scripts\workshop.cmd preflight` from the project root. In later labs replace `node scripts/workshop.mjs` with `.\scripts\workshop.cmd` and keep the arguments. This selects the local Node version without changing your system.
+
+**Keep your data.** First startup creates sample records. Repeating Setup, restarting or moving to another lab preserves existing records. Automated tests use an isolated database.
+
+**Optional fresh start.** Only if you want the original sample records, ask Codex to show the database path and explain what will change. After you approve, stop the backend and all database clients. Move `sample-app/backend/workshop.db` to a new, private backup folder outside the clone before restarting. Stop if there are SQLite sidecar files, links, an existing backup at that path or any uncertainty about open connections. Keep the backup until you verify the new samples. To restore, stop the services again, preserve the newer database separately and return the original file to its previous location.
 
 Review each proposal. For example, “Install only the two tools you listed, show me their versions and stop.” Never paste passwords into chat. If a tool is invisible after a PATH change, quit and reopen Codex and resume from the last receipt.
 <!-- setup:end -->
@@ -156,7 +162,7 @@ Use synthetic customer data. Keep credentials, databases, raw logs and recording
 
 ## Get help
 
-For setup problems, ask Codex for the first failed check. If Node and the clone are available, ask it to repeat `node scripts/workshop.mjs preflight` from the project root. See the [command guide](scripts/README.md) for starting, testing and stopping the application.
+For setup problems, ask Codex for the first failed check. If Node and the clone are available, ask it to repeat `node scripts/workshop.mjs preflight` from the project root (Windows: `.\scripts\workshop.cmd preflight`). See the [command guide](scripts/README.md) for starting, testing and stopping the application.
 
 Found an issue? [Check existing reports](https://github.com/ssthakuraa/codex-enterprise-workshop/issues) and include the lab, operating system, Codex client, command, expected behavior and sanitized error. Keep personal details and captures out of public reports.
 
