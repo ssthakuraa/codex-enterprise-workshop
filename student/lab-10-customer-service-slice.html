@@ -71,7 +71,7 @@ main { overflow-wrap:anywhere; }
 </ul>
 <p>Do not build the Customer page in this lab.</p>
 <h2 id="search-and-read-boundary">Search And Read Boundary</h2>
-<p>Implement the backend work from <code>docs/plans/customer-search.md</code>: search by name or email, status and region filters, and customer details. Also include customer-number search for Lab 11. Agree on endpoint/query names, matching rules, statuses, region values, and missing-customer behavior before implementation, and record those decisions in the plan. Seed realistic customers that exercise the filters. Suspended customers remain visible; Order implementation stays out of scope.</p>
+<p>Implement the backend work from <code>docs/plans/customer-search.md</code>: search by name or email, status and region filters, and customer details. Also include customer-number search for Lab 11. Agree on endpoint/query names, matching rules, statuses, region values, and missing-customer behavior before implementation, and record those decisions in the plan. Seed realistic customers that exercise the filters. Keep suspended customers visible in search results. The supplied recovery data uses <code>ON_HOLD</code> for this state. Confirm the actual status values in your workspace before testing filters. Leave Order implementation for a later lab.</p>
 <h2 id="exercise-1-confirm-the-backend-plan">Exercise 1: Confirm the Backend Plan</h2>
 <p>Prompt Codex:</p>
 <div class="code-block"><pre><code class="language-text">Use $execplan-builder to resume docs/plans/customer-search.md. Read AGENTS.md, docs/REPOSITORY_MAP.md and the REST Service Builder skill.
