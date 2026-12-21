@@ -12,6 +12,8 @@ You’ll turn that engineering discipline into reusable project instructions, ho
 
 [Watch Introduction (2:57)](https://ssthakuraa.github.io/codex-enterprise-workshop/student/watch.html#intro) · [Watch Setup (5:06)](https://ssthakuraa.github.io/codex-enterprise-workshop/student/watch.html#setup) · [Read the introduction](INTRODUCTION.md)
 
+[Visit the Disciplined Agentic Coding YouTube channel](https://www.youtube.com/@DisciplinedAgenticCodingWithAI) for the video sequence and playlist.
+
 You’ll need access to Codex. If you’ve already cloned the workshop, [open the course](#2-open-the-course).
 
 ### 1. Check Git and clone
