@@ -101,6 +101,9 @@ Do not duplicate authoritative pricing rules in the browser or edit backend file
 <li>search, filters, detail, keyboard use, and narrow layout</li>
 <li>browser console errors</li>
 </ol>
+<p>Choose test data from the running application. Find an active customer and a customer on hold (<code>ON_HOLD</code> in the supplied data). Check their IDs before submitting. Automated tests may use different IDs.</p>
+<p>The supplied catalog prices every seeded item. If no unpriced combination exists, use an approved disposable test database for that case or record the browser check as pending. Keep your workshop data intact. A passing backend test covers the API only.</p>
+<p>For the retry, simulate losing the response after the server accepts the order. Repeat the unchanged submission with the same idempotency key. Confirm the same order number returns and only one order exists. A new submission with a new key tests a different case.</p>
 <p>Record only results you observed. Review each proposed correction before authorizing a fix and retest.</p>
 <h2 id="phase-4-run-har-and-jfr-gates">Phase 4: Run HAR and JFR Gates</h2>
 <p>The backend preserves records across restarts. Save sanitized evidence and record the run and time alongside each identifier. Reconcile the transaction before repeating it. Only an approved fresh database should reset sample data.</p>
