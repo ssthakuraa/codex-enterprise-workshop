@@ -1,19 +1,11 @@
-# Lab 05 Hook Fixtures
+# Lab 05 · Protect supplied files
 
-These fixtures teach Codex hooks as guardrails and observability points. They are not a complete security boundary.
+Review hooks.json and scripts/hooks/protect-course-guides.mjs before enabling.
+From the workshop root, run these commands at the corresponding chapter steps.
 
-Current course assumptions are aligned with the official hooks documentation at `https://learn.chatgpt.com/docs/hooks` as reviewed during course construction:
+    node scripts/workshop.mjs test-hooks
+    node scripts/workshop.mjs set-hooks --enable
+    node scripts/workshop.mjs set-hooks --disable
 
-- repo-local hooks can be configured through `<repo>/.codex/hooks.json`
-- multiple matching hook sources can run
-- `PreToolUse` can deny supported local tool calls
-- `PostToolUse` observes after the tool has already run
-- some tool paths can opt out, so hooks must be paired with permissions, review, and tests
-
-## Profiles
-
-- `hooks.quiet.json`: concise startup context, sanitized event recording, and a deny rule for writes to generated course guides
-- `hooks.noisy.json`: intentionally broad and chatty profile for comparison
-
-Use `node scripts/workshop.mjs set-hooks --profile quiet` to copy a profile into
-`.codex/hooks.json`.
+The script checks patch paths only. It writes no log. Fixture tests run even
+when the hook is disabled. Check native activity separately in a fresh session.

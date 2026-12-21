@@ -428,8 +428,8 @@ function hookReceipt(file, contents) {
 }
 
 function setHooks() {
-  const profile = String(option("profile", "")).toLowerCase();
-  if (!["quiet", "noisy", "disabled"].includes(profile)) throw new Error("Use --profile quiet, noisy, or disabled.");
+  const [action, ...extra] = process.argv.slice(3);
+  if (extra.length || !["--enable", "--disable"].includes(action)) throw new Error("Use set-hooks --enable or --disable.");
   const target = path.join(repoRoot, ".codex", "hooks.json");
   const receipt = path.join(repoRoot, ".workshop", "lab-05-hooks.receipt");
   for (const file of [path.dirname(target), path.dirname(receipt), target, receipt]) {
@@ -443,44 +443,57 @@ function setHooks() {
     throw new Error("Preserved existing or edited .codex/hooks.json. Review it before continuing Lab 05 in a dedicated workshop checkout.");
   }
 
-  // Read the next profile before retiring the previous installation.
-  const source = path.join(repoRoot, ".training", "hooks", "lab-05", `hooks.${profile}.json`);
-  const contents = profile === "disabled" ? null : readFileSync(source);
-  if (saved) rmSync(receipt);
-  if (current) rmSync(target);
-  if (profile === "disabled") {
-    console.log("Disabled repository-local Lab 05 hooks. Restart Codex before testing discovery.");
+  if (action === "--disable") {
+    if (current) rmSync(target);
+    if (saved) rmSync(receipt);
+    console.log("Disabled the Lab 05 hook. Restart Codex to reload the configuration.");
     return;
   }
-  mkdirSync(path.dirname(target), { recursive: true });
-  mkdirSync(path.dirname(receipt), { recursive: true });
-  writeFileSync(target, contents, { flag: "wx" });
-  writeFileSync(receipt, hookReceipt(target, contents), { flag: "wx" });
-  console.log(`Installed ${profile} Lab 05 hooks. Restart Codex from the repository root, then review and trust the changed hooks before testing native activity.`);
+  const contents = readFileSync(path.join(repoRoot, ".training/hooks/lab-05/hooks.json"));
+  const rules = JSON.parse(contents).hooks;
+  const rule = rules?.PreToolUse?.[0];
+  if (Object.keys(rules ?? {}).length !== 1 || rules?.PreToolUse?.length !== 1 ||
+      rule.matcher !== "apply_patch" || rule.hooks?.length !== 1 ||
+      rule.hooks[0].command !== "node scripts/hooks/protect-course-guides.mjs" ||
+      rule.hooks[0].commandWindows !== "node scripts\\hooks\\protect-course-guides.mjs") {
+    throw new Error("Unexpected Lab 05 hooks.json. Review the fixture before enabling.");
+  }
+  if (current && !readFileSync(target).equals(contents)) throw new Error("Run set-hooks --disable before replacing an older workshop hook.");
+  if (!current) {
+    mkdirSync(path.dirname(target), { recursive: true });
+    mkdirSync(path.dirname(receipt), { recursive: true });
+    if (saved) rmSync(receipt);
+    writeFileSync(target, contents, { flag: "wx" });
+    try {
+      writeFileSync(receipt, hookReceipt(target, contents), { flag: "wx" });
+    } catch (error) {
+      throw new Error("Could not save ownership receipt. Inspect .codex/hooks.json before continuing. " + error.message);
+    }
+  }
+  console.log("Enabled the Lab 05 hook. Restart Codex and review the command before trusting it.");
 }
 
 function testHooks() {
   const hook = path.join(scriptDir, "hooks", "protect-course-guides.mjs");
-  const recorder = path.join(scriptDir, "hooks", "record-event.mjs");
-  const allowedInput = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "Get-Content course/student/lab-01-agentic-foundations.html" } });
-  const blockedInput = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "Set-Content course/student/lab-01-agentic-foundations.html changed" } });
-  const allowed = execFileSync(process.execPath, [hook], { input: allowedInput, encoding: "utf8" }).trim();
-  if (allowed) throw new Error("Allowed guide read unexpectedly produced a blocking response.");
-  const blocked = execFileSync(process.execPath, [hook], { input: blockedInput, encoding: "utf8" });
-  if (!blocked.includes('"permissionDecision":"deny"')) throw new Error("Guide write did not produce the expected denial.");
-  for (const filePath of ["completed-work/lab-05/AGENTS.md", "completed-work\\lab-05\\AGENTS.md"]) {
-    const input = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: filePath, content: "fixture-only" } });
-    const result = JSON.parse(execFileSync(process.execPath, [hook], { input, encoding: "utf8" }));
-    if (result.hookSpecificOutput?.permissionDecision !== "deny") throw new Error("Completed-solution write did not produce the expected denial.");
+  const cases = [
+    ["application test", "*** Update File: sample-app/test.js\n+// course/student/index.html", false],
+    ["similar folder", "*** Add File: course-notes/test.md", false],
+    ["mixed patch", "*** Update File: sample-app/test.js\n@@\n+test\n*** Update File: course/student/index.html", true],
+    ["solution", "*** Delete File: completed-work\\lab-05\\AGENTS.md", true],
+    ["move", "*** Update File: example.md\n*** Move to: docs/../course/new.md", true],
+    ["absolute guide", "*** Add File: " + path.join(repoRoot, "course/example.md"), true]
+  ];
+  for (const [label, body, deny] of cases) {
+    const input = JSON.stringify({ tool_name: "apply_patch", cwd: repoRoot,
+      tool_input: { command: "*** Begin Patch\n" + body + "\n*** End Patch" } });
+    const output = execFileSync(process.execPath, [hook], { input, encoding: "utf8" }).trim();
+    const decision = output && JSON.parse(output).hookSpecificOutput;
+    if (deny ? decision?.hookEventName !== "PreToolUse" || decision.permissionDecision !== "deny" : output) {
+      throw new Error("Unexpected hook response for " + label);
+    }
+    console.log((deny ? "DENY  " : "ALLOW ") + label);
   }
-  const applicationInput = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "sample-app/example.txt", content: "fixture-only" } });
-  if (execFileSync(process.execPath, [hook], { input: applicationInput, encoding: "utf8" }).trim()) throw new Error("Application write unexpectedly blocked.");
-  const sentinel = "secret-like text should not be recorded in quiet mode";
-  const recordInput = JSON.stringify({ hook_event_name: "PostToolUse", tool_name: "Bash", cwd: repoRoot, permission_mode: "default", model: "test-model", tool_input: { command: sentinel } });
-  execFileSync(process.execPath, [recorder, "--mode", "quiet"], { input: recordInput, encoding: "utf8" });
-  const events = readFileSync(path.join(repoRoot, ".training", "hook-events", "events.jsonl"), "utf8");
-  if (events.includes(sentinel)) throw new Error("Quiet hook recorder leaked tool input.");
-  console.log("Hook fixture tests passed.");
+  console.log("Hook fixture tests passed. Native activation was not tested.");
 }
 
 async function smokeCustomerOnboarding(baseUrl = option("base-url", "http://localhost:8080")) {
@@ -692,7 +705,7 @@ Lab utilities:
   prepare-lab-01
   reset-lab-01 [--state fixed|planted]
   reset-lab-04
-  set-hooks --profile quiet|noisy|disabled
+  set-hooks --enable|--disable
   test-hooks
   test-sqlite-inspector
   smoke-customer-onboarding [--base-url <url>] [--require-request-correlation]

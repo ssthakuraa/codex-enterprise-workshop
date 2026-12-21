@@ -1,31 +1,28 @@
-async function readStdin() {
-  const chunks = [];
-  for await (const chunk of process.stdin) {
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString("utf8");
-}
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const raw = await readStdin();
-let input = {};
-try {
-  input = raw.trim() ? JSON.parse(raw) : {};
-} catch {
-  input = {};
-}
+const root = fileURLToPath(new URL("../../", import.meta.url));
+let raw = "";
+process.stdin.setEncoding("utf8");
+for await (const chunk of process.stdin) raw += chunk;
+let event;
+try { event = JSON.parse(raw); } catch { process.exit(0); }
+const patch = event?.tool_input?.command;
+if (event?.tool_name !== "apply_patch" || typeof patch !== "string") process.exit(0);
 
-const normalized = JSON.stringify(input).replaceAll("\\\\", "/").toLowerCase();
-const toolName = String(input.tool_name ?? input.toolName ?? "").toLowerCase();
-const targetsCourseGuide = normalized.includes("course/") || normalized.includes("completed-work/");
-const directWriteTool = ["apply_patch", "edit", "write"].includes(toolName);
-const shellMutation = /\b(set-content|add-content|out-file|remove-item|move-item|copy-item|rm|mv|cp|sed\s+-i)\b/.test(normalized);
-
-if (targetsCourseGuide && (directWriteTool || shellMutation)) {
+// Inspect destinations only. A line of source code can mention a guide safely.
+const headers = /^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm;
+for (const [, target] of patch.matchAll(headers)) {
+  const cwd = typeof event.cwd === "string" ? event.cwd : root;
+  const file = path.resolve(root, cwd, target.trim().replaceAll("\\", "/"));
+  const [folder] = path.relative(root, file).split(path.sep);
+  if (!["course", "completed-work"].includes(folder.toLowerCase())) continue;
   console.log(JSON.stringify({
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
       permissionDecision: "deny",
-      permissionDecisionReason: "Generated course guides and completed solutions are read-only learner material. Edit learner evidence or application files instead."
+      permissionDecisionReason: "Leave supplied guides and solutions intact. Remove them from the patch and edit sample-app/ or docs/learner/ instead."
     }
   }));
+  break;
 }

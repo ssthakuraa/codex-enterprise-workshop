@@ -77,8 +77,8 @@ const labs: LabEntry[] = [
     checkpoint: "completed-work/lab-05",
     principle: "Automation should prevent obvious mistakes while humans own judgment",
     capability: "Hook configuration and trust review",
-    practice: "Compare noisy and focused hook profiles",
-    outcome: "Experience noisy automation, replace it with focused hooks, and decide which rules belong in deterministic checks."
+    practice: "Protect generated files from direct patches",
+    outcome: "Test a patch guard and distinguish fixture results from native hook activity."
   },
   {
     id: "06",
